@@ -84,6 +84,7 @@
       return photoUrls.get(path);
     }
     window.dimensionProfile.render(container, profile, undefined, loadSectionPhoto);
+    if (window.dimensionProfileComments) container.append(window.dimensionProfileComments.render());
     document.title = profile.name + ' | Dimension';
     const kon = profile.openingAnimation === 'kon';
     const enter = document.getElementById('enter-profile');

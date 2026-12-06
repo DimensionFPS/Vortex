@@ -41,6 +41,8 @@
   const controls = [...welcome.querySelectorAll('button')];
   const usernamePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
   const loginDomain = '@vortex.invalid';
+  const returnTo = new URLSearchParams(location.search).get('returnTo');
+  const returnsToComments = /^\/u\/[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
   let setupToken;
   let sessionView = 0;
 
@@ -114,6 +116,10 @@
         convert.hidden = false;
         if (await owner) convert.elements.username.value = 'dimension';
         authStatus.textContent = '';
+        return;
+      }
+      if (returnsToComments) {
+        location.replace(returnTo);
         return;
       }
       await window.dimensionEditor.open(client, hasDiscord, profile);
