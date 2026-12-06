@@ -6,7 +6,8 @@
     panel: ['Comments panel color', '#181023'],
     card: ['Comment card color', '#120d1c'],
     text: ['Comment text color', '#d4c7e6'],
-    accent: ['Comment accent color', '#d6adff']
+    accent: ['Comment accent color', '#d6adff'],
+    border: ['Comment box border color', '#d6adff']
   };
   let clientPromise;
 
@@ -25,6 +26,8 @@
     section.style.setProperty('--section-color', settings.panel);
     section.style.setProperty('--section-opacity', settings.opacity + '%');
     for (const key of ['card', 'text', 'accent']) section.style.setProperty('--comment-' + key, settings[key]);
+    if (settings.border === colors.border[1]) section.style.removeProperty('--comment-box-border');
+    else section.style.setProperty('--comment-box-border', settings.border);
   }
 
   function editor(panel) {

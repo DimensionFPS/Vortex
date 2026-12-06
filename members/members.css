@@ -1005,16 +1005,22 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   font-weight: 650;
 }
 
-.member-comment-form textarea {
+.member-comment-form textarea,
+#editor .member-comment-form textarea,
+.owner-card .member-comment-form textarea {
   inline-size: 100%;
   min-width: 0;
   padding: 10px 12px;
   resize: vertical;
-  border: 1px solid #72568e;
+  border: 1px solid var(--comment-box-border, #72568e);
   border-radius: 10px;
   background: var(--comment-card, #120d1c);
   color: var(--comment-text, #d4c7e6);
   font: inherit;
+}
+
+.member-comment-form textarea:focus-visible {
+  outline-color: var(--comment-box-border, #d6adff);
 }
 
 .member-comment-actions,
