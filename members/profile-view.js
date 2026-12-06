@@ -293,6 +293,26 @@
     return [{ title: 'About me', body: profile.bio, kind: 'about', links: [] }, ...sections];
   }
 
+  const builtInSections = { anilist: 'AniList', comments: 'Comments' };
+
+  function sectionOrder(value, sectionCount) {
+    const order = [];
+    let remaining = sectionCount;
+    if (Array.isArray(value)) {
+      for (const key of value) {
+        if (key === 'section' && remaining > 0) {
+          order.push(key);
+          remaining--;
+        } else if (Object.hasOwn(builtInSections, key) && !order.includes(key)) {
+          order.push(key);
+        }
+      }
+    }
+    order.push(...Array(remaining).fill('section'));
+    order.push(...Object.keys(builtInSections).filter(key => !order.includes(key)));
+    return order;
+  }
+
   const sectionPhotoPlacements = [
     ['inside', 'Inside panel'], ['above', 'Above panel'], ['below', 'Below panel'],
     ['left', 'Left of panel'], ['right', 'Right of panel']
@@ -481,7 +501,7 @@
     }
   }
 
-  function render(container, profile, avatarUrl, loadSectionPhoto) {
+  function render(container, profile, avatarUrl, loadSectionPhoto, preview = false) {
     applyGlows(container, profile);
     container.style.setProperty('--ember-color', emberColor(profile.emberColor));
     container.classList.toggle('member-lite-effects', liteEffects);
@@ -568,6 +588,7 @@
     const anilist = window.dimensionAniList;
     const { enabled, username } = anilist?.settings(profile.anilist) || {};
     const previousList = container.querySelector(':scope > .member-anilist');
+    const previousComments = container.querySelector(':scope > .member-profile-comments');
     if (enabled && username) {
       const item = document.createElement('li');
       const anchor = document.createElement('a');
@@ -585,10 +606,8 @@
     watchParticles(container, title);
     if (presence) void window.dimensionDiscordPresence.refresh(presence);
 
-    for (const section of profileSections(profile)) {
-      const content = renderSection(section, loadSectionPhoto);
-      if (content) container.append(content);
-    }
+    const sections = profileSections(profile);
+    const builtIn = {};
     if (enabled && username) {
       const status = anilist.visibleStatus(profile.anilistStatus);
       const customList = status === 'CUSTOM' ? anilist.customListName(profile.anilistCustomList) : '';
@@ -597,7 +616,19 @@
       const list = sameList ? previousList : anilist.render(username, status, customList);
       anilist.applyAppearance(list, profile.anilistAppearance, profile.anilistTitleColors);
       anilist.applyNote(list, profile.anilistNote);
-      container.append(list);
+      builtIn.anilist = list;
+    }
+    const comments = window.dimensionProfileComments;
+    if (comments) {
+      const thread = previousComments || comments.render(preview);
+      comments.applyAppearance(thread, profile.commentAppearance);
+      builtIn.comments = thread;
+    }
+
+    let index = 0;
+    for (const key of sectionOrder(profile.sectionOrder, sections.length)) {
+      const content = key === 'section' ? renderSection(sections[index++], loadSectionPhoto) : builtIn[key];
+      if (content) container.append(content);
     }
     container.hidden = false;
   }
@@ -608,5 +639,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionOrder, builtInSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

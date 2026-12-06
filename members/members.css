@@ -1000,7 +1000,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-comment-form label {
-  color: #f2e6ff;
+  color: var(--comment-text, #d4c7e6);
   font-size: .9rem;
   font-weight: 650;
 }
@@ -1012,8 +1012,8 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   resize: vertical;
   border: 1px solid #72568e;
   border-radius: 10px;
-  background: #120d1c;
-  color: #f6f0ff;
+  background: var(--comment-card, #120d1c);
+  color: var(--comment-text, #d4c7e6);
   font: inherit;
 }
 
@@ -1033,11 +1033,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-comment-actions small,
 .member-comment-meta time {
-  color: #d4c7e6;
+  color: var(--comment-text, #d4c7e6);
   font-size: .8rem;
 }
 
-.member-profile-comments .member-comment-message {
+.member-profile-comments .member-comment-message,
+.member-profile-comments .member-comment-list p {
+  color: var(--comment-text, #d4c7e6);
   font-size: .9rem;
 }
 
@@ -1055,11 +1057,42 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   padding: 12px;
   border: 1px solid #decaff25;
   border-radius: 10px;
-  background: #120d1c80;
+  background: color-mix(in srgb, var(--comment-card, #120d1c) 70%, transparent);
 }
 
-.member-comment-meta :is(a, span) {
+.member-comment-author {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
   font-weight: 650;
+}
+
+.member-comment-author span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.member-profile-comments a {
+  color: var(--comment-accent, #d6adff);
+}
+
+.member-comment-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #553773;
+  color: #f6f0ff;
+  font-size: .8rem;
+}
+
+.member-comment-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .member-comment-meta button {
@@ -1070,4 +1103,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-profile-comments button {
   justify-self: start;
+  border-color: color-mix(in srgb, var(--comment-accent, #d6adff) 58%, transparent);
+  background-color: color-mix(in srgb, var(--comment-accent, #d6adff) 18%, var(--comment-card, #120d1c));
+}
+
+.member-profile-comments button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--comment-accent, #d6adff) 28%, var(--comment-card, #120d1c));
 }

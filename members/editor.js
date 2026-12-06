@@ -425,7 +425,7 @@
       updateVisualizerControls();
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
-      sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks, client);
+      sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks, client, data?.draft);
       updateLinks(data);
       updateTrackPicker();
       status.textContent = '';
@@ -447,9 +447,9 @@
     if (!form.reportValidity()) return null;
     const avatar = state.removeAvatar ? null : state.profile?.draft.avatar || null;
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
-    const { sections, customLinks } = sectionsEditor.readForSave();
+    const sectionSettings = sectionsEditor.readForSave();
     return {
-      name: displayName.value.trim(), avatar, track, sections, customLinks,
+      name: displayName.value.trim(), avatar, track, ...sectionSettings,
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
@@ -588,7 +588,7 @@
       memberSince: state.memberSince,
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
-    }, avatarUrl, sectionsEditor.loadPhoto);
+    }, avatarUrl, sectionsEditor.loadPhoto, true);
     refreshPreviewRing();
   }
 

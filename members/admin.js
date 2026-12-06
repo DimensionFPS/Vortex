@@ -187,7 +187,7 @@
       selected = { params, version: data.version, data };
       clearTimeout(anilistPreview);
       editForm.elements.displayName.value = data.name || '';
-      sections.load(view.profileSections(data), data.customLinks, client);
+      sections.load(view.profileSections(data), data.customLinks, client, data);
       settings.load(data);
       for (const animation of entry.getAnimations()) animation.cancel();
       view.prepareEntrySurface(entry, 'none');
@@ -219,7 +219,7 @@
       ...selected.data, ...sections.read(), ...controls,
       name: editForm.elements.displayName.value.trim() || 'Display name',
       bio: ''
-    }, media.avatar(), sections.loadPhoto);
+    }, media.avatar(), sections.loadPhoto, true);
     configureCursor(controls.cursorSettings);
     media.updateVisualizer(controls);
     if (entryPreset !== controls.openingAnimation) {

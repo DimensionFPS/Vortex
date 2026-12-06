@@ -1,8 +1,73 @@
 (() => {
-  const { username, config } = window.dimensionPublicProfileData;
+  const { username, config, request } = window.dimensionPublicProfileData || {};
   const sessionScript = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
   const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const colors = {
+    panel: ['Comments panel color', '#181023'],
+    card: ['Comment card color', '#120d1c'],
+    text: ['Comment text color', '#d4c7e6'],
+    accent: ['Comment accent color', '#d6adff']
+  };
   let clientPromise;
+
+  function appearance(value) {
+    const settings = {};
+    for (const [key, [, fallback]] of Object.entries(colors)) {
+      const color = value?.[key];
+      settings[key] = typeof color === 'string' && /^#[a-f0-9]{6}$/i.test(color) ? color : fallback;
+    }
+    settings.opacity = Number.isInteger(value?.opacity) && value.opacity >= 0 && value.opacity <= 100 ? value.opacity : 65;
+    return settings;
+  }
+
+  function applyAppearance(section, value) {
+    const settings = appearance(value);
+    section.style.setProperty('--section-color', settings.panel);
+    section.style.setProperty('--section-opacity', settings.opacity + '%');
+    for (const key of ['card', 'text', 'accent']) section.style.setProperty('--comment-' + key, settings[key]);
+  }
+
+  function editor(panel) {
+    const fields = panel.querySelector('.profile-section-appearance-fields');
+    const inputs = {};
+    for (const [key, [caption]] of Object.entries(colors)) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'color';
+      label.append(caption, input);
+      fields.append(label);
+      inputs[key] = input;
+    }
+    const label = document.createElement('label');
+    const readout = document.createElement('span');
+    readout.className = 'section-setting-value';
+    readout.setAttribute('aria-hidden', 'true');
+    const opacity = document.createElement('input');
+    opacity.type = 'range';
+    opacity.min = 0;
+    opacity.max = 100;
+    label.append('Comments panel opacity ', readout, opacity);
+    fields.append(label);
+
+    function paintOpacity() {
+      readout.textContent = opacity.value + '%';
+      opacity.setAttribute('aria-valuetext', readout.textContent);
+    }
+
+    opacity.addEventListener('input', paintOpacity);
+    return {
+      load(value) {
+        const settings = appearance(value);
+        for (const [key, input] of Object.entries(inputs)) input.value = settings[key];
+        opacity.value = settings.opacity;
+        paintOpacity();
+      },
+      read() {
+        return { ...Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value])),
+          opacity: opacity.valueAsNumber };
+      }
+    };
+  }
 
   function sessionClient() {
     clientPromise ||= (async () => {
@@ -54,7 +119,7 @@
     return response.status === 204 ? null : response.json();
   }
 
-  function render() {
+  function render(preview) {
     const section = document.createElement('section');
     section.className = 'member-profile-section member-profile-comments';
     section.dataset.sectionKind = 'comments';
@@ -63,7 +128,6 @@
       <div class="member-section-panel">
         <div class="member-comment-actions">
           <a data-comment-sign-in hidden>Sign in to comment</a>
-          <button type="button" data-comment-toggle hidden></button>
         </div>
         <form class="member-comment-form" hidden>
           <label for="profile-comment-body">Write a comment</label>
@@ -84,26 +148,63 @@
     const status = section.querySelector('[role="status"]');
     const list = section.querySelector('ol');
     const signIn = section.querySelector('[data-comment-sign-in]');
-    const toggle = section.querySelector('[data-comment-toggle]');
     const more = section.querySelector('[data-comment-more]');
     const retry = section.querySelector('[data-comment-retry]');
     const counter = section.querySelector('[data-comment-count]');
     const returnPath = '/u/' + username + '#comments';
     let cursor;
-    let enabled;
     let busy = false;
+    const avatarUrls = new Map();
+    const avatarObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        avatarObserver.unobserve(entry.target);
+        showAvatar(entry.target);
+      }
+    }, { rootMargin: '140px' }) : null;
+
+    function showAvatar(element) {
+      const path = element.dataset.avatar;
+      if (!avatarUrls.has(path)) {
+        avatarUrls.set(path, request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path))
+          .then(response => response.blob()).then(blob => URL.createObjectURL(blob)).catch(() => null));
+      }
+      void avatarUrls.get(path).then(url => {
+        if (!url || !element.isConnected) return;
+        const image = document.createElement('img');
+        image.alt = '';
+        image.decoding = 'async';
+        image.addEventListener('load', () => element.replaceChildren(image), { once: true });
+        image.src = url;
+      });
+    }
 
     function row(comment) {
       const item = document.createElement('li');
       const meta = document.createElement('div');
       meta.className = 'member-comment-meta';
       const author = document.createElement(comment.author_published ? 'a' : 'span');
-      author.textContent = comment.author_name;
+      author.className = 'member-comment-author';
+      const avatar = document.createElement('span');
+      avatar.className = 'member-comment-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = Array.from(comment.author_name)[0]?.toLocaleUpperCase() || '?';
+      const name = document.createElement('span');
+      name.textContent = comment.author_name;
+      author.append(avatar, name);
       if (comment.author_published) author.href = '/u/' + encodeURIComponent(comment.author_username);
-      const date = document.createElement('time');
-      date.dateTime = comment.created_at;
-      date.textContent = dates.format(new Date(comment.created_at));
-      meta.append(author, date);
+      if (typeof comment.author_avatar === 'string' && /^[a-f0-9-]{36}[.](jpg|png|webp|gif)$/i.test(comment.author_avatar)) {
+        avatar.dataset.avatar = comment.author_avatar;
+        if (avatarObserver) avatarObserver.observe(avatar);
+        else showAvatar(avatar);
+      }
+      meta.append(author);
+      if (comment.created_at) {
+        const date = document.createElement('time');
+        date.dateTime = comment.created_at;
+        date.textContent = dates.format(new Date(comment.created_at));
+        meta.append(date);
+      }
 
       if (comment.can_remove) {
         const remove = document.createElement('button');
@@ -114,6 +215,7 @@
           if (busy || !window.confirm('Remove this comment?')) return;
           void run(async () => {
             await rpc('dimension_remove_profile_comment', { comment_id: comment.id });
+            avatarObserver?.unobserve(avatar);
             item.remove();
             status.textContent = 'Comment removed.';
             (list.querySelector('button, a') || (form.hidden ? section.querySelector('h2') : body)).focus();
@@ -130,26 +232,27 @@
     async function load(before) {
       retry.hidden = true;
       const state = await rpc('dimension_profile_comments', before ? { before_id: before } : {});
-      enabled = state?.enabled === true;
+      const enabled = state?.enabled === true;
       form.hidden = !state?.can_post;
-      toggle.hidden = !state?.can_manage;
-      toggle.textContent = enabled ? 'Turn off comments' : 'Turn on comments';
       signIn.hidden = !enabled || (state.signed_in && !state.needs_profile);
       signIn.textContent = state?.needs_profile ? 'Publish a profile to comment' : 'Sign in to comment';
       signIn.href = state?.needs_profile ? '/members/' : '/members/?' + new URLSearchParams({ returnTo: returnPath });
-      if (!before || !enabled) list.replaceChildren();
+      if (!before || !enabled) {
+        avatarObserver?.disconnect();
+        list.replaceChildren();
+      }
       const rows = state?.items || [];
       list.append(...rows.map(row));
       cursor = rows.at(-1)?.id;
       more.hidden = !state?.more || !cursor;
-      status.textContent = !enabled ? 'Comments are turned off.' : list.childElementCount ? ''
+      status.textContent = !enabled ? 'Comments are unavailable.' : list.childElementCount ? ''
         : 'No comments yet.';
     }
 
     async function run(action, retryable = false) {
       if (busy) return;
       busy = true;
-      for (const button of [post, toggle, more, retry]) button.disabled = true;
+      for (const button of [post, more, retry]) button.disabled = true;
       try {
         await action();
       } catch (error) {
@@ -158,8 +261,16 @@
         retry.hidden = !retryable;
       } finally {
         busy = false;
-        for (const button of [post, toggle, more, retry]) button.disabled = false;
+        for (const button of [post, more, retry]) button.disabled = false;
       }
+    }
+
+    if (preview) {
+      form.hidden = false;
+      form.inert = true;
+      body.placeholder = 'Write a comment…';
+      list.append(row({ author_name: 'Example member', body: 'This is how comments will look.' }));
+      return section;
     }
 
     body.addEventListener('input', () => { counter.textContent = body.value.length; });
@@ -177,13 +288,6 @@
         await load();
         status.textContent = 'Comment posted.';
         if (!form.hidden) body.focus();
-      }, true);
-    });
-    toggle.addEventListener('click', () => {
-      void run(async () => {
-        await rpc('dimension_set_profile_comments', { enabled: !enabled });
-        await load();
-        if (!toggle.hidden) toggle.focus();
       }, true);
     });
     more.addEventListener('click', () => { void run(() => load(cursor), true); });
@@ -206,5 +310,5 @@
     return section;
   }
 
-  window.dimensionProfileComments = { render };
+  window.dimensionProfileComments = { render, applyAppearance, editor };
 })();

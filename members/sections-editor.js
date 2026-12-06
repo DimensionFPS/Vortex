@@ -6,6 +6,7 @@
   const arrangeList = arrange.querySelector('.section-arrange-list');
   const arrangeStatus = arrange.querySelector('[role="status"]');
   const arrangeButtons = new Map();
+  const commentAppearance = window.dimensionProfileComments.editor(document.getElementById('comment-appearance'));
   const photos = new Map();
   const photoBucket = 'dimension-section-photos';
   const photoFormats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
@@ -50,38 +51,38 @@
       row.querySelector('[data-move="up"]').disabled = index === 0;
       row.querySelector('[data-move="down"]').disabled = index === rows.length - 1;
     });
-    const buttons = rows.map(row => arrangeButtons.get(row));
-    buttons.forEach((control, index) => {
-      if (arrangeList.children[index] !== control) arrangeList.insertBefore(control, arrangeList.children[index] || null);
-    });
-    for (const control of Array.from(arrangeList.children)) {
-      if (!buttons.includes(control)) control.remove();
-    }
-    arrange.hidden = rows.length < 2;
+    arrange.hidden = false;
     add.disabled = rows.length >= maxSections;
   }
 
-  function arrangeButton(row) {
+  function moveArrangement(control, target, before) {
+    if (!target) return;
+    if (before) target.before(control);
+    else target.after(control);
+    const rowsByControl = new Map([...arrangeButtons].map(([row, control]) => [control, row]));
+    const rows = [...arrangeList.children].map(button => rowsByControl.get(button)).filter(Boolean);
+    rows.forEach((row, index) => {
+      if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
+    });
+    updateOrder();
+    arrangeStatus.textContent = control.textContent + ' moved to position '
+      + ([...arrangeList.children].indexOf(control) + 1) + '.';
+    notify();
+  }
+
+  function arrangeButton(kind) {
     const control = document.createElement('button');
     control.type = 'button';
+    control.dataset.sectionOrder = kind;
     let destination;
     let drag;
-
-    function move(before, after) {
-      if (before) before.before(row);
-      else if (after) after.after(row);
-      else return;
-      updateOrder();
-      control.focus();
-      arrangeStatus.textContent = control.textContent + ' moved to position ' + (Array.from(list.children).indexOf(row) + 1) + '.';
-      notify();
-    }
 
     control.addEventListener('keydown', event => {
       if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      if (event.key === 'ArrowUp') move(row.previousElementSibling);
-      else move(null, row.nextElementSibling);
+      const up = event.key === 'ArrowUp';
+      moveArrangement(control, up ? control.previousElementSibling : control.nextElementSibling, up);
+      control.focus();
     });
     control.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !event.isPrimary) return;
@@ -97,17 +98,15 @@
     });
     control.addEventListener('pointerup', event => {
       if (drag !== event.pointerId || !destination) return;
-      const target = Array.from(list.children).find(item => arrangeButtons.get(item) === destination);
       const box = destination.getBoundingClientRect();
-      if (event.clientY < box.top + box.height / 2) move(target);
-      else move(null, target);
+      moveArrangement(control, destination, event.clientY < box.top + box.height / 2);
+      control.focus();
     });
     control.addEventListener('lostpointercapture', () => {
       drag = null;
       if (destination) delete destination.dataset.dragging;
       destination = null;
     });
-    arrangeButtons.set(row, control);
     return control;
   }
 
@@ -390,7 +389,10 @@
     const bodyField = field('Text', 'section-body', section.body, 1200, 'textarea');
     const titleInput = titleField.querySelector('input');
     const heading = document.createElement('h3');
-    const arrangeControl = arrangeButton(row);
+    const arrangeControl = arrangeButton('section');
+    const lastCustom = arrangeButtons.get(list.lastElementChild);
+    arrangeList.insertBefore(arrangeControl, lastCustom ? lastCustom.nextElementSibling : arrangeList.firstElementChild);
+    arrangeButtons.set(row, arrangeControl);
     const updateHeading = () => {
       heading.textContent = titleInput.value.trim() || 'New section';
       arrangeControl.textContent = '↕  ' + heading.textContent;
@@ -401,18 +403,14 @@
     titleInput.addEventListener('input', updateHeading);
 
     const up = button('Up', () => {
-      row.previousElementSibling?.before(row);
-      updateOrder();
+      moveArrangement(arrangeControl, arrangeButtons.get(row.previousElementSibling), true);
       (up.disabled ? down : up).focus();
-      notify();
     });
     up.dataset.move = 'up';
     up.setAttribute('aria-label', 'Move section up');
     const down = button('Down', () => {
-      row.nextElementSibling?.after(row);
-      updateOrder();
+      moveArrangement(arrangeControl, arrangeButtons.get(row.nextElementSibling), false);
       (down.disabled ? up : down).focus();
-      notify();
     });
     down.dataset.move = 'down';
     down.setAttribute('aria-label', 'Move section down');
@@ -421,6 +419,7 @@
       row.remove();
       if (photos.get(row)?.url) URL.revokeObjectURL(photos.get(row).url);
       photos.delete(row);
+      arrangeControl.remove();
       arrangeButtons.delete(row);
       sectionLinks.get(row)?.element.remove();
       sectionLinks.delete(row);
@@ -465,18 +464,28 @@
     return titleInput;
   }
 
-  function load(sections, links, client) {
+  function load(sections, links, client, profile) {
     photoClient = client;
     for (const photo of photos.values()) if (photo.url) URL.revokeObjectURL(photo.url);
     for (const value of photoUrls.values()) void value.then(url => { if (url) URL.revokeObjectURL(url); });
     photoUrls = new Map();
     photos.clear();
     arrangeButtons.clear();
+    arrangeList.replaceChildren();
     list.replaceChildren();
+    commentAppearance.load(profile?.commentAppearance);
     customLinks.replaceChildren();
     linkGroups.replaceChildren();
     sectionLinks.clear();
     if (Array.isArray(sections)) sections.slice(0, maxSections).forEach(appendSection);
+    const custom = [...arrangeButtons.values()];
+    const layout = window.dimensionProfile.sectionOrder(profile?.sectionOrder, custom.length);
+    arrangeList.replaceChildren(...layout.map(kind => {
+      if (kind === 'section') return custom.shift();
+      const control = arrangeButton(kind);
+      control.textContent = '↕  ' + window.dimensionProfile.builtInSections[kind];
+      return control;
+    }));
     if (Array.isArray(links)) {
       for (const link of links.slice(0, maxCustomLinks)) appendLink(customLinks, link, updateAddLink);
     }
@@ -504,7 +513,9 @@
           ...(row.dataset.sectionKind && { kind: row.dataset.sectionKind })
         };
       }),
-      customLinks: readLinks(customLinks)
+      customLinks: readLinks(customLinks),
+      sectionOrder: [...arrangeList.children].map(control => control.dataset.sectionOrder),
+      commentAppearance: commentAppearance.read()
     };
   }
 

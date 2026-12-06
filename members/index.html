@@ -22,6 +22,7 @@
   <script defer src="/members/social-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
+  <script defer src="/members/profile-comments.js"></script>
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/music-player.js"></script>
   <script defer src="/members/editor.js"></script>
@@ -386,9 +387,13 @@
               <button id="add-profile-section" type="button">Add section</button>
               <details id="arrange-profile-sections" hidden>
                 <summary>Arrange sections</summary>
-                <p id="arrange-sections-help">Drag to change the order, or focus a section and use the Up and Down arrow keys.</p>
+                <p id="arrange-sections-help">Drag to change the order, or use the Up and Down arrow keys. AniList appears when enabled.</p>
                 <div class="section-arrange-list" aria-describedby="arrange-sections-help"></div>
                 <span class="section-arrange-status" role="status"></span>
+              </details>
+              <details class="profile-section-appearance" id="comment-appearance">
+                <summary>Comments appearance</summary>
+                <div class="profile-section-appearance-fields"></div>
               </details>
               <div id="profile-sections"></div>
             </div>
