@@ -865,15 +865,15 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   margin-block: 12px;
 }
 
-#editor label.member-anilist-toggle,
-.owner-card label.member-anilist-toggle {
+#editor label:is(.member-anilist-toggle,.member-comments-toggle),
+.owner-card label:is(.member-anilist-toggle,.member-comments-toggle) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-#editor .member-anilist-toggle input,
-.owner-card .member-anilist-toggle input {
+#editor :is(.member-anilist-toggle,.member-comments-toggle) input,
+.owner-card :is(.member-anilist-toggle,.member-comments-toggle) input {
   flex: none;
   width: 16px;
   min-height: 16px;

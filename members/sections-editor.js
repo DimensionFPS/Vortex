@@ -6,7 +6,9 @@
   const arrangeList = arrange.querySelector('.section-arrange-list');
   const arrangeStatus = arrange.querySelector('[role="status"]');
   const arrangeButtons = new Map();
-  const commentAppearance = window.dimensionProfileComments.editor(document.getElementById('comment-appearance'));
+  const commentsToggle = document.getElementById('show-comments');
+  const commentsPanel = document.getElementById('comment-appearance');
+  const commentAppearance = window.dimensionProfileComments.editor(commentsPanel);
   const photos = new Map();
   const photoBucket = 'dimension-section-photos';
   const photoFormats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
@@ -464,6 +466,14 @@
     return titleInput;
   }
 
+  function updateCommentsVisibility() {
+    commentsPanel.hidden = !commentsToggle.checked;
+    const control = arrangeList.querySelector('[data-section-order="comments"]');
+    if (control) control.textContent = commentsToggle.checked ? '↕  Comments' : '↕  Comments (hidden)';
+  }
+
+  commentsToggle.addEventListener('input', updateCommentsVisibility);
+
   function load(sections, links, client, profile) {
     photoClient = client;
     for (const photo of photos.values()) if (photo.url) URL.revokeObjectURL(photo.url);
@@ -473,6 +483,7 @@
     arrangeButtons.clear();
     arrangeList.replaceChildren();
     list.replaceChildren();
+    commentsToggle.checked = profile?.showComments !== false;
     commentAppearance.load(profile?.commentAppearance);
     customLinks.replaceChildren();
     linkGroups.replaceChildren();
@@ -489,6 +500,7 @@
     if (Array.isArray(links)) {
       for (const link of links.slice(0, maxCustomLinks)) appendLink(customLinks, link, updateAddLink);
     }
+    updateCommentsVisibility();
     updateOrder();
     updateAddLink();
   }
@@ -515,6 +527,7 @@
       }),
       customLinks: readLinks(customLinks),
       sectionOrder: [...arrangeList.children].map(control => control.dataset.sectionOrder),
+      showComments: commentsToggle.checked,
       commentAppearance: commentAppearance.read()
     };
   }

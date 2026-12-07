@@ -658,7 +658,7 @@
       builtIn.anilist = list;
     }
     const comments = window.dimensionProfileComments;
-    if (comments) {
+    if (comments && profile.showComments !== false) {
       const thread = previousComments || comments.render(preview);
       comments.applyAppearance(thread, profile.commentAppearance);
       builtIn.comments = thread;
