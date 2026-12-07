@@ -416,3 +416,16 @@ main.owner-wrap {
     max-height: none;
   }
 }
+
+.owner-cosmetic-fields {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.owner-cosmetic-fields [data-cosmetic-mode] {margin: 0}
+.owner-cosmetic-fields :is([data-cosmetic-mode], ul, nav):empty {display: none}
+.owner-cosmetic-fields nav:not(:has(button:not([hidden]))) {display: none}

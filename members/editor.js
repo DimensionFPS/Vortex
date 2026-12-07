@@ -385,7 +385,13 @@
     const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
-      const { data, error } = await profile;
+      const cosmetics = window.dimensionCosmetics;
+      const access = Promise.resolve().then(() => {
+        const query = client.rpc('dimension_my_locked_cosmetics');
+        return query.abortSignal?.(AbortSignal.timeout(6500)) ?? query;
+      }).then(result => result.error ? cosmetics.all : result.data, () => cosmetics.all);
+      const [{ data, error }, locked] = await Promise.all([profile, access]);
+      const unavailable = new Set(locked || []);
       if (error) throw error;
       if (state !== current) return;
       current.profile = data;
@@ -403,17 +409,13 @@
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
       anilist?.load(data?.draft);
       emberColor.value = profileView.emberColor(data?.draft.emberColor);
-      emberSettings.hidden = nameParticles.value !== 'embers';
       backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
-      showEffects(backgroundEffect.value);
       typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
-      updateTypingSettings();
       loadGlows(data?.draft);
       const frame = profileView.photoFrameSettings(data?.draft?.profileBorder);
       frameStyle.value = frame.style;
       frameColor.value = frame.color;
       frameWidth.value = frame.width;
-      updateFrameSettings();
       loadCursor(data?.draft.cursorSettings);
       layout.load(data?.draft);
       visualizerStyle.value = data?.draft.visualizerStyle || 'bars';
@@ -422,13 +424,23 @@
       if (!visualizerSensitivity.value) visualizerSensitivity.value = 'balanced';
       visualizerColor.value = data?.draft.visualizerColor || visualizerColor.defaultValue;
       if (!openingAnimation.value) openingAnimation.value = 'fade';
+      for (const [control, kind] of [
+        [openingAnimation, 'openingAnimation'], [backgroundEffect, 'backgroundEffect'],
+        [nameEffect, 'nameEffect'], [nameParticles, 'nameParticles'],
+        [cursorTrail, 'cursorSettings.trail'], [frameStyle, 'profileBorder.style'], [visualizerStyle, 'visualizerStyle']
+      ]) cosmetics.apply(control, kind, unavailable);
+      emberSettings.hidden = nameParticles.value !== 'embers';
+      updateTypingSettings();
+      updateFrameSettings();
+      updateCursor();
+      showEffects(backgroundEffect.value);
       updateVisualizerControls();
       updateEntryPreview();
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
       sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks, client, data?.draft);
       updateLinks(data);
       updateTrackPicker();
-      status.textContent = '';
+      status.textContent = locked === cosmetics.all ? 'Could not check cosmetic access. Reload to refresh it.' : '';
       editor.hidden = false;
       refreshSavedPhoto(current);
       updateBackgroundPicker();

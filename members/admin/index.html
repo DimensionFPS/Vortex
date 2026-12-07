@@ -22,6 +22,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
   <script defer src="/members/music-player.js"></script>
+  <script defer src="/members/profile-cosmetics.js"></script>
   <script defer src="/members/owner-profile-settings.js"></script>
   <script defer src="/members/owner-profile-media.js"></script>
   <script defer src="/members/admin.js"></script>
@@ -72,6 +73,34 @@
           </nav>
         </section>
       </div>
+
+      <section id="owner-cosmetics" class="owner-card owner-profile" aria-labelledby="owner-cosmetics-title">
+        <h2 id="owner-cosmetics-title">Cosmetic access</h2>
+        <p>Choose a cosmetic and grant access by profile username. You can grant access before making a cosmetic exclusive.</p>
+        <form id="owner-cosmetic-access">
+          <fieldset class="owner-cosmetic-fields">
+            <div>
+              <label for="owner-cosmetic-choice">Cosmetic</label>
+              <select id="owner-cosmetic-choice" name="cosmetic"></select>
+            </div>
+            <div class="owner-row-actions">
+              <button type="button" data-cosmetic-rule disabled>Make exclusive</button>
+              <button type="button" data-cosmetic-reload>Refresh</button>
+            </div>
+            <p data-cosmetic-mode></p>
+            <div class="owner-inline">
+              <label>Profile username<input name="username" maxlength="25" placeholder="@username" autocomplete="off"></label>
+              <button type="submit">Grant access</button>
+            </div>
+            <ul class="owner-list" aria-label="Members granted access"></ul>
+            <nav class="owner-pages" aria-label="Cosmetic grants pages">
+              <button type="button" hidden>Previous</button>
+              <button type="button" hidden>Next</button>
+            </nav>
+          </fieldset>
+        </form>
+        <p role="status"></p>
+      </section>
 
       <section id="owner-badges" class="owner-card owner-profile" aria-labelledby="owner-badges-title" hidden>
         <h2 id="owner-badges-title" tabindex="-1"></h2>

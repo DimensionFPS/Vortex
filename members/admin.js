@@ -300,7 +300,13 @@
       }
       const manageBadges = button('Badges', () => { void openBadges(profile.username); });
       manageBadges.setAttribute('aria-label', 'Manage badges for @' + profile.username);
-      actions.append(manageBadges);
+      const manageCosmetics = button('Cosmetics', () => {
+        const input = document.getElementById('owner-cosmetic-access').elements.username;
+        input.value = profile.username;
+        input.focus();
+      });
+      manageCosmetics.setAttribute('aria-label', 'Manage cosmetics for @' + profile.username);
+      actions.append(manageBadges, manageCosmetics);
       return item;
     },
     empty: 'No matching profiles.',
@@ -401,6 +407,7 @@
       }
       status.hidden = true;
       dashboard.hidden = false;
+      window.dimensionCosmetics.admin(document.getElementById('owner-cosmetics'), rpc);
       await Promise.all([keys.go(0), profiles.go(0)]);
     } catch {
       status.textContent = 'Could not verify owner access. Try again.';

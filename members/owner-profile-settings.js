@@ -159,6 +159,7 @@
       glows: profile.glowSettings(data),
       cursorSettings: cursor.settings(data.cursorSettings)
     };
+    const locked = new Set(data.lockedCosmetics || []);
     for (const { input, key, config, update } of fields) {
       const value = key.reduce((value, part) => value?.[part], source);
       if (input.type === 'checkbox') input.checked = value ?? config.fallback;
@@ -166,6 +167,7 @@
         input.value = value ?? config.fallback;
         if (!input.value) input.value = config.fallback;
       }
+      window.dimensionCosmetics.apply(input, key.join('.'), locked);
       update?.();
     }
     ++cursorRequest;
