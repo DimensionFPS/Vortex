@@ -9,6 +9,10 @@
     accent: ['Comment accent color', '#d6adff'],
     border: ['Comment box border color', '#d6adff']
   };
+  const ranges = {
+    opacity: { label: 'Comments panel opacity', max: 100, initial: 65, unit: '%' },
+    blur: { label: 'Comments panel blur', max: 24, initial: 12, unit: 'px' }
+  };
   let clientPromise;
 
   function appearance(value) {
@@ -17,7 +21,10 @@
       const color = value?.[key];
       settings[key] = typeof color === 'string' && /^#[a-f0-9]{6}$/i.test(color) ? color : fallback;
     }
-    settings.opacity = Number.isInteger(value?.opacity) && value.opacity >= 0 && value.opacity <= 100 ? value.opacity : 65;
+    for (const [key, { max, initial }] of Object.entries(ranges)) {
+      const setting = value?.[key];
+      settings[key] = Number.isInteger(setting) && setting >= 0 && setting <= max ? setting : initial;
+    }
     return settings;
   }
 
@@ -25,6 +32,7 @@
     const settings = appearance(value);
     section.style.setProperty('--section-color', settings.panel);
     section.style.setProperty('--section-opacity', settings.opacity + '%');
+    section.style.setProperty('--section-blur', settings.blur + 'px');
     for (const key of ['card', 'text', 'accent']) section.style.setProperty('--comment-' + key, settings[key]);
     if (settings.border === colors.border[1]) section.style.removeProperty('--comment-box-border');
     else section.style.setProperty('--comment-box-border', settings.border);
@@ -41,33 +49,38 @@
       fields.append(label);
       inputs[key] = input;
     }
-    const label = document.createElement('label');
-    const readout = document.createElement('span');
-    readout.className = 'section-setting-value';
-    readout.setAttribute('aria-hidden', 'true');
-    const opacity = document.createElement('input');
-    opacity.type = 'range';
-    opacity.min = 0;
-    opacity.max = 100;
-    label.append('Comments panel opacity ', readout, opacity);
-    fields.append(label);
+    const updateReadouts = [];
+    for (const [key, { label: caption, max, unit }] of Object.entries(ranges)) {
+      const label = document.createElement('label');
+      const readout = document.createElement('span');
+      readout.className = 'section-setting-value';
+      readout.setAttribute('aria-hidden', 'true');
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = 0;
+      input.max = max;
+      label.append(caption + ' ', readout, input);
+      fields.append(label);
+      inputs[key] = input;
 
-    function paintOpacity() {
-      readout.textContent = opacity.value + '%';
-      opacity.setAttribute('aria-valuetext', readout.textContent);
+      function updateReadout() {
+        readout.textContent = input.value + unit;
+        input.setAttribute('aria-valuetext', unit === 'px' ? input.value + ' pixels' : readout.textContent);
+      }
+
+      input.addEventListener('input', updateReadout);
+      updateReadouts.push(updateReadout);
     }
 
-    opacity.addEventListener('input', paintOpacity);
     return {
       load(value) {
         const settings = appearance(value);
         for (const [key, input] of Object.entries(inputs)) input.value = settings[key];
-        opacity.value = settings.opacity;
-        paintOpacity();
+        updateReadouts.forEach(update => update());
       },
       read() {
-        return { ...Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value])),
-          opacity: opacity.valueAsNumber };
+        return Object.fromEntries(Object.entries(inputs).map(([key, input]) =>
+          [key, input.type === 'range' ? input.valueAsNumber : input.value]));
       }
     };
   }
