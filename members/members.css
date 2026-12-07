@@ -367,8 +367,28 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-entry-surface[data-entry-kon]:hover {background: #000}
 
+:is(.member-public-page, .editor-entry-demo, .owner-preview-surface):has(> .member-background:not([hidden]))
+  .member-entry-surface[data-entry-kon] {
+  background: #0005;
+}
+
+:is(.member-public-page, .editor-entry-demo, .owner-preview-surface):has(
+  .member-entry-surface[data-entry-kon]:not([hidden], [data-entry-revealing])
+) > .member-background > :is(img, video) {
+  filter: blur(22px);
+  transform: scale(1.09);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.member-public-page, .editor-entry-demo, .owner-preview-surface):has(
+    .member-entry-surface[data-entry-kon][data-entry-revealing]
+  ) > .member-background > :is(img, video) {
+    transition: filter 420ms cubic-bezier(.4, 0, .2, 1), transform 420ms cubic-bezier(.4, 0, .2, 1);
+  }
+}
+
 .member-entry-surface[data-entry-kon]:not([data-entry-art-failed]) > span:not(.member-kon-stage),
-.member-entry-active:has(.member-entry[data-entry-kon]) :is(.member-profile-nav, #public-background, #public-effects) {
+.member-entry-active:has(.member-entry[data-entry-kon]) :is(.member-profile-nav, #public-effects) {
   visibility: hidden;
 }
 

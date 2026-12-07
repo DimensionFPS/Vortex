@@ -896,6 +896,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 
 #editor .editor-entry-demo {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   align-self: stretch;

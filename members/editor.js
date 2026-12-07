@@ -55,6 +55,7 @@
   const showBackground = backgrounds.player(
     document.getElementById('preview-background'), document.getElementById('preview-background-toggle')
   );
+  const showEntryBackground = backgrounds.player(document.getElementById('entry-preview-background'));
   const removeTrack = document.getElementById('remove-track');
   const removePhoto = document.getElementById('remove-avatar');
   const photoThumbnail = document.getElementById('avatar-thumbnail');
@@ -291,10 +292,17 @@
     savedBackground = undefined;
   }
 
+  function updateEntryBackground() {
+    const selected = openingAnimation.value === 'kon' && !state?.removeBackground
+      ? backgroundSelection || savedBackground : null;
+    showEntryBackground(selected?.url, selected?.type);
+  }
+
   function updateBackgroundPicker() {
     const asset = state?.profile?.draft?.background;
     const selected = state?.removeBackground ? null : backgroundSelection || savedBackground;
     showBackground(selected?.url, selected?.type);
+    updateEntryBackground();
     const hasBackground = !state?.removeBackground && Boolean(backgroundSelection || asset);
     backgroundStatus.textContent = backgroundSelection?.file.name || (hasBackground ? 'Current background' : 'No background selected');
     backgroundAction.textContent = hasBackground ? 'Replace background' : 'Choose background';
@@ -490,6 +498,7 @@
   function updateEntryPreview() {
     for (const animation of entryPreview.getAnimations()) animation.cancel();
     window.dimensionProfile.prepareEntrySurface(entryPreview, openingAnimation.value);
+    updateEntryBackground();
     void window.dimensionProfile.setEntryAvatar(entryPreview, state?.removeAvatar ? null : previewUrl || savedPhotoUrl);
     entryPreview.hidden = false;
     window.dimensionProfile.setEntryColor(entryPreview, entryBackground.value);
