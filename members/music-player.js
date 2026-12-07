@@ -233,6 +233,7 @@
     let waitingForReveal = false;
     let needsPlay = false;
     let unavailable = false;
+    let selection = 0;
 
     const controls = document.createElement('div');
     controls.className = 'member-music';
@@ -280,28 +281,45 @@
     }
 
     function play() {
+      const current = selection;
       controls.hidden = waitingForReveal;
       visual.resume();
-      audio.play().then(() => {
+      return audio.play().then(() => {
+        if (current !== selection) return false;
         needsPlay = false;
         mute.setAttribute('aria-label', 'Mute music');
         mute.setAttribute('aria-pressed', String(audio.muted || !audio.volume));
+        return true;
       }).catch(error => {
+        if (current !== selection || error.name === 'AbortError') return false;
         if (error.name !== 'NotAllowedError') {
           playError();
-          return;
+          return false;
         }
         needsPlay = true;
         mute.setAttribute('aria-label', 'Play music');
         mute.setAttribute('aria-pressed', 'true');
+        return false;
       });
     }
 
-    audio.addEventListener('error', playError, { once: true });
+    audio.addEventListener('error', playError);
     return {
-      load(url) {
+      async switchTrack(source) {
+        const current = ++selection;
+        unavailable = false;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        if (entered) visual.resume();
+        const url = await source.catch(() => null);
+        if (current !== selection) return true;
+        if (!url) {
+          playError();
+          return false;
+        }
         audio.src = url;
-        if (entered) play();
+        return entered ? play() : true;
       },
       start(quiet = false) {
         if (unavailable) return;
@@ -322,8 +340,7 @@
         audio.currentTime = 0;
         audio.muted = false;
         play();
-      },
-      unavailable: playError
+      }
     };
   }
 

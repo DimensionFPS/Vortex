@@ -1123,3 +1123,42 @@ main.member-editor-page:has(#editor:not([hidden])) {
 .editor-entry-demo:has(.editor-entry-preview[data-entry-kon]:not([hidden], [data-entry-revealing])) .editor-entry-result {
   visibility: hidden;
 }
+
+.editor-album {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.editor-album h3,
+.editor-album p { margin: 0; }
+.editor-album p { color: var(--muted); font-size: .84rem; }
+.editor-album-note:empty { display: none; }
+
+.editor-album-tracks:not(:empty) {
+  display: grid;
+  gap: 8px;
+}
+
+.editor-album-song {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.editor-album-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#editor .editor-album-song input[type="file"] { max-width: 100%; }
+
+@media (max-width: 720px) {
+  .editor-album-song { grid-template-columns: minmax(0, 1fr); }
+}

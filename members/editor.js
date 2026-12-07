@@ -4,6 +4,9 @@
   const status = document.getElementById('editor-status');
   const preview = document.getElementById('profile-preview');
   const previewMusic = document.getElementById('preview-music');
+  const album = window.dimensionMusicAlbum.editor(document.getElementById('music-album-settings'), updateAlbum);
+  let albumPreview;
+  let selectedAlbumTrack;
   const previewAudio = window.dimensionMusicPlayer.createAudio();
   const previewVisualizer = window.dimensionMusicPlayer.visualizer(previewAudio);
   const publicLink = document.getElementById('public-profile-link');
@@ -289,7 +292,7 @@
   }
 
   async function setPreviewTrack(source) {
-    if (source === previewTrack) return;
+    if (source === previewTrack) return Boolean(previewAudio.getAttribute('src'));
     const request = ++previewTrackRequest;
     const current = state;
     previewTrack = source;
@@ -315,10 +318,19 @@
         previewAudio.src = data.signedUrl;
       }
       previewMusic.disabled = false;
+      return true;
     } catch {
       if (request !== previewTrackRequest || current !== state) return;
       previewMusic.textContent = 'Music preview unavailable';
     }
+  }
+
+  function playPreviewMusic() {
+    previewVisualizer.resume();
+    return previewAudio.play().then(() => true, () => {
+      status.textContent = 'Could not play that track in the preview.';
+      return false;
+    });
   }
 
   previewMusic.addEventListener('click', () => {
@@ -326,8 +338,7 @@
       previewAudio.pause();
       return;
     }
-    previewVisualizer.resume();
-    previewAudio.play().catch(() => { status.textContent = 'Could not play that track in the preview.'; });
+    void playPreviewMusic();
   });
   previewAudio.addEventListener('playing', updatePreviewMusicButton);
   previewAudio.addEventListener('pause', updatePreviewMusicButton);
@@ -430,6 +441,9 @@
     publicLink.hidden = true;
     unpublish.hidden = true;
     form.reset();
+    album.load();
+    albumPreview = null;
+    selectedAlbumTrack = null;
     updateCursor();
     updateEntryPreview();
     sectionsEditor.load([]);
@@ -508,7 +522,8 @@
       sectionIconColor.value = data?.draft.sectionIconColor || sectionIconColor.defaultValue;
       sectionsEditor.load(window.dimensionProfile.profileSections(data?.draft), data?.draft.customLinks, client, data?.draft);
       updateLinks(data);
-      updateTrackPicker();
+      album.load(data?.draft.musicAlbum);
+      updateAlbum();
       status.textContent = locked === cosmetics.all ? 'Could not check cosmetic access. Reload to refresh it.' : '';
       editor.hidden = false;
       refreshSavedPhoto(current);
@@ -647,7 +662,26 @@
     trackStatus.textContent = selected?.name || (hasTrack ? 'MP3 uploaded' : 'No track selected');
     trackAction.textContent = hasTrack ? 'Replace MP3' : 'Choose MP3';
     removeTrack.hidden = !hasTrack;
-    void setPreviewTrack(hasTrack ? selected || state.profile.draft.track : null);
+    void setPreviewTrack(selectedAlbumTrack || (hasTrack ? selected || state.profile.draft.track : null));
+  }
+
+  function updateAlbum() {
+    if (!state) return;
+    const client = state.client;
+    const songs = album.songs();
+    const selected = Math.max(0, songs.findIndex(song => song.track === selectedAlbumTrack));
+    selectedAlbumTrack = songs[selected]?.track;
+    albumPreview = window.dimensionMusicAlbum.render(songs, async cover => {
+      if (cover instanceof File) return cover;
+      const { data } = await client.storage.from('dimension-avatars').download(cover);
+      return data;
+    }, async song => {
+      selectedAlbumTrack = song.track;
+      if (!await setPreviewTrack(song.track)) return false;
+      return playPreviewMusic();
+    }, selected);
+    updateTrackPicker();
+    renderPreview();
   }
 
   function renderPreview() {
@@ -671,6 +705,7 @@
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
     }, avatarUrl, sectionsEditor.loadPhoto, true);
+    if (albumPreview) preview.querySelector('.member-profile-header')?.append(albumPreview);
     refreshPreviewRing();
   }
 
@@ -689,6 +724,7 @@
   }
 
   form.addEventListener('input', event => {
+    if (event.target.closest('#music-album-settings')) return;
     if (event.target.id === 'anilist-note') {
       window.dimensionAniList.applyNote(preview.querySelector('.member-anilist'), event.target.value);
       return;
@@ -728,12 +764,17 @@
 
   async function save(action) {
     if (!state || form.inert) return;
+    if (action !== 'unpublish' && album.isChecking()) {
+      status.textContent = 'Wait for the album files to finish checking before saving.';
+      return;
+    }
     const current = state;
     const bucket = current.client.storage.from('dimension-avatars');
     const tracks = current.client.storage.from('dimension-tracks');
     let uploaded = null;
     let uploadedTrack = null;
     const uploadedSectionPhotos = [];
+    const uploadedAlbum = { tracks: [], covers: [] };
     try {
       if (action !== 'unpublish' && current.cursorUpload) {
         form.inert = true;
@@ -772,13 +813,21 @@
         details.background = selection.asset;
       }
 
-      if (details) await sectionsEditor.uploadPhotos(current.client, null, details.sections, uploadedSectionPhotos);
+      if (details) {
+        if (album.hasSettings()) {
+          details.musicAlbum = await album.upload(current.client, uploadedAlbum,
+            (title, percent) => { status.textContent = 'Uploading ' + title + '… ' + percent + '%'; });
+        }
+        await sectionsEditor.uploadPhotos(current.client, null, details.sections, uploadedSectionPhotos);
+      }
+      const abandonedAlbumSongs = [...(current.profile?.draft.musicAlbum?.tracks || [])];
       const previousSectionPhotos = sectionsEditor.photoPaths(current.profile?.draft?.sections);
       if (current.profile?.published && action !== 'draft') {
         const { data: publicProfile } = await Promise.resolve(current.client.rpc('dimension_public_profile', {
           profile_username: current.profile.username
         })).catch(() => ({}));
         previousSectionPhotos.push(...sectionsEditor.photoPaths(publicProfile?.sections));
+        abandonedAlbumSongs.push(...(publicProfile?.musicAlbum?.tracks || []));
       }
 
       const { data, error } = await current.client.rpc('dimension_save_profile', {
@@ -794,7 +843,9 @@
       }
 
       const abandonedPhotos = new Set([current.profile?.draft.avatar, current.profile?.publicAvatar]);
-      const abandonedTracks = new Set([current.profile?.draft.track, current.profile?.publicTrack]);
+      const abandonedTracks = new Set([current.profile?.draft.track, current.profile?.publicTrack,
+        ...abandonedAlbumSongs.map(song => song.track)]);
+      for (const { cover } of abandonedAlbumSongs) abandonedPhotos.add(cover);
       const abandonedBackgrounds = new Set([current.profile?.draft?.background, current.profile?.publicBackground]);
       current.profile = data;
       const savedSectionPhotos = new Set(sectionsEditor.photoPaths(data?.draft?.sections));
@@ -802,6 +853,7 @@
       uploadedSectionPhotos.length = 0;
       uploaded = null;
       uploadedTrack = null;
+      uploadedAlbum.tracks.length = uploadedAlbum.covers.length = 0;
       if (state !== current) return;
       if (action !== 'unpublish') {
         sectionsEditor.commitPhotos(details.sections);
@@ -820,7 +872,8 @@
         refreshSavedPhoto(current);
         current.removeTrack = false;
         trackInput.value = '';
-        updateTrackPicker();
+        album.load(data?.draft.musicAlbum);
+        updateAlbum();
       }
       if (data) username.value = data.username;
       updateLinks(data);
@@ -830,6 +883,10 @@
       abandonedPhotos.delete(null);
       abandonedPhotos.delete(data?.draft.avatar);
       abandonedPhotos.delete(data?.publicAvatar);
+      for (const song of data?.draft.musicAlbum?.tracks || []) {
+        abandonedPhotos.delete(song.cover);
+        abandonedTracks.delete(song.track);
+      }
       if (abandonedPhotos.size) void bucket.remove([...abandonedPhotos]).catch(() => {});
       for (const path of abandonedTracks) {
         if (path && path !== data?.draft.track && path !== data?.publicTrack) void tracks.remove([path]).catch(() => {});
@@ -843,6 +900,8 @@
       sectionsEditor.discardPhotos(current.client, uploadedSectionPhotos);
       if (uploaded) void bucket.remove([uploaded]).catch(() => {});
       if (uploadedTrack) void tracks.remove([uploadedTrack]).catch(() => {});
+      if (uploadedAlbum.tracks.length) void tracks.remove(uploadedAlbum.tracks).catch(() => {});
+      if (uploadedAlbum.covers.length) void bucket.remove(uploadedAlbum.covers).catch(() => {});
       if (state === current) status.textContent = error.message;
     } finally {
       form.inert = false;

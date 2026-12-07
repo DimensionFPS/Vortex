@@ -26,6 +26,7 @@
   <script defer src="/members/profile-comments.js"></script>
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/music-player.js"></script>
+  <script defer src="/members/music-album.js"></script>
   <script defer src="/members/profile-cosmetics.js"></script>
   <script defer src="/members/editor.js"></script>
   <script defer src="/members/sign-in.js"></script>
@@ -167,6 +168,17 @@
                 <label for="background-effect">Background effect</label>
                 <select id="background-effect"></select>
               </div>
+            </div>
+            <div class="editor-panel editor-album" id="music-album-settings">
+              <h3>Music album</h3>
+              <label class="member-comments-toggle">
+                <input type="checkbox" id="show-music-album"> Show music album on my profile
+              </label>
+              <p>Upload up to five MP3s, with optional cover art. The first song plays when visitors enter.</p>
+              <div class="editor-album-tracks"></div>
+              <label for="album-add-song">Add songs</label>
+              <input id="album-add-song" type="file" accept=".mp3,audio/mpeg" multiple>
+              <p class="editor-album-note" role="status"></p>
             </div>
           </fieldset>
 

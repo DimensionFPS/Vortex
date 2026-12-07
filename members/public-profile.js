@@ -63,7 +63,9 @@
 
     const profileNav = document.querySelector('.member-profile-nav');
     profileNav.querySelector('.member-profile-invite').hidden = profile.profileLayout?.showInvite === false;
-    const track = profile.track ? loadTrack(profile.track).catch(() => null) : null;
+    const album = window.dimensionMusicAlbum;
+    const songs = album.songs(profile);
+    const track = songs[0]?.track || profile.track;
     const background = window.dimensionBackground;
     if (profile.background && background) {
       const show = background.player(document.getElementById('public-background'));
@@ -98,6 +100,11 @@
     if (track || kon) container.hidden = true;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
     const music = track && window.dimensionMusicPlayer.prepare(container, profile);
+    const albumView = album.render(songs, async cover => {
+      const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
+      return response.blob();
+    }, song => music.switchTrack(loadTrack(song.track)));
+    if (albumView) container.querySelector('.member-profile-header').append(albumView);
     let entered = false;
 
     function revealProfile() {
@@ -138,16 +145,9 @@
     window.dimensionProfileLayout.applyPublic(profileNav, profile);
     finish();
 
-    if (track) {
-      const url = await track;
-      if (url) music.load(url);
-      else {
-        music.unavailable();
-        if (!kon && !entered) {
-          enter.hidden = true;
-          revealProfile();
-        }
-      }
+    if (track && !await music.switchTrack(loadTrack(track)) && !kon && !entered) {
+      enter.hidden = true;
+      revealProfile();
     }
   }
 
