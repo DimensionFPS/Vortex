@@ -119,6 +119,12 @@
   line-height: 1.65;
 }
 
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .home-copy .home-invite { margin: 12px 0 0; font-size: .85rem; }
 
 .home-preview {
