@@ -1,6 +1,25 @@
 (() => {
   const limit = 5;
   const coverTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  const defaultAppearance = { color: '#100d17', opacity: 72, blur: 0 };
+
+  function appearance(value) {
+    return {
+      color: /^#[0-9a-f]{6}$/i.test(value?.color) ? value.color : defaultAppearance.color,
+      opacity: Number.isInteger(value?.opacity) && value.opacity >= 0 && value.opacity <= 100
+        ? value.opacity : defaultAppearance.opacity,
+      blur: Number.isInteger(value?.blur) && value.blur >= 0 && value.blur <= 24
+        ? value.blur : defaultAppearance.blur
+    };
+  }
+
+  function applyAppearance(section, value) {
+    if (!section) return;
+    const { color, opacity, blur } = appearance(value);
+    section.style.setProperty('--album-color', color);
+    section.style.setProperty('--album-opacity', opacity + '%');
+    section.style.setProperty('--album-blur', blur ? `blur(${blur}px)` : 'none');
+  }
 
   function songs(profile) {
     const album = profile?.musicAlbum;
@@ -8,11 +27,14 @@
       ? album.tracks.filter(song => song?.title && song.track).slice(0, limit) : [];
   }
 
-  function render(songs, loadCover, play, selected = 0) {
+  function render(songs, loadCover, play, { selected = 0, appearance: style } = {}) {
     if (!songs.length) return null;
     const section = document.createElement('section');
     section.className = 'member-album';
     section.setAttribute('aria-label', 'Music album');
+    applyAppearance(section, style);
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const glides = new Map();
     const row = document.createElement('div');
     row.className = 'member-album-covers';
     const title = document.createElement('p');
@@ -27,11 +49,14 @@
       button.className = 'member-album-cover';
       button.type = 'button';
       button.setAttribute('aria-label', 'Play ' + song.title);
+      const record = document.createElement('span');
+      record.className = 'member-album-record';
+      record.setAttribute('aria-hidden', 'true');
       const art = document.createElement('span');
       art.className = 'member-album-art';
       art.setAttribute('aria-hidden', 'true');
       art.textContent = '♫';
-      button.append(art);
+      button.append(record, art);
       if (song.cover) {
         void Promise.resolve(loadCover(song.cover)).then(async blob => {
           if (!blob) return;
@@ -48,7 +73,7 @@
         }).catch(() => {});
       }
       button.addEventListener('click', async () => {
-        select(index);
+        select(index, true);
         status.textContent = '';
         if (!await play(song) && button.getAttribute('aria-pressed') === 'true') {
           status.textContent = 'Could not play this song. Try again.';
@@ -58,9 +83,26 @@
       return button;
     });
 
-    function select(index) {
+    function select(index, animate = false) {
+      const glide = animate && motion.matches && section.isConnected
+        && buttons[index].getAttribute('aria-pressed') !== 'true';
+      const previous = glide ? buttons.map(button => button.getBoundingClientRect().left) : [];
+      if (glide) {
+        for (const animation of glides.values()) animation.cancel();
+        glides.clear();
+      }
       for (const [position, button] of buttons.entries()) button.setAttribute('aria-pressed', String(position === index));
       title.textContent = songs[index].title;
+      if (!glide) return;
+      const offsets = buttons.map((button, position) => previous[position] - button.getBoundingClientRect().left);
+      for (const [position, button] of buttons.entries()) {
+        const offset = offsets[position];
+        if (!offset) continue;
+        glides.set(button, button.animate([{ translate: offset + 'px' }, { translate: '0px' }], {
+          duration: 320,
+          easing: 'cubic-bezier(.22, .68, .24, 1)'
+        }));
+      }
     }
 
     select(selected);
@@ -87,15 +129,32 @@
     }
   }
 
-  function editor(panel, changed) {
+  function editor(panel, changed, styleChanged) {
     const enabled = panel.querySelector('#show-music-album');
     const upload = panel.querySelector('#album-add-song');
     const list = panel.querySelector('.editor-album-tracks');
     const note = panel.querySelector('.editor-album-note');
+    const color = panel.querySelector('#album-color');
+    const opacity = panel.querySelector('#album-opacity');
+    const blur = panel.querySelector('#album-blur');
     let tracks = [];
     let revision = 0;
     let configured = false;
     let checking = false;
+
+    function readAppearance() {
+      return { color: color.value, opacity: opacity.valueAsNumber, blur: blur.valueAsNumber };
+    }
+
+    function styleInput() {
+      for (const [input, unit] of [[opacity, '%'], [blur, ' px']]) {
+        panel.querySelector(`output[for="${input.id}"]`).value = input.value + unit;
+        input.setAttribute('aria-valuetext', input.value + unit);
+      }
+      styleChanged(readAppearance());
+    }
+
+    for (const input of [color, opacity, blur]) input.addEventListener('input', styleInput);
 
     function draw() {
       list.replaceChildren();
@@ -204,6 +263,11 @@
         configured = Boolean(album);
         checking = false;
         enabled.checked = album?.enabled === true;
+        const style = appearance(album?.appearance);
+        color.value = style.color;
+        opacity.value = style.opacity;
+        blur.value = style.blur;
+        styleInput();
         tracks = (album?.tracks || []).map(song => ({ ...song }));
         note.textContent = '';
         draw();
@@ -212,8 +276,10 @@
         return enabled.checked ? tracks : [];
       },
       isChecking: () => checking,
+      appearance: readAppearance,
       hasSettings() {
-        return configured || enabled.checked || tracks.length > 0;
+        return configured || enabled.checked || tracks.length > 0 || color.value !== defaultAppearance.color
+          || opacity.valueAsNumber !== defaultAppearance.opacity || blur.valueAsNumber !== defaultAppearance.blur;
       },
       async upload(client, uploaded, progress) {
         const saved = [];
@@ -232,10 +298,10 @@
           }
           saved.push({ title: title.trim(), track, cover });
         }
-        return { enabled: enabled.checked, tracks: saved };
+        return { enabled: enabled.checked, tracks: saved, appearance: readAppearance() };
       }
     };
   }
 
-  window.dimensionMusicAlbum = { songs, render, editor };
+  window.dimensionMusicAlbum = { songs, render, editor, applyAppearance };
 })();

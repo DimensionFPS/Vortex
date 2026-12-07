@@ -4,7 +4,9 @@
   const status = document.getElementById('editor-status');
   const preview = document.getElementById('profile-preview');
   const previewMusic = document.getElementById('preview-music');
-  const album = window.dimensionMusicAlbum.editor(document.getElementById('music-album-settings'), updateAlbum);
+  const musicAlbum = window.dimensionMusicAlbum;
+  const album = musicAlbum.editor(document.getElementById('music-album-settings'), updateAlbum,
+    style => musicAlbum.applyAppearance(albumPreview, style));
   let albumPreview;
   let selectedAlbumTrack;
   const previewAudio = window.dimensionMusicPlayer.createAudio();
@@ -671,7 +673,7 @@
     const songs = album.songs();
     const selected = Math.max(0, songs.findIndex(song => song.track === selectedAlbumTrack));
     selectedAlbumTrack = songs[selected]?.track;
-    albumPreview = window.dimensionMusicAlbum.render(songs, async cover => {
+    albumPreview = musicAlbum.render(songs, async cover => {
       if (cover instanceof File) return cover;
       const { data } = await client.storage.from('dimension-avatars').download(cover);
       return data;
@@ -679,7 +681,7 @@
       selectedAlbumTrack = song.track;
       if (!await setPreviewTrack(song.track)) return false;
       return playPreviewMusic();
-    }, selected);
+    }, { selected, appearance: album.appearance() });
     updateTrackPicker();
     renderPreview();
   }

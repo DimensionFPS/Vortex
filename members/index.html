@@ -176,6 +176,22 @@
               </label>
               <p>Upload up to five MP3s, with optional cover art. The first song plays when visitors enter.</p>
               <p id="music-album-help">When the album is on and has songs, it replaces your regular background music.</p>
+              <details class="editor-disclosure">
+                <summary>Album appearance</summary>
+                <div class="profile-section-appearance-fields">
+                  <label for="album-color">Album panel color
+                    <input id="album-color" type="color" value="#100d17">
+                  </label>
+                  <label for="album-opacity">Album panel opacity
+                    <output for="album-opacity" aria-hidden="true">72%</output>
+                    <input id="album-opacity" type="range" min="0" max="100" value="72">
+                  </label>
+                  <label for="album-blur">Album background blur
+                    <output for="album-blur" aria-hidden="true">0 px</output>
+                    <input id="album-blur" type="range" min="0" max="24" value="0">
+                  </label>
+                </div>
+              </details>
               <div class="editor-album-tracks"></div>
               <label for="album-add-song">Add songs</label>
               <input id="album-add-song" type="file" accept=".mp3,audio/mpeg" multiple>

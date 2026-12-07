@@ -103,7 +103,7 @@
     const albumView = album.render(songs, async cover => {
       const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
       return response.blob();
-    }, song => music.switchTrack(loadTrack(song.track)));
+    }, song => music.switchTrack(loadTrack(song.track)), { appearance: profile.musicAlbum?.appearance });
     if (albumView) container.querySelector('.member-profile-header').append(albumView);
     let entered = false;
 
