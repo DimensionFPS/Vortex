@@ -367,7 +367,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-entry-surface[data-entry-kon]:hover {background: #000}
 
-.member-entry-surface[data-entry-playing] > span:not(.member-kon-stage),
+.member-entry-surface[data-entry-kon]:not([data-entry-art-failed]) > span:not(.member-kon-stage),
 .member-entry-active:has(.member-entry[data-entry-kon]) :is(.member-profile-nav, #public-background, #public-effects) {
   visibility: hidden;
 }
@@ -412,20 +412,6 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-entry-surface[data-entry-art-ready]:not([data-entry-frame]) .member-kon-hand {visibility: visible}
-
-.member-entry-surface[data-entry-kon] > span:not(.member-kon-stage) {
-  position: relative;
-  z-index: 1;
-  padding: .4em .9em;
-  border-radius: 2em;
-  background: #101018ec;
-  color: #fff;
-}
-
-.member-entry-surface[data-entry-art-ready] > span:not(.member-kon-stage) {
-  position: absolute;
-  inset-block-end: max(4%, env(safe-area-inset-bottom, 0px));
-}
 
 .member-kon-photo {
   position: absolute;

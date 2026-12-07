@@ -1041,6 +1041,6 @@ main.member-editor-page:has(#editor:not([hidden])) {
   color: var(--member-control-ink, #fff);
 }
 
-.editor-entry-demo:has(.editor-entry-preview[data-entry-kon]:not([hidden])) .editor-entry-result {
+.editor-entry-demo:has(.editor-entry-preview[data-entry-kon]:not([hidden], [data-entry-revealing])) .editor-entry-result {
   visibility: hidden;
 }

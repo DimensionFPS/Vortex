@@ -58,12 +58,16 @@
       hand.addEventListener('load', () => {
         if (art.parentElement === element) element.setAttribute('data-entry-art-ready', '');
       }, { once: true });
+      hand.addEventListener('error', () => {
+        if (art.parentElement === element) element.setAttribute('data-entry-art-failed', '');
+      }, { once: true });
       art.append(photo, hand);
       element.append(art);
       hand.src = '/members/kon/hand-cutout.webp';
     } else if (!kon) {
       stage?.remove();
       element.removeAttribute('data-entry-art-ready');
+      element.removeAttribute('data-entry-art-failed');
     }
     if (element instanceof HTMLButtonElement) {
       if (preset === 'kon') element.setAttribute('aria-label', 'Summon Kon and enter profile');
@@ -129,13 +133,33 @@
     let frameRequest;
     let lastFrame = -1;
     let started;
+    let exit;
+    let revealed = false;
     let timeout = setTimeout(finish, 2000);
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      onReveal();
+    }
 
     function finish() {
       if (signal.aborted) return;
       element.hidden = true;
       controller.abort();
-      onReveal();
+      reveal();
+    }
+
+    function startExit() {
+      if (exit) return;
+      element.setAttribute('data-entry-revealing', '');
+      reveal();
+      exit = element.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 420,
+        easing: 'cubic-bezier(.4, 0, .2, 1)',
+        fill: 'forwards'
+      });
+      void exit.finished.then(finish, () => {});
     }
 
     function draw(now) {
@@ -143,10 +167,7 @@
       started ??= now;
       const elapsed = now - started;
       // Show the last bite frame even if a slow display skips ahead.
-      if (elapsed >= duration && lastFrame === lastIndex) {
-        finish();
-        return;
-      }
+      if (elapsed >= duration && lastFrame === lastIndex) return;
       const nextFrame = frameEnds.findIndex(end => elapsed < end);
       const index = nextFrame === -1 ? lastIndex : nextFrame;
       if (index !== lastFrame) {
@@ -168,6 +189,7 @@
         stage.toggleAttribute('data-photo-swallowed', !point);
         element.setAttribute('data-entry-frame', '');
         lastFrame = index;
+        if (!point) startExit();
       }
       frameRequest = requestAnimationFrame(draw);
     }
@@ -175,11 +197,13 @@
     signal.addEventListener('abort', () => {
       clearTimeout(timeout);
       cancelAnimationFrame(frameRequest);
+      exit?.cancel();
       canvas.remove();
       stage.style.removeProperty('--kon-photo-x');
       stage.style.removeProperty('--kon-photo-y');
       stage.removeAttribute('data-photo-swallowed');
       element.removeAttribute('data-entry-playing');
+      element.removeAttribute('data-entry-revealing');
       element.removeAttribute('data-entry-frame');
       entryPlayback.delete(element);
     }, { once: true });
