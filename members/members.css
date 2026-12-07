@@ -487,29 +487,23 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   position:absolute;
   inset:0;
   pointer-events:none;
-  color:#dec0ff;
+  color:var(--name-particle-color,#dec0ff);
   --particle-glyph:"✦";
 }
-.member-profile-name[data-particles="hearts"] .member-name-particles {color:#ffa5cf;--particle-glyph:"♥"}
-.member-profile-name[data-particles="dots"] .member-name-particles {color:#a8dfff;--particle-glyph:"●"}
+.member-profile-name[data-particles="hearts"] .member-name-particles {--particle-glyph:"♥"}
+.member-profile-name[data-particles="dots"] .member-name-particles {--particle-glyph:"●"}
 .member-name-particles > span::before {content:var(--particle-glyph)}
 .member-name-particles > span {
   position:absolute;
-  font-size:.33em;
   line-height:1;
 }
-.member-name-particles > :nth-child(1) {inset:24% auto auto .2em}
-.member-name-particles > :nth-child(2) {inset:64% auto auto .9em;font-size:.22em}
-.member-name-particles > :nth-child(3) {inset:26% .9em auto auto;font-size:.22em}
-.member-name-particles > :nth-child(4) {inset:61% .2em auto auto}
-.member-profile-name[data-particles="embers"] .member-name-text {
+.member-profile-name[data-particles] .member-name-text {
   position:relative;
   z-index:1;
 }
 
 .member-profile-name[data-particles="embers"] .member-name-particles {
   inset:-.19em .16em -.15em;
-  color:var(--ember-color,#ff3d77);
 }
 
 .member-profile-name[data-particles="embers"] .member-name-particles > span {
@@ -525,10 +519,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-profile-name[data-particles="embers"] .member-name-particles > span:nth-child(3n) {
-  color:color-mix(in srgb,var(--ember-color,#ff3d77) 74%,white);opacity:.83;
+  color:color-mix(in srgb,var(--name-particle-color,#ff3d77) 74%,white);opacity:.83;
 }
 .member-profile-name[data-particles="embers"] .member-name-particles > span:nth-child(4n) {
-  color:color-mix(in srgb,var(--ember-color,#ff3d77) 76%,#16040b);opacity:.46;
+  color:color-mix(in srgb,var(--name-particle-color,#ff3d77) 76%,#16040b);opacity:.46;
 }
 .member-profile-name[data-particles="embers"] .member-name-particles > span::before {content:none}
 
@@ -554,17 +548,37 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-name-particles.member-name-particles--floating > span {
   inset: var(--name-particle-y) auto auto var(--name-particle-x);
+  --particle-depth: .85;
+  --particle-opacity: .74;
   font-size: var(--name-particle-size);
-  opacity: .8;
+  opacity: var(--particle-opacity);
+  scale: var(--particle-depth);
 }
 
-.member-profile-name:has(.member-name-particles--floating) .member-name-text {
-  position: relative;
-  z-index: 1;
+.member-name-particles--floating > span[data-depth="far"] {
+  --particle-depth: .58;
+  --particle-opacity: .48;
+  color: color-mix(in srgb, var(--name-particle-color) 75%, #1e1529);
+}
+
+.member-name-particles--floating > span[data-depth="near"] {
+  --particle-depth: 1.1;
+  --particle-opacity: .96;
+  color: color-mix(in srgb, var(--name-particle-color) 72%, white);
+}
+
+.member-name-particles--floating > span[data-depth="near"]::before {
+  text-shadow: 0 0 .45em currentColor;
+}
+
+.member-particle-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 [data-particles="snowflakes"] .member-name-particles--floating {
-  color: #d8f4ff;
   --particle-glyph: "❄︎";
   --particle-rise: .25em;
   --particle-turn: 48deg;
@@ -572,7 +586,6 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 [data-particles="petals"] .member-name-particles--floating {
-  color: #ffa9c2;
   --particle-glyph: none;
   --particle-drift: -.28em;
   --particle-rise: .22em;
@@ -583,11 +596,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   width: .85em;
   height: .48em;
   border-radius: 85% 15% 85% 22%;
-  background: linear-gradient(115deg, #ffe0e9, currentColor);
+  background: linear-gradient(115deg, color-mix(in srgb, currentColor 60%, white), currentColor);
 }
 
 [data-particles="bubbles"] .member-name-particles--floating {
-  color: #9deaff;
   --particle-glyph: none;
   --particle-rise: -.4em;
   --particle-speed: 4s;
@@ -602,7 +614,6 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 [data-particles="fireflies"] .member-name-particles--floating {
-  color: #d5ff85;
   --particle-glyph: none;
   --particle-speed: 2.85s;
 }
@@ -616,7 +627,6 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 [data-particles="comets"] .member-name-particles--floating {
-  color: #b8b2ff;
   --particle-glyph: none;
   --particle-drift: .36em;
   --particle-rise: -.18em;
@@ -634,10 +644,9 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 @media(prefers-reduced-motion:no-preference) {
   .member-name-text[data-effect="rainbow"] {animation:member-name-rainbow 4s linear 1}
-  .member-name-particles > span {animation:member-sparks 1.6s ease-in-out infinite}
-  .member-name-particles > :nth-child(even) {animation-delay:.3s}
-  .member-name-particles--floating > span:nth-child(n) {
-    animation: member-name-particle-drift var(--particle-speed) ease-in-out var(--name-particle-delay) infinite;
+  .member-name-particles--floating > span {
+    animation: member-name-particle-drift calc(var(--particle-speed) + var(--name-particle-pace))
+      ease-in-out var(--name-particle-delay) infinite;
   }
   .member-name-text[data-effect="typing"] > span {
     position:relative;
@@ -665,10 +674,16 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 @keyframes member-name-rainbow {to {background-position:100% 50%}}
 @keyframes member-name-particle-drift {
-  0%,100% { transform: scale(.72); opacity: .35 }
-  50% { transform: translate(var(--particle-drift), var(--particle-rise)) rotate(var(--particle-turn)); opacity: .95 }
+  0%,100% { transform: scale(.75); opacity: calc(var(--particle-opacity) * .42) }
+  50% {
+    transform: translate(calc(var(--particle-drift) * var(--particle-depth)), calc(var(--particle-rise) * var(--particle-depth)))
+      rotate(var(--particle-turn));
+    opacity: var(--particle-opacity);
+  }
 }
-@keyframes member-sparks {50% {transform:translateY(-.35em);opacity:.55}}
+@media (prefers-reduced-motion: reduce) {
+  .member-name-particles--floating > span:nth-child(n+10) {visibility: hidden}
+}
 @keyframes member-type {from {opacity:0} to {opacity:1}}
 @keyframes member-type-caret {from {opacity:1} to {opacity:0}}
 @media(forced-colors:active) {

@@ -70,7 +70,7 @@
   const appearance = document.getElementById('owner-appearance-settings');
   const effect = select(appearance, ['nameEffect'], 'Display name effect', [['none', 'None'], ['rainbow', 'Rainbow'], ['typing', 'Typewriter']]);
   const nameParticles = select(appearance, ['nameParticles'], 'Name particles', profile.nameParticleOptions);
-  const emberColor = color(appearance, ['emberColor'], 'Ember color', '#ff3d77');
+  const particleColors = profile.nameParticleColorEditor(appearance, nameParticles);
   select(document.getElementById('owner-background-effects-settings'), ['backgroundEffect'],
     'Background effect', window.dimensionProfileEffects.options);
   const typing = range(appearance, ['typingSpeed'], 'Typing speed', 45, 180, 110, ' ms');
@@ -83,11 +83,9 @@
 
   function updateAppearance() {
     typing.parentElement.hidden = effect.value !== 'typing';
-    emberColor.parentElement.hidden = nameParticles.value !== 'embers';
     frameColor.parentElement.hidden = frameWidth.parentElement.hidden = frame.value === 'none';
   }
   effect.addEventListener('input', updateAppearance);
-  nameParticles.addEventListener('input', updateAppearance);
   frame.addEventListener('input', updateAppearance);
 
   const glows = document.getElementById('owner-glow-settings');
@@ -137,7 +135,7 @@
   });
 
   function read() {
-    const result = { profileLayout: layout.read(), ...anilist.read(), ...layout.readColors() };
+    const result = { profileLayout: layout.read(), nameParticleColors: particleColors.read(), ...anilist.read(), ...layout.readColors() };
     for (const { input, key } of fields) {
       let target = result;
       for (const part of key.slice(0, -1)) target = target[part] ||= {};
@@ -168,6 +166,7 @@
       window.dimensionCosmetics.apply(input, key.join('.'), locked);
       update?.();
     }
+    particleColors.load(data);
     ++cursorRequest;
     pendingCursor = null;
     cursorImage = source.cursorSettings.image;

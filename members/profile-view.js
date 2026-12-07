@@ -498,38 +498,105 @@
     return nameParticleOptions.some(([value]) => value === style) ? style : 'none';
   }
 
-  function emberColor(value) {
-    return sectionColor(value) || '#ff3d77';
+  const particleColors = {
+    sparkles: '#dec0ff', embers: '#ff3d77', dots: '#a8dfff', hearts: '#ffa5cf',
+    snowflakes: '#d8f4ff', petals: '#ffa9c2', bubbles: '#9deaff', fireflies: '#d5ff85',
+    comets: '#b8b2ff'
+  };
+
+  function applyNameParticleColor(container, style, profile) {
+    const custom = sectionColor(profile.nameParticleColors?.[style])
+      || (style === 'embers' && sectionColor(profile.emberColor));
+    container.style.setProperty('--name-particle-color', custom || particleColors[style] || particleColors.sparkles);
+  }
+
+  function nameParticleColorEditor(container, select) {
+    const panel = document.createElement('div');
+    const label = document.createElement('label');
+    label.htmlFor = 'name-particle-color';
+    label.textContent = 'Particle color';
+    const controls = document.createElement('div');
+    controls.className = 'editor-color-row member-particle-color-row';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = label.htmlFor;
+    const palette = document.createElement('datalist');
+    palette.id = 'name-particle-palette';
+    input.setAttribute('list', palette.id);
+    for (const [name, color] of [['Rose', '#ff3d77'], ['Amber', '#ff9248'], ['Mint', '#70f3b2'],
+      ['Ice blue', '#49caff'], ['Violet', '#b792ff']]) palette.append(new Option(name, color));
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.textContent = 'Reset particle color';
+    controls.append(input, reset);
+    panel.append(label, controls, palette);
+    container.append(panel);
+
+    let colors = {};
+    function update() {
+      const fallback = particleColors[select.value];
+      panel.hidden = !fallback;
+      if (!fallback) return;
+      input.value = colors[select.value] || fallback;
+      reset.disabled = input.value === fallback;
+    }
+
+    select.addEventListener('input', update);
+    input.addEventListener('input', () => {
+      if (!Object.hasOwn(particleColors, select.value)) return;
+      colors[select.value] = input.value;
+      reset.disabled = input.value === particleColors[select.value];
+    });
+    reset.addEventListener('click', () => {
+      input.value = particleColors[select.value];
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    update();
+
+    return {
+      input,
+      load(profile) {
+        colors = {};
+        for (const key of Object.keys(particleColors)) {
+          const color = sectionColor(profile?.nameParticleColors?.[key])
+            || (key === 'embers' && sectionColor(profile?.emberColor));
+          if (color) colors[key] = color;
+        }
+        update();
+      },
+      read: () => ({ ...colors })
+    };
   }
 
   function renderNameParticles(style) {
     const layer = document.createElement('span');
     layer.className = 'member-name-particles';
     layer.setAttribute('aria-hidden', 'true');
-    const floating = floatingNameParticles.some(([value]) => value === style);
-    const points = [[5, 21], [91, 72], [80, 15], [16, 80], [40, 10], [61, 83]];
-    if (floating) layer.classList.add('member-name-particles--floating');
-    const count = style === 'embers' ? (liteEffects ? 12 : 26) : floating && !liteEffects ? points.length : 4;
+    const embers = style === 'embers';
+    if (!embers) layer.classList.add('member-name-particles--floating');
+    const count = embers ? (liteEffects ? 12 : 26) : (liteEffects ? 9 : 18);
 
     for (let index = 0; index < count; index++) {
       const particle = document.createElement('span');
-      if (style === 'embers') {
-        // Stagger short clusters above, below, and behind the letters.
-        const band = index % 5;
-        const x = 4 + (index * 41 % 93);
-        const y = band < 2 ? 9 + (index * 7 % 26)
-          : band < 4 ? 68 + (index * 7 % 27) : 36 + (index * 3 % 33);
+      // Scatter particles across the upper edge, lower edge and behind the lettering.
+      const band = index % 5;
+      const x = 4 + (index * 41 % 93);
+      const y = band < 2 ? 9 + (index * 7 % 26)
+        : band < 4 ? 68 + (index * 7 % 27) : 36 + (index * 3 % 33);
+      if (embers) {
         particle.style.setProperty('--ember-x', x + '%');
         particle.style.setProperty('--ember-y', y + '%');
         particle.style.setProperty('--ember-size', (.035 + (index * 7 % 11) / 250) + 'em');
         particle.style.setProperty('--ember-delay', -(index * 193 % 1800) + 'ms');
         particle.style.setProperty('--ember-drift', ((index * 3 % 9) - 4) + 'px');
-      } else if (floating) {
-        const [x, y] = points[index];
+      } else {
+        particle.dataset.depth = ['near', 'far', 'middle'][index % 3];
         particle.style.setProperty('--name-particle-x', x + '%');
         particle.style.setProperty('--name-particle-y', y + '%');
-        particle.style.setProperty('--name-particle-size', (.17 + index % 3 * .05) + 'em');
-        particle.style.setProperty('--name-particle-delay', -(index * 557) + 'ms');
+        particle.style.setProperty('--name-particle-size', (.13 + (index * 7 % 13) / 100) + 'em');
+        particle.style.setProperty('--name-particle-delay', -(index * 557 % 3600) + 'ms');
+        particle.style.setProperty('--name-particle-pace', (index * 137 % 800) + 'ms');
       }
       layer.append(particle);
     }
@@ -587,7 +654,8 @@
 
   function render(container, profile, avatarUrl, loadSectionPhoto, preview = false) {
     applyGlows(container, profile);
-    container.style.setProperty('--ember-color', emberColor(profile.emberColor));
+    const particleStyle = nameParticleStyle(profile);
+    applyNameParticleColor(container, particleStyle, profile);
     container.classList.toggle('member-lite-effects', liteEffects);
     const tint = profile.sectionIconColor;
     if (typeof tint === 'string' && /^#[0-9a-f]{6}$/i.test(tint)) {
@@ -623,7 +691,6 @@
       }));
     }
     title.append(name);
-    const particleStyle = nameParticleStyle(profile);
     if (particleStyle !== 'none') {
       title.dataset.particles = particleStyle;
       title.append(renderNameParticles(particleStyle));
@@ -723,5 +790,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionOrder, builtInSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleOptions, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionOrder, builtInSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleOptions, nameParticleStyle, applyNameParticleColor, nameParticleColorEditor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

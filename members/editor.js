@@ -14,8 +14,6 @@
   const nameParticles = document.getElementById('name-particles');
   const anilist = window.dimensionAniList?.editor(form);
   if (!anilist) form.querySelector('.member-anilist-settings').hidden = true;
-  const emberColor = document.getElementById('ember-color');
-  const emberSettings = document.getElementById('ember-settings');
   const backgroundEffect = document.getElementById('background-effect');
   const effects = window.dimensionProfileEffects;
   const showEffects = effects.player(document.getElementById('preview-effects'));
@@ -26,6 +24,7 @@
   const glowParts = document.getElementById('glow-parts');
   const profileView = window.dimensionProfile;
   for (const [value, label] of profileView.nameParticleOptions) nameParticles.add(new Option(label, value));
+  const particleColors = profileView.nameParticleColorEditor(document.getElementById('particle-color-settings'), nameParticles);
   const frameStyle = document.getElementById('photo-frame-style');
   const frameColor = document.getElementById('photo-frame-color');
   const frameWidth = document.getElementById('photo-frame-width');
@@ -417,7 +416,6 @@
       if (!nameEffect.value) nameEffect.value = 'none';
       nameParticles.value = window.dimensionProfile.nameParticleStyle(data?.draft);
       anilist?.load(data?.draft);
-      emberColor.value = profileView.emberColor(data?.draft.emberColor);
       backgroundEffect.value = effects.normalize(data?.draft.backgroundEffect);
       typingSpeed.value = profileView.typingSpeed(data?.draft.typingSpeed);
       loadGlows(data?.draft);
@@ -438,7 +436,7 @@
         [nameEffect, 'nameEffect'], [nameParticles, 'nameParticles'],
         [cursorTrail, 'cursorSettings.trail'], [frameStyle, 'profileBorder.style'], [visualizerStyle, 'visualizerStyle']
       ]) cosmetics.apply(control, kind, unavailable);
-      emberSettings.hidden = nameParticles.value !== 'embers';
+      particleColors.load(data?.draft);
       updateTypingSettings();
       updateFrameSettings();
       updateCursor();
@@ -475,7 +473,7 @@
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
       ...anilist?.read(),
-      emberColor: emberColor.value,
+      nameParticleColors: particleColors.read(),
       backgroundEffect: backgroundEffect.value,
       glows: readGlows(),
       profileBorder: readFrame(),
@@ -600,7 +598,7 @@
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
       ...anilist?.read(),
-      emberColor: emberColor.value,
+      nameParticleColors: particleColors.read(),
       glows: readGlows(),
       profileBorder: readFrame(),
       typingSpeed: typingSpeed.valueAsNumber,
@@ -643,9 +641,8 @@
       anilistPreview = setTimeout(renderPreview, 400);
       return;
     }
-    if (event.target === nameParticles) emberSettings.hidden = nameParticles.value !== 'embers';
-    if (event.target === emberColor) {
-      preview.style.setProperty('--ember-color', emberColor.value);
+    if (event.target === particleColors.input) {
+      profileView.applyNameParticleColor(preview, nameParticles.value, { nameParticleColors: particleColors.read() });
       return;
     }
     if (event.target === backgroundEffect) {
