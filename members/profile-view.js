@@ -484,9 +484,18 @@
     return avatar;
   }
 
+  const floatingNameParticles = [
+    ['snowflakes', 'Snowflakes'], ['petals', 'Petals'], ['bubbles', 'Bubbles'],
+    ['fireflies', 'Fireflies'], ['comets', 'Comets']
+  ];
+  const nameParticleOptions = [
+    ['none', 'None'], ['sparkles', 'Sparkles'], ['embers', 'Embers'],
+    ['dots', 'Dots'], ['hearts', 'Hearts'], ...floatingNameParticles
+  ];
+
   function nameParticleStyle(profile) {
     const style = profile?.nameParticles ?? (profile?.nameEffect === 'particles' ? 'dots' : 'none');
-    return ['sparkles', 'dots', 'hearts', 'embers'].includes(style) ? style : 'none';
+    return nameParticleOptions.some(([value]) => value === style) ? style : 'none';
   }
 
   function emberColor(value) {
@@ -497,7 +506,10 @@
     const layer = document.createElement('span');
     layer.className = 'member-name-particles';
     layer.setAttribute('aria-hidden', 'true');
-    const count = style === 'embers' ? (liteEffects ? 12 : 26) : 4;
+    const floating = floatingNameParticles.some(([value]) => value === style);
+    const points = [[5, 21], [91, 72], [80, 15], [16, 80], [40, 10], [61, 83]];
+    if (floating) layer.classList.add('member-name-particles--floating');
+    const count = style === 'embers' ? (liteEffects ? 12 : 26) : floating && !liteEffects ? points.length : 4;
 
     for (let index = 0; index < count; index++) {
       const particle = document.createElement('span');
@@ -512,6 +524,12 @@
         particle.style.setProperty('--ember-size', (.035 + (index * 7 % 11) / 250) + 'em');
         particle.style.setProperty('--ember-delay', -(index * 193 % 1800) + 'ms');
         particle.style.setProperty('--ember-drift', ((index * 3 % 9) - 4) + 'px');
+      } else if (floating) {
+        const [x, y] = points[index];
+        particle.style.setProperty('--name-particle-x', x + '%');
+        particle.style.setProperty('--name-particle-y', y + '%');
+        particle.style.setProperty('--name-particle-size', (.17 + index % 3 * .05) + 'em');
+        particle.style.setProperty('--name-particle-delay', -(index * 557) + 'ms');
       }
       layer.append(particle);
     }
@@ -705,5 +723,5 @@
     return !error && data ? URL.createObjectURL(data) : null;
   }
 
-  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionOrder, builtInSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
+  window.dimensionProfile = { render, liteEffects, glowParts, glowSettings, applyGlows, typingSpeed, photoFrameSettings, applyPhotoFrame, profileSections, sectionOrder, builtInSections, sectionPhotoPosition, sectionPhotoLayout, sectionPhotoPlacements, sectionPhotoSizes, sectionAppearance, sectionRanges, sectionFonts, nameParticleOptions, nameParticleStyle, emberColor, createAvatar, loadAvatar, sectionUrl, setEntryColor, prepareEntrySurface, setEntryAvatar, revealEntry };
 })();

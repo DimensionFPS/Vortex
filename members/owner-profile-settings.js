@@ -69,9 +69,7 @@
 
   const appearance = document.getElementById('owner-appearance-settings');
   const effect = select(appearance, ['nameEffect'], 'Display name effect', [['none', 'None'], ['rainbow', 'Rainbow'], ['typing', 'Typewriter']]);
-  const nameParticles = select(appearance, ['nameParticles'], 'Name particles', [
-    ['none', 'None'], ['sparkles', 'Sparkles'], ['embers', 'Embers'], ['dots', 'Dots'], ['hearts', 'Hearts']
-  ]);
+  const nameParticles = select(appearance, ['nameParticles'], 'Name particles', profile.nameParticleOptions);
   const emberColor = color(appearance, ['emberColor'], 'Ember color', '#ff3d77');
   select(document.getElementById('owner-background-effects-settings'), ['backgroundEffect'],
     'Background effect', window.dimensionProfileEffects.options);

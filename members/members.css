@@ -544,10 +544,101 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   78% {transform:translate(var(--ember-drift),-.15em) rotate(23deg) scale(.83);opacity:.58}
 }
 
+.member-name-particles--floating {
+  inset: -.16em .15em;
+  --particle-drift: .14em;
+  --particle-rise: -.25em;
+  --particle-turn: 12deg;
+  --particle-speed: 3.5s;
+}
+
+.member-name-particles.member-name-particles--floating > span {
+  inset: var(--name-particle-y) auto auto var(--name-particle-x);
+  font-size: var(--name-particle-size);
+  opacity: .8;
+}
+
+.member-profile-name:has(.member-name-particles--floating) .member-name-text {
+  position: relative;
+  z-index: 1;
+}
+
+[data-particles="snowflakes"] .member-name-particles--floating {
+  color: #d8f4ff;
+  --particle-glyph: "❄︎";
+  --particle-rise: .25em;
+  --particle-turn: 48deg;
+  --particle-speed: 4.2s;
+}
+
+[data-particles="petals"] .member-name-particles--floating {
+  color: #ffa9c2;
+  --particle-glyph: none;
+  --particle-drift: -.28em;
+  --particle-rise: .22em;
+  --particle-turn: -70deg;
+}
+
+[data-particles="petals"] .member-name-particles--floating > span {
+  width: .85em;
+  height: .48em;
+  border-radius: 85% 15% 85% 22%;
+  background: linear-gradient(115deg, #ffe0e9, currentColor);
+}
+
+[data-particles="bubbles"] .member-name-particles--floating {
+  color: #9deaff;
+  --particle-glyph: none;
+  --particle-rise: -.4em;
+  --particle-speed: 4s;
+}
+
+[data-particles="bubbles"] .member-name-particles--floating > span {
+  width: .82em;
+  aspect-ratio: 1;
+  border: .1em solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff 0 9%, transparent 19%);
+}
+
+[data-particles="fireflies"] .member-name-particles--floating {
+  color: #d5ff85;
+  --particle-glyph: none;
+  --particle-speed: 2.85s;
+}
+
+[data-particles="fireflies"] .member-name-particles--floating > span {
+  width: .37em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 .45em currentColor;
+}
+
+[data-particles="comets"] .member-name-particles--floating {
+  color: #b8b2ff;
+  --particle-glyph: none;
+  --particle-drift: .36em;
+  --particle-rise: -.18em;
+  --particle-turn: 0deg;
+  --particle-speed: 2.6s;
+}
+
+[data-particles="comets"] .member-name-particles--floating > span {
+  width: 1.25em;
+  height: .23em;
+  border-radius: 100% .4em .4em 100%;
+  background: linear-gradient(90deg, transparent, currentColor 75%, #fff);
+  rotate: -28deg;
+}
+
 @media(prefers-reduced-motion:no-preference) {
   .member-name-text[data-effect="rainbow"] {animation:member-name-rainbow 4s linear 1}
   .member-name-particles > span {animation:member-sparks 1.6s ease-in-out infinite}
   .member-name-particles > :nth-child(even) {animation-delay:.3s}
+  .member-name-particles--floating > span:nth-child(n) {
+    animation: member-name-particle-drift var(--particle-speed) ease-in-out var(--name-particle-delay) infinite;
+  }
   .member-name-text[data-effect="typing"] > span {
     position:relative;
     animation:member-type 1ms step-end var(--typing-delay) backwards;
@@ -573,6 +664,10 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 @keyframes member-name-rainbow {to {background-position:100% 50%}}
+@keyframes member-name-particle-drift {
+  0%,100% { transform: scale(.72); opacity: .35 }
+  50% { transform: translate(var(--particle-drift), var(--particle-rise)) rotate(var(--particle-turn)); opacity: .95 }
+}
 @keyframes member-sparks {50% {transform:translateY(-.35em);opacity:.55}}
 @keyframes member-type {from {opacity:0} to {opacity:1}}
 @keyframes member-type-caret {from {opacity:1} to {opacity:0}}

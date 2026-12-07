@@ -9,9 +9,7 @@
       ['fog', 'Fog'], ['fireflies', 'Fireflies'], ['stars', 'Stars']
     ]],
     ['nameEffect', 'Display name effects', 'none', [['rainbow', 'Rainbow'], ['typing', 'Typewriter']]],
-    ['nameParticles', 'Name particles', 'none', [
-      ['sparkles', 'Sparkles'], ['embers', 'Embers'], ['dots', 'Dots'], ['hearts', 'Hearts']
-    ]],
+    ['nameParticles', 'Name particles', 'none', window.dimensionProfile.nameParticleOptions.filter(([value]) => value !== 'none')],
     ['cursorSettings.trail', 'Cursor trails', 'none', [
       ['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots']
     ]],

@@ -25,6 +25,7 @@
   const typingSpeedValue = document.getElementById('typing-speed-value');
   const glowParts = document.getElementById('glow-parts');
   const profileView = window.dimensionProfile;
+  for (const [value, label] of profileView.nameParticleOptions) nameParticles.add(new Option(label, value));
   const frameStyle = document.getElementById('photo-frame-style');
   const frameColor = document.getElementById('photo-frame-color');
   const frameWidth = document.getElementById('photo-frame-width');
