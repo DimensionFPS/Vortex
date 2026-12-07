@@ -402,6 +402,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   height: 100%;
   object-fit: contain;
   visibility: hidden;
+  /* Tighten the gap between the fingers and trim the two slivers above the hand. */
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    34% 0, 32% 6%, 29.5% 12%, 0 12%, 0 0,
+    70% 0, 100% 0, 100% 11%, 81% 11%, 75% 8%, 70% 0, 0 0,
+    26% 43%, 34% 35%, 40% 25%, 46% 28%, 54% 28%, 57.5% 32%, 59% 38%,
+    61% 46%, 62% 52%, 59% 59%, 52% 64%, 45% 63%, 39% 59%, 26% 43%, 0 0);
 }
 
 .member-entry-surface[data-entry-art-ready]:not([data-entry-frame]) .member-kon-hand {visibility: visible}

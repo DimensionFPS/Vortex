@@ -114,6 +114,14 @@
     canvas.setAttribute('aria-hidden', 'true');
     const graphics = canvas.getContext('2d');
     const atlas = new Image();
+    // Trim scene fragments left between the fingers and in front of the jaws.
+    const firstGap = 'M 110 174 Q 158 141 193 107 Q 222 79 234 56 Q 241 52 263 64 L 276 106 L 152 173 Q 139 176 124 178 Z';
+    const sceneFragments = new Map([
+      [0, firstGap],
+      [1, firstGap],
+      [2, 'M 66 189 Q 138 141 180 90 Q 191 74 206 52 Q 217 44 241 42 L 186 152 L 98 210 Z M 106 215 Q 166 248 253 274 Q 276 288 300 296 L 222 280 L 127 237 Z'],
+      [6, 'M 243 158 L 299 160 Q 324 181 344 206 Q 365 237 371 277 Q 375 325 385 360 L 240 360 Z']
+    ].map(([index, outline]) => [index, new Path2D(outline)]));
     // Hold the summon pose briefly, then give the bite its own follow-through.
     const frameEnds = [100, 195, 310, 410, 560, 720, 905, 1075, 1250, 1450];
     const lastIndex = frameEnds.length - 1;
@@ -145,6 +153,13 @@
         graphics.clearRect(0, 0, canvas.width, canvas.height);
         graphics.drawImage(atlas, index % 4 * canvas.width, Math.floor(index / 4) * canvas.height,
           canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+        const fragment = sceneFragments.get(index);
+        if (fragment) {
+          graphics.save();
+          graphics.globalCompositeOperation = 'destination-out';
+          graphics.fill(fragment);
+          graphics.restore();
+        }
         const point = photoPath[index];
         if (point) {
           stage.style.setProperty('--kon-photo-x', point[0] + '%');
