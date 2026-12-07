@@ -106,7 +106,7 @@
       return;
     }
     if (authPage) {
-      location.replace(withReturnTo('/members/'));
+      location.replace(withReturnTo('/members/') + location.hash);
       return;
     }
 
@@ -251,9 +251,7 @@
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw error;
-      await showSession(null);
-      showSignIn();
-      authStatus.textContent = 'Signed out.';
+      location.replace(withReturnTo('/sign-in/'));
     } catch {
       status.textContent = 'We could not sign you out. Try again.';
     } finally {
@@ -269,6 +267,10 @@
       if (params.has('error')) throw new Error('Account verification did not finish');
       const { data, error } = await withDeadline(code ? client.auth.exchangeCodeForSession(code) : client.auth.getSession());
       if (error) throw error;
+      if (!data.session && !authPage) {
+        location.replace(withReturnTo('/sign-in/') + location.hash);
+        return;
+      }
       await showSession(data.session);
     } catch {
       status.textContent = 'Sign-in did not finish. Try again from this browser.';
