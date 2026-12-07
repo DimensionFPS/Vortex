@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cp, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -85,6 +85,14 @@ try {
       html = html.replace('/members/' + asset + '"', '/members/' + versionedAssets.get(asset) + '"');
     }
     await writeFile(path, html);
+  }
+
+  const memberPage = await readFile(join(members, 'index.html'), 'utf8');
+  for (const [route, title] of [['sign-in', 'Sign in'], ['sign-up', 'Sign up']]) {
+    const folder = join(stage, route);
+    await mkdir(folder);
+    await writeFile(join(folder, 'index.html'), memberPage.replace('<title>Vortex | Member Profiles</title>',
+      '<title>' + title + ' | Vortex</title>'));
   }
 
   await writeFile(join(stage, 'members', 'config.js'), configScript + '\n');

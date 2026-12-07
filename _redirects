@@ -1,5 +1,1 @@
-/sign-in /sign-in/ 308
-/sign-up /sign-up/ 308
-/sign-in/ /members/index.html 200
-/sign-up/ /members/index.html 200
 /u/:username /members/profile 200
