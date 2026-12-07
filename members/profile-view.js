@@ -38,6 +38,7 @@
   }
 
   const entryPlayback = new WeakMap();
+  const konSounds = new WeakMap();
 
   function prepareEntrySurface(element, preset) {
     entryPlayback.get(element)?.abort();
@@ -64,7 +65,14 @@
       art.append(photo, hand);
       element.append(art);
       hand.src = '/members/kon/hand-cutout.webp';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.src = '/members/kon/entrance.mp3';
+        konSounds.set(element, audio);
+      }
     } else if (!kon) {
+      konSounds.delete(element);
       stage?.remove();
       element.removeAttribute('data-entry-art-ready');
       element.removeAttribute('data-entry-art-failed');
@@ -126,16 +134,19 @@
       [2, 'M 66 189 Q 138 141 180 90 Q 191 74 206 52 Q 217 44 241 42 L 186 152 L 98 210 Z M 106 215 Q 166 248 253 274 Q 276 288 300 296 L 222 280 L 127 237 Z'],
       [6, 'M 243 158 L 299 160 Q 324 181 344 206 Q 365 237 371 277 Q 375 325 385 360 L 240 360 Z']
     ].map(([index, outline]) => [index, new Path2D(outline)]));
-    // Hold the summon pose briefly, then give the bite its own follow-through.
-    const frameEnds = [100, 195, 310, 410, 560, 720, 905, 1075, 1250, 1450];
+    // Milliseconds from the voice clip start. Kon enters at 1135 ms and bites at 1410 ms.
+    const firstFrameAt = 760;
+    const frameEnds = [880, 965, 1045, 1135, 1190, 1260, 1330, 1410, 1500, 1740];
     const lastIndex = frameEnds.length - 1;
     const duration = frameEnds[lastIndex];
     let frameRequest;
     let lastFrame = -1;
-    let started;
+    const clickedAt = performance.now();
+    let started = clickedAt;
+    const sound = konSounds.get(element);
     let exit;
     let revealed = false;
-    let timeout = setTimeout(finish, 2000);
+    const timeout = setTimeout(finish, duration + 800);
 
     function reveal() {
       if (revealed) return;
@@ -164,8 +175,11 @@
 
     function draw(now) {
       if (signal.aborted) return;
-      started ??= now;
       const elapsed = now - started;
+      if (elapsed < firstFrameAt) {
+        frameRequest = requestAnimationFrame(draw);
+        return;
+      }
       // Show the last bite frame even if a slow display skips ahead.
       if (elapsed >= duration && lastFrame === lastIndex) return;
       const nextFrame = frameEnds.findIndex(end => elapsed < end);
@@ -197,6 +211,7 @@
     signal.addEventListener('abort', () => {
       clearTimeout(timeout);
       cancelAnimationFrame(frameRequest);
+      sound?.pause();
       exit?.cancel();
       canvas.remove();
       stage.style.removeProperty('--kon-photo-x');
@@ -212,9 +227,21 @@
       return;
     }
 
+    if (sound) {
+      sound.currentTime = 0;
+      // Keep slow or blocked audio from playing after the entrance has moved on.
+      void sound.play().then(() => {
+        const now = performance.now();
+        if (signal.aborted) return;
+        if (now - clickedAt > 240) {
+          sound.pause();
+          return;
+        }
+        started = now - sound.currentTime * 1000;
+      }, () => {});
+    }
+
     atlas.addEventListener('load', () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(finish, duration + 600);
       stage.append(canvas);
       frameRequest = requestAnimationFrame(draw);
     }, { signal, once: true });

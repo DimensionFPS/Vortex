@@ -104,6 +104,7 @@
       profileNav.inert = false;
       document.body.classList.remove('member-entry-active');
       container.hidden = false;
+      if (kon) music?.reveal();
       if (!openFragment()) container.querySelector('h1').focus({ preventScroll: true });
       showCursor();
     }
@@ -117,13 +118,14 @@
       enter.addEventListener('click', () => {
         enter.disabled = true;
         entered = true;
+        if (kon) music?.start(true);
         try {
           view.revealEntry(enter, profile.openingAnimation, revealProfile);
         } catch {
           enter.hidden = true;
           revealProfile();
         }
-        music?.start();
+        if (!kon) music?.start();
       }, { once: true });
     }
 

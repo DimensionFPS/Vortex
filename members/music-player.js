@@ -230,6 +230,7 @@
     const audio = createAudio();
     const visual = visualizer(audio);
     let entered = false;
+    let waitingForReveal = false;
     let needsPlay = false;
     let unavailable = false;
 
@@ -279,7 +280,7 @@
     }
 
     function play() {
-      controls.hidden = false;
+      controls.hidden = waitingForReveal;
       visual.resume();
       audio.play().then(() => {
         needsPlay = false;
@@ -302,12 +303,25 @@
         audio.src = url;
         if (entered) play();
       },
-      start() {
+      start(quiet = false) {
         if (unavailable) return;
         entered = true;
+        waitingForReveal = quiet;
+        audio.muted = quiet;
         visual.attach(profile, settings);
         if (audio.src) play();
         else visual.resume();
+      },
+      reveal() {
+        if (!waitingForReveal) return;
+        waitingForReveal = false;
+        if (unavailable || !audio.src) {
+          audio.muted = false;
+          return;
+        }
+        audio.currentTime = 0;
+        audio.muted = false;
+        play();
       },
       unavailable: playError
     };
