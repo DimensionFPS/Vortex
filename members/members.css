@@ -346,7 +346,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   outline: none;
 }
 
-.member-entry:focus-visible > span:not(.member-kon-stage) {
+.member-entry:not([data-entry-kon]):focus-visible > span:not(.member-kon-stage) {
   outline: 2px solid currentColor;
   outline-offset: 7px;
   border-radius: 2px;
@@ -360,14 +360,17 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-entry-surface[data-entry-kon] {
   container-type: size;
-  background: transparent;
+  overflow: hidden;
+  background: #000;
   color: #fff;
 }
 
-.member-entry-surface[data-entry-kon]:hover {background: transparent}
+.member-entry-surface[data-entry-kon]:hover {background: #000}
 
-.member-entry-surface[data-entry-art-ready] > span:not(.member-kon-stage),
-.member-entry-active:has(.member-entry[data-entry-kon]) .member-profile-nav {visibility: hidden}
+.member-entry-surface[data-entry-playing] > span:not(.member-kon-stage),
+.member-entry-active:has(.member-entry[data-entry-kon]) :is(.member-profile-nav, #public-background, #public-effects) {
+  visibility: hidden;
+}
 
 .member-entry[data-entry-kon]:focus-visible {
   outline: 2px solid #e8cfff;
@@ -377,12 +380,19 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-kon-stage {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: 88%;
-  width: min(88cqw, 156.44cqh);
+  width: 100%;
+  width: clamp(100cqw, 177.78cqh, 125cqw);
   aspect-ratio: 16 / 9;
   translate: -50% -50%;
   isolation: isolate;
   pointer-events: none;
+}
+
+@container (max-aspect-ratio: 64 / 45) {
+  /* Blend frame edges that fall inside tall viewports into the entrance backdrop. */
+  .member-kon-stage {
+    mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  }
 }
 
 .member-kon-hand {
@@ -396,12 +406,18 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-entry-surface[data-entry-art-ready]:not([data-entry-frame]) .member-kon-hand {visibility: visible}
 
-.member-entry-surface[data-entry-kon]:not([data-entry-art-ready]) > span:not(.member-kon-stage) {
+.member-entry-surface[data-entry-kon] > span:not(.member-kon-stage) {
+  position: relative;
   z-index: 1;
   padding: .4em .9em;
   border-radius: 2em;
   background: #101018ec;
   color: #fff;
+}
+
+.member-entry-surface[data-entry-art-ready] > span:not(.member-kon-stage) {
+  position: absolute;
+  inset-block-end: max(4%, env(safe-area-inset-bottom, 0px));
 }
 
 .member-kon-photo {
