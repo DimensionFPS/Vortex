@@ -30,11 +30,11 @@
   <script defer src="/members/sign-in.js"></script>
 </head>
 <body>
-  <header class="member-nav"><a class="brand" href="/members/">Vortex</a></header>
+  <header class="member-nav"><a class="brand" href="/">Vortex</a></header>
   <main class="member-editor-page">
     <div id="member-loading" role="status">Opening Vortex…</div>
     <section class="member-access" aria-label="Member access" hidden>
-      <a class="brand editor-brand" href="/members/">Vortex</a>
+      <a class="brand editor-brand" href="/">Vortex</a>
       <div class="member-access-copy">
         <div class="member-access-intro">
           <h1>Build your Vortex profile.</h1>
@@ -52,7 +52,7 @@
             <label for="sign-in-password">Password</label>
             <input id="sign-in-password" name="password" type="password" required autocomplete="current-password">
             <button class="member-auth-submit" type="submit" disabled>Sign in</button>
-            <p>Have an invite key? <button class="member-auth-switch" id="show-sign-up" type="button">Create an account</button></p>
+            <p>Have an invite key? <a class="member-auth-switch" id="show-sign-up" href="/sign-up/">Create an account</a></p>
             <p>Used Discord before? <button class="member-auth-switch" id="start-password-setup" type="button" disabled>Set up a password</button></p>
           </form>
           <form id="invite-form" method="post" hidden>
@@ -66,7 +66,7 @@
             <input id="sign-up-password" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="password-format">
             <small id="password-format">Use at least 12 characters.</small>
             <button class="member-auth-submit" type="submit" disabled>Create account</button>
-            <p>Already have an account? <button class="member-auth-switch" id="show-sign-in" type="button">Sign in</button></p>
+            <p>Already have an account? <a class="member-auth-switch" id="show-sign-in" href="/sign-in/">Sign in</a></p>
           </form>
           <form id="convert-form" method="post" hidden>
             <h2>Set up username and password</h2>

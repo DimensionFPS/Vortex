@@ -3,13 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vortex</title>
-  <link rel="stylesheet" href="/members/members.css">
+  <meta name="description" content="Vortex is an invite-only profile builder. Give your links, music, and verified socials a home on a public page you can personalize and share.">
+  <title>Vortex | Your links, your profile</title>
+  <link rel="stylesheet" href="/home.css">
 </head>
-<body>
-  <main>
-    <h1>Vortex</h1>
-    <p><a href="/members/">Go to Vortex members</a></p>
+<body class="home">
+  <header class="home-header">
+    <a class="home-brand" href="/">Vortex</a>
+    <nav class="home-nav" aria-label="Account">
+      <a href="/sign-in/">Sign in</a>
+      <a class="home-button home-button-secondary" href="/sign-up/">Sign up</a>
+    </nav>
+  </header>
+
+  <main class="home-main">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-copy">
+        <h1 id="home-title">Give your links <span>a home.</span></h1>
+        <p>Build a public profile with your links, music, and verified socials. Make it yours with custom backgrounds, effects, and sections.</p>
+        <a class="home-button home-button-primary" href="/members/">Go to the editor</a>
+        <p class="home-invite">You’ll need an invite key to create an account.</p>
+      </div>
+      <div class="home-preview" aria-hidden="true">
+        <div class="home-demo">
+          <div class="home-demo-address">vrtx.party/u/solstice</div>
+          <div class="home-demo-profile">
+            <div class="home-demo-avatar">S</div>
+            <div class="home-demo-name">Solstice</div>
+            <p>Making things after dark.</p>
+            <div class="home-demo-links"><span>My work</span><span>Playlists</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="home-footer">
+    <nav aria-label="Legal">
+      <a href="/legal/terms/">Terms of Service</a>
+      <a href="/legal/privacy/">Privacy Policy</a>
+    </nav>
+  </footer>
 </body>
 </html>

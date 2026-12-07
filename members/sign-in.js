@@ -12,6 +12,30 @@
   const retry = document.getElementById('retry-member-access');
   const access = document.querySelector('.member-access');
   const config = window.dimensionMembersConfig;
+  const path = location.pathname.replace(/\/$/, '');
+  const authPage = path === '/sign-in' || path === '/sign-up';
+  const returnTo = new URLSearchParams(location.search).get('returnTo');
+  const returnsToComments = /^\/u\/[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
+
+  function withReturnTo(pathname) {
+    return returnsToComments ? pathname + '?' + new URLSearchParams({ returnTo }) : pathname;
+  }
+
+  function showAuthPage(register) {
+    document.body.classList.add('member-auth-page');
+    document.title = register ? 'Sign up | Vortex' : 'Sign in | Vortex';
+    const intro = access.querySelector('.member-access-intro');
+    intro.querySelector('h1').textContent = register ? 'Create your Vortex account' : 'Sign in to Vortex';
+    intro.querySelector('p').textContent = register
+      ? 'Use your invite key to choose a username and password.'
+      : 'Sign in to edit your profile, manage your links, and publish changes.';
+    signIn.hidden = register;
+    signUp.hidden = !register;
+  }
+
+  if (authPage) showAuthPage(path === '/sign-up');
+  document.getElementById('show-sign-up').href = withReturnTo('/sign-up/');
+  document.getElementById('show-sign-in').href = withReturnTo('/sign-in/');
 
   function setLoading(pending) {
     loading.hidden = !pending;
@@ -41,25 +65,18 @@
   const controls = [...welcome.querySelectorAll('button')];
   const usernamePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
   const loginDomain = '@vortex.invalid';
-  const returnTo = new URLSearchParams(location.search).get('returnTo');
-  const returnsToComments = /^\/u\/[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
   let setupToken;
   let sessionView = 0;
 
-  function toggleForm(register) {
+  function showSignIn() {
     convert.hidden = true;
-    signIn.hidden = register;
-    signUp.hidden = !register;
-    const form = register ? signUp : signIn;
-    const other = register ? signIn : signUp;
-    if (!form.elements.username.value) form.elements.username.value = other.elements.username.value;
-    other.reset();
+    signIn.hidden = false;
+    signUp.hidden = true;
+    signUp.reset();
     authStatus.textContent = '';
-    form.querySelector('input').focus();
+    signIn.elements.username.focus();
   }
 
-  document.getElementById('show-sign-up').addEventListener('click', () => toggleForm(true));
-  document.getElementById('show-sign-in').addEventListener('click', () => toggleForm(false));
   passwordSetup.addEventListener('click', async () => {
     passwordSetup.disabled = true;
     authStatus.textContent = '';
@@ -86,6 +103,10 @@
     status.textContent = '';
     if (!session) {
       window.dimensionEditor?.close();
+      return;
+    }
+    if (authPage) {
+      location.replace(withReturnTo('/members/'));
       return;
     }
 
@@ -189,7 +210,11 @@
         if (action) {
           form.reset();
           await showSession(null);
-          toggleForm(false);
+          if (authPage) {
+            history.replaceState(null, '', withReturnTo('/sign-in/'));
+            showAuthPage(false);
+          }
+          showSignIn();
           signIn.elements.username.value = username;
           authStatus.textContent = 'Credentials saved. Sign in with your new password.';
         } else {
@@ -227,7 +252,7 @@
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw error;
       await showSession(null);
-      toggleForm(false);
+      showSignIn();
       authStatus.textContent = 'Signed out.';
     } catch {
       status.textContent = 'We could not sign you out. Try again.';

@@ -45,6 +45,9 @@ try {
     });
   }
 
+  const home = join(stage, 'index.html');
+  await writeFile(home, await inlineStylesheet(await readFile(home, 'utf8'), '/home.css', join(root, 'home.css')));
+
   const members = join(stage, 'members');
   const config = url ? { url, publishableKey } : null;
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';

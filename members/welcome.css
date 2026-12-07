@@ -114,6 +114,8 @@ main.member-editor-page:not(:has(#editor:not([hidden]))) {
 }
 
 .member-access-actions .member-auth-switch {
+  display: inline-flex;
+  align-items: center;
   min-height: 30px;
   border: 0;
   border-radius: 4px;
@@ -185,4 +187,9 @@ main.member-editor-page:not(:has(#editor:not([hidden]))) {
     grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
   }
+}
+
+.member-auth-page #sign-in-form h2,
+.member-auth-page #invite-form h2 {
+  display: none;
 }
