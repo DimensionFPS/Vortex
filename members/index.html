@@ -172,9 +172,10 @@
             <div class="editor-panel editor-album" id="music-album-settings">
               <h3>Music album</h3>
               <label class="member-comments-toggle">
-                <input type="checkbox" id="show-music-album"> Show music album on my profile
+                <input type="checkbox" id="show-music-album" aria-describedby="music-album-help"> Show music album on my profile
               </label>
               <p>Upload up to five MP3s, with optional cover art. The first song plays when visitors enter.</p>
+              <p id="music-album-help">When the album is on and has songs, it replaces your regular background music.</p>
               <div class="editor-album-tracks"></div>
               <label for="album-add-song">Add songs</label>
               <input id="album-add-song" type="file" accept=".mp3,audio/mpeg" multiple>

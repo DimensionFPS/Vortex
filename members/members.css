@@ -1257,8 +1257,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 .member-album {
-  width: min(100%, 560px);
-  margin: 24px auto 0;
+  width: fit-content;
+  max-width: min(100%, 640px);
+  margin: 22px auto 0;
+  padding: 4px 8px 10px;
+  border: 1px solid #f5e8ff22;
+  border-radius: 14px;
+  background: #100d17b8;
   text-align: center;
 }
 
@@ -1266,19 +1271,20 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   display: flex;
   justify-content: safe center;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   overflow-x: auto;
-  padding: 12px 12px 8px;
+  padding: 13px 9px 10px;
   scrollbar-width: thin;
 }
 
-.member-album-cover {
+.member-album-covers .member-album-cover {
+  --cover-size: clamp(72px, 16vw, 108px);
   position: relative;
-  z-index: 0;
-  display: grid;
-  flex: 0 0 clamp(54px, 15vw, 94px);
-  aspect-ratio: 1;
-  min-width: 0;
+  isolation: isolate;
+  flex: 0 0 var(--cover-size);
+  width: var(--cover-size);
+  height: var(--cover-size);
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -1286,24 +1292,35 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   cursor: pointer;
 }
 
+.member-album-cover:focus-visible { outline-offset: 2px; }
+
 .member-album-art {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  width: 100%;
-  height: 100%;
-  border: 1px solid #ffffff30;
+  border: 1px solid #f1e2ff3d;
   border-radius: inherit;
-  background: linear-gradient(145deg, #4b3561, #1b1524 72%);
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff16 0 23%, transparent 24%),
+    linear-gradient(150deg, #57416f, #21172d 72%);
   color: #f1dfff;
-  font-size: 1.4rem;
-  box-shadow: 0 5px 13px #0007;
+  font-size: 1.65rem;
+  text-shadow: 0 2px 8px #080611;
+  box-shadow: 0 4px 10px #0006;
+}
+
+.member-album-cover:nth-child(even) .member-album-art {
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff16 0 23%, transparent 24%),
+    linear-gradient(145deg, #395469, #1a2638 72%);
 }
 
 .member-album-art img {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1312,31 +1329,40 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-album-cover::before {
   content: "";
   position: absolute;
-  inset: 5%;
-  border: 1px solid #605770;
+  inset: 7%;
+  border: 1px solid #a294ae66;
   border-radius: 50%;
   opacity: 0;
   background:
-    radial-gradient(circle, #382946 0 11%, transparent 12%),
-    repeating-radial-gradient(circle, #191621 0 3px, #302b38 4px, #191621 5px 7px);
+    radial-gradient(circle, #111018 0 3%, #645277 4% 16%, transparent 17%),
+    conic-gradient(from 30deg, #ffffff16, transparent 18%, #ffffff12 43%, transparent 65%, #ffffff16),
+    repeating-radial-gradient(circle, #16141b 0 3px, #35313d 4px, #16141b 5px 7px);
+  box-shadow: 0 3px 8px #0007;
 }
 
 .member-album-cover[aria-pressed="true"] {
   z-index: 1;
   transform: translateY(-4px);
-  margin-inline-end: 20px;
+  margin-inline-end: 24px;
 }
 
 .member-album-cover[aria-pressed="true"]::before {
-  transform: translateX(30%);
+  transform: translateX(35%);
   opacity: 1;
 }
 
 .member-album-cover[aria-pressed="true"] .member-album-art,
-.member-album-cover:hover .member-album-art { border-color: #ddc3ff99; }
+.member-album-cover:hover .member-album-art { border-color: #dfcaffc9; }
 
 .member-album-title,
-.member-album-status { margin: 0; font-size: .8rem; overflow-wrap: anywhere; }
+.member-album-status {
+  margin: 0;
+  padding-inline: 8px;
+  color: #f1e8fa;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
 .member-album-title { font-weight: 650; }
 .member-album-status:empty { display: none; }
 
