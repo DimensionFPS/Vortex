@@ -27,7 +27,7 @@ async function inlineStylesheet(html, href, file) {
 const stage = await mkdtemp(join(root, '.preview-'));
 try {
   const publicExtensions = /\.(?:html|css|js|json|png|jpe?g|gif|webp|avif|ico|svg|mp3|ogg|webm|mp4|woff2?|txt|xml)$/i;
-  const publicRoot = new Set(['_headers', '_redirects', 'index.html', 'style.css', 'script.js', 'anilist.js', 'music.mp3', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
+  const publicRoot = new Set(['_headers', '_redirects', 'index.html', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
 
   for (const entry of await readdir(root, { withFileTypes: true })) {
     if (entry.isFile() && publicRoot.has(entry.name)) {
@@ -44,14 +44,6 @@ try {
       }
     });
   }
-
-  const homePath = join(stage, 'index.html');
-  let home = await inlineStylesheet(await readFile(homePath, 'utf8'), 'style.css', join(stage, 'style.css'));
-  // Pages can serve the homepage for nested URLs. Resolve its assets from the site root.
-  for (const asset of ['images/avatar.gif', 'music.mp3', 'script.js', 'anilist.js']) {
-    home = home.replace('src="' + asset + '"', 'src="/' + asset + '"');
-  }
-
 
   const members = join(stage, 'members');
   const config = url ? { url, publishableKey } : null;
