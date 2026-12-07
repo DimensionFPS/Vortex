@@ -13,7 +13,7 @@
   const nameEffect = document.getElementById('name-effect');
   const nameParticles = document.getElementById('name-particles');
   const anilist = window.dimensionAniList?.editor(form);
-  if (!anilist) form.querySelector('.member-anilist-settings').hidden = true;
+  if (!anilist) document.getElementById('anilist-settings').hidden = true;
   const backgroundEffect = document.getElementById('background-effect');
   const effects = window.dimensionProfileEffects;
   const showEffects = effects.player(document.getElementById('preview-effects'));
@@ -79,6 +79,68 @@
   let savedPhotoUrl = null;
   let photoRequest = 0;
   let anilistPreview;
+
+  const editorNav = editor.querySelector('.editor-sidebar nav');
+  const viewLinks = Array.from(editorNav.querySelectorAll('a[href^="#"]'));
+  const groups = Array.from(form.querySelectorAll('.editor-layout > .editor-group'));
+  const defaultView = 'profile-settings';
+
+  function showView(id, moveFocus = false) {
+    const link = viewLinks.find(item => item.hash === '#' + id);
+    if (!link) return;
+    form.dataset.view = id;
+    for (const group of groups) group.hidden = group.id !== id;
+    for (const item of viewLinks) {
+      if (item === link) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    }
+    if (moveFocus && !editor.hidden) {
+      const target = document.getElementById(id);
+      target.focus({ preventScroll: true });
+      const top = target.getBoundingClientRect().top;
+      if (top < parseFloat(getComputedStyle(target).scrollMarginTop) || top > window.innerHeight / 2) {
+        target.scrollIntoView({ block: 'start' });
+      }
+    }
+  }
+
+  function syncView() {
+    const id = location.hash.slice(1);
+    showView(viewLinks.some(link => link.hash === location.hash) ? id : defaultView);
+  }
+
+  editorNav.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    showView(link.hash.slice(1), true);
+  });
+
+  window.addEventListener('hashchange', syncView);
+  syncView();
+
+  // Reveal the first invalid field before the browser tries to focus it.
+  let revealedInvalid = false;
+  form.addEventListener('invalid', event => {
+    if (revealedInvalid) return;
+    const group = event.target.closest('.editor-group');
+    if (!group) return;
+    revealedInvalid = true;
+    queueMicrotask(() => { revealedInvalid = false; });
+    if (group.hidden) {
+      history.replaceState(null, '', '#' + group.id);
+      showView(group.id);
+    }
+    for (let parent = event.target.parentElement; parent !== group; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+  }, true);
+
+  const toolbar = form.querySelector('.editor-toolbar');
+  new ResizeObserver(() => {
+    form.style.setProperty('--editor-toolbar-height', toolbar.offsetHeight + 'px');
+  }).observe(toolbar);
 
   function glowControl(label, input) {
     const wrapper = document.createElement('label');

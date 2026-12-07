@@ -87,21 +87,22 @@
 
       <aside class="editor-sidebar">
         <nav aria-label="Profile editor">
-          <a id="owner-dashboard-link" href="/members/admin/" hidden>Owner dashboard</a>
-          <a href="#media-settings">Profile media</a>
+          <a href="#profile-settings" aria-current="location">Profile</a>
+          <a href="#media-settings">Media</a>
           <a href="#entry-settings">Entry screen</a>
-          <a href="#profile-settings">Profile details</a>
+          <a href="#appearance-settings">Appearance</a>
           <a href="#section-settings">Sections</a>
-          <a href="#social-settings">Socials and links</a>
-          <a href="#preview-title">Live preview</a>
+          <a href="#social-settings">Links</a>
+          <a href="#preview-title">Preview</a>
+          <a id="owner-dashboard-link" href="/members/admin/" hidden>Owner dashboard</a>
         </nav>
       </aside>
 
-      <form id="profile-form" class="editor-workspace">
+      <form id="profile-form" class="editor-workspace" data-view="profile-settings">
         <div class="editor-toolbar">
-          <h2 id="editor-title">Customize profile</h2>
+          <h2 id="editor-title">Profile editor</h2>
           <div class="member-actions">
-            <a class="editor-action-link" id="public-profile-link" target="_blank" rel="noopener" hidden>View public profile</a>
+            <a class="editor-action-link" id="public-profile-link" target="_blank" rel="noopener" hidden>Public profile</a>
             <button type="button" id="unpublish-profile" hidden>Unpublish</button>
             <button type="submit" value="draft">Save draft</button>
             <button type="submit" value="publish">Publish</button>
@@ -110,7 +111,7 @@
         </div>
 
         <div class="editor-layout">
-          <fieldset class="editor-group" id="media-settings">
+          <fieldset class="editor-group" id="media-settings" tabindex="-1" hidden>
             <legend>Profile media</legend>
             <div class="editor-panel editor-media-grid">
               <div class="editor-upload">
@@ -168,7 +169,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="editor-group" id="entry-settings">
+          <fieldset class="editor-group" id="entry-settings" tabindex="-1" hidden>
             <legend>Entry screen</legend>
             <div class="editor-panel editor-entry-panel">
               <div class="editor-entry-controls">
@@ -224,7 +225,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="editor-group" id="profile-settings">
+          <fieldset class="editor-group" id="profile-settings" tabindex="-1">
             <legend>Profile details</legend>
             <div class="editor-panel editor-fields">
               <div>
@@ -239,6 +240,12 @@
                 </div>
                 <small id="username-help">Your profile URL stays fixed after the first save.</small>
               </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="editor-group" id="appearance-settings" tabindex="-1" hidden>
+            <legend>Appearance</legend>
+            <div class="editor-panel editor-fields">
               <div>
                 <label for="name-effect">Text effect</label>
                 <select id="name-effect">
@@ -367,72 +374,71 @@
             </div>
           </fieldset>
 
-          <fieldset class="editor-group" id="section-settings">
+          <fieldset class="editor-group" id="section-settings" tabindex="-1" hidden>
             <legend>Sections</legend>
             <div class="editor-panel">
               <button id="add-profile-section" type="button">Add section</button>
-              <details id="arrange-profile-sections" hidden>
+              <div id="profile-sections"></div>
+              <details class="editor-disclosure" id="arrange-profile-sections" hidden>
                 <summary>Arrange sections</summary>
                 <p id="arrange-sections-help">Drag to change the order, or use the Up and Down arrow keys. AniList appears when enabled.</p>
                 <div class="section-arrange-list" aria-describedby="arrange-sections-help"></div>
                 <span class="section-arrange-status" role="status"></span>
               </details>
               <label class="member-comments-toggle"><input id="show-comments" type="checkbox" checked> Show comments section</label>
-              <details class="profile-section-appearance" id="comment-appearance">
+              <details class="profile-section-appearance editor-disclosure" id="comment-appearance">
                 <summary>Comments appearance</summary>
                 <div class="profile-section-appearance-fields"></div>
               </details>
-              <div id="profile-sections"></div>
+              <details class="editor-disclosure" id="anilist-settings">
+                <summary>AniList</summary>
+                <div class="member-anilist-settings">
+                  <label class="member-anilist-toggle"><input id="show-anilist" type="checkbox"> Show my anime list</label>
+                  <div>
+                    <label for="anilist-username">AniList username</label>
+                    <input id="anilist-username" name="anilistUsername" maxlength="40" pattern="[A-Za-z0-9_\-]{2,40}" autocapitalize="none" spellcheck="false" disabled>
+                  </div>
+                  <div id="anilist-status-field" hidden>
+                    <label for="anilist-visible-status">Anime to show</label>
+                    <select id="anilist-visible-status"></select>
+                  </div>
+                  <div id="anilist-custom-list-field" hidden>
+                    <label for="anilist-custom-list">Custom list name</label>
+                    <input id="anilist-custom-list" name="anilistCustomList" maxlength="100" pattern=".*\S.*" aria-describedby="anilist-custom-list-help" disabled>
+                    <small id="anilist-custom-list-help">Enter the exact list name from AniList, including capitalization.</small>
+                  </div>
+                  <div id="anilist-note-field" hidden>
+                    <label for="anilist-note">AniList note (optional)</label>
+                    <textarea id="anilist-note" maxlength="500" rows="3" aria-describedby="anilist-note-help"></textarea>
+                    <small id="anilist-note-help">Up to 500 characters. Shown above your public anime list.</small>
+                  </div>
+                  <div class="member-anilist-appearance" hidden>
+                    <label for="anilist-color">AniList panel color
+                      <input id="anilist-color" type="color" value="#140e21">
+                    </label>
+                    <label for="anilist-opacity">AniList panel opacity
+                      <output for="anilist-opacity" aria-hidden="true">91%</output>
+                      <input id="anilist-opacity" type="range" min="0" max="100" value="91">
+                    </label>
+                    <label for="anilist-blur">AniList background blur
+                      <output for="anilist-blur" aria-hidden="true">0 px</output>
+                      <input id="anilist-blur" type="range" min="0" max="24" value="0">
+                    </label>
+                    <label for="anilist-title-background">Anime card color
+                      <input id="anilist-title-background" type="color" value="#221a30">
+                    </label>
+                    <label for="anilist-title-color">Anime title text color
+                      <input id="anilist-title-color" type="color" value="#d6adff">
+                    </label>
+                  </div>
+                </div>
+              </details>
             </div>
           </fieldset>
 
-          <fieldset class="editor-group" id="social-settings">
+          <fieldset class="editor-group" id="social-settings" tabindex="-1" hidden>
             <legend>Socials and links</legend>
             <div class="editor-panel">
-              <div class="editor-color-row editor-link-tint">
-                <label for="section-icon-color">Icon background color</label>
-                <input id="section-icon-color" type="color" value="#c6b5e6">
-              </div>
-              <div class="member-anilist-settings">
-                <label class="member-anilist-toggle"><input id="show-anilist" type="checkbox"> Show my anime list</label>
-                <div>
-                  <label for="anilist-username">AniList username</label>
-                  <input id="anilist-username" name="anilistUsername" maxlength="40" pattern="[A-Za-z0-9_\-]{2,40}" autocapitalize="none" spellcheck="false" disabled>
-                </div>
-                <div id="anilist-status-field" hidden>
-                  <label for="anilist-visible-status">Anime to show</label>
-                  <select id="anilist-visible-status"></select>
-                </div>
-                <div id="anilist-custom-list-field" hidden>
-                  <label for="anilist-custom-list">Custom list name</label>
-                  <input id="anilist-custom-list" name="anilistCustomList" maxlength="100" pattern=".*\S.*" aria-describedby="anilist-custom-list-help" disabled>
-                  <small id="anilist-custom-list-help">Enter the exact list name from AniList, including capitalization.</small>
-                </div>
-                <div id="anilist-note-field" hidden>
-                  <label for="anilist-note">AniList note (optional)</label>
-                  <textarea id="anilist-note" maxlength="500" rows="3" aria-describedby="anilist-note-help"></textarea>
-                  <small id="anilist-note-help">Up to 500 characters. Shown above your public anime list.</small>
-                </div>
-                <div class="member-anilist-appearance" hidden>
-                  <label for="anilist-color">AniList panel color
-                    <input id="anilist-color" type="color" value="#140e21">
-                  </label>
-                  <label for="anilist-opacity">AniList panel opacity
-                    <output for="anilist-opacity" aria-hidden="true">91%</output>
-                    <input id="anilist-opacity" type="range" min="0" max="100" value="91">
-                  </label>
-                  <label for="anilist-blur">AniList background blur
-                    <output for="anilist-blur" aria-hidden="true">0 px</output>
-                    <input id="anilist-blur" type="range" min="0" max="24" value="0">
-                  </label>
-                  <label for="anilist-title-background">Anime card color
-                    <input id="anilist-title-background" type="color" value="#221a30">
-                  </label>
-                  <label for="anilist-title-color">Anime title text color
-                    <input id="anilist-title-color" type="color" value="#d6adff">
-                  </label>
-                </div>
-              </div>
               <div class="editor-link-settings">
                 <section aria-labelledby="verified-socials-title">
                   <h3 id="verified-socials-title">Verified socials</h3>
@@ -450,11 +456,15 @@
                   <div class="editor-section-link-groups" id="section-link-groups"></div>
                 </section>
               </div>
+              <div class="editor-color-row editor-link-tint">
+                <label for="section-icon-color">Icon background color</label>
+                <input id="section-icon-color" type="color" value="#c6b5e6">
+              </div>
             </div>
           </fieldset>
 
           <aside class="editor-preview" aria-labelledby="preview-title">
-            <h3 id="preview-title">Private live preview
+            <h3 id="preview-title" tabindex="-1">Private live preview
               <button id="preview-music" type="button" hidden>Play preview music</button>
             </h3>
             <div class="editor-preview-content">
