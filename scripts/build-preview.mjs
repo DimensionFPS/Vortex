@@ -88,6 +88,7 @@ try {
   }
 
   const memberPage = await readFile(join(members, 'index.html'), 'utf8');
+  await writeFile(join(stage, 'editor.html'), memberPage);
   for (const [route, title] of [['sign-in', 'Sign in'], ['sign-up', 'Sign up']]) {
     const folder = join(stage, route);
     await mkdir(folder);

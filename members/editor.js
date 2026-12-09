@@ -464,7 +464,7 @@
     username.readOnly = Boolean(profile);
     publicLink.hidden = !profile?.published;
     unpublish.hidden = !profile?.published;
-    if (profile?.published) publicLink.href = '/u/' + profile.username;
+    if (profile?.published) publicLink.href = '/' + profile.username;
     else publicLink.removeAttribute('href');
   }
 
@@ -840,6 +840,7 @@
       });
       if (error) {
         const message = error.code === '23505' ? 'That username is already taken.'
+          : error.code === '23514' ? 'That username is reserved. Choose another.'
           : error.code === '22023' || error.code === '42501' ? error.message
           : 'Could not save the profile. Try again.';
         throw new Error(message);

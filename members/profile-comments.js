@@ -167,7 +167,7 @@
     const more = section.querySelector('[data-comment-more]');
     const retry = section.querySelector('[data-comment-retry]');
     const counter = section.querySelector('[data-comment-count]');
-    const returnPath = '/u/' + username + '#comments';
+    const returnPath = '/' + username + '#comments';
     let cursor;
     let busy = false;
     const avatarUrls = new Map();
@@ -208,7 +208,7 @@
       const name = document.createElement('span');
       name.textContent = comment.author_name;
       author.append(avatar, name);
-      if (comment.author_published) author.href = '/u/' + encodeURIComponent(comment.author_username);
+      if (comment.author_published) author.href = '/' + encodeURIComponent(comment.author_username);
       if (typeof comment.author_avatar === 'string' && /^[a-f0-9-]{36}[.](jpg|png|webp|gif)$/i.test(comment.author_avatar)) {
         avatar.dataset.avatar = comment.author_avatar;
         if (avatarObserver) avatarObserver.observe(avatar);
@@ -252,7 +252,7 @@
       form.hidden = !state?.can_post;
       signIn.hidden = !enabled || (state.signed_in && !state.needs_profile);
       signIn.textContent = state?.needs_profile ? 'Publish a profile to comment' : 'Sign in to comment';
-      signIn.href = state?.needs_profile ? '/members/' : '/members/?' + new URLSearchParams({ returnTo: returnPath });
+      signIn.href = state?.needs_profile ? '/editor' : '/editor?' + new URLSearchParams({ returnTo: returnPath });
       if (!before || !enabled) {
         avatarObserver?.disconnect();
         list.replaceChildren();

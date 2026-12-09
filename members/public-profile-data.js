@@ -1,5 +1,5 @@
 (() => {
-  const match = location.pathname.match(/^\/u\/([a-z0-9][a-z0-9_-]{2,23})\/?$/);
+  const match = location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/);
   const username = match?.[1] === 'dimension' ? null : match?.[1];
   const config = window.dimensionMembersConfig;
 

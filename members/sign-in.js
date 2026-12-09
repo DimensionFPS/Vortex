@@ -15,7 +15,7 @@
   const path = location.pathname.replace(/\/$/, '');
   const authPage = path === '/sign-in' || path === '/sign-up';
   const returnTo = new URLSearchParams(location.search).get('returnTo');
-  const returnsToComments = /^\/u\/[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
+  const returnsToComments = /^\/(?:u\/)?[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
 
   function withReturnTo(pathname) {
     return returnsToComments ? pathname + '?' + new URLSearchParams({ returnTo }) : pathname;
@@ -106,7 +106,7 @@
       return;
     }
     if (authPage) {
-      location.replace(withReturnTo('/members/') + location.hash);
+      location.replace(withReturnTo('/editor') + location.hash);
       return;
     }
 

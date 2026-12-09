@@ -1,1 +1,2 @@
-/u/:username /members/profile 200
+/members /editor 302
+/members/ /editor 302

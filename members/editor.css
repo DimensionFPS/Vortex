@@ -411,7 +411,7 @@ main.member-editor-page:has(#editor:not([hidden])) {
 }
 
 #editor .editor-username input {
-  padding-inline-start: 31px;
+  padding-inline-start: 21px;
 }
 
 #editor .editor-username input:read-only {

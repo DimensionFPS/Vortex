@@ -106,7 +106,7 @@ export async function onRequest({ request, env, params }) {
   const redirect = new URL('/api/social/' + platform + '/callback', incoming.origin).href;
   const cookieName = '__Host-dimension-' + platform;
   const result = (outcome, status) => {
-    const url = new URL('/members/', incoming.origin);
+    const url = new URL('/editor', incoming.origin);
     url.searchParams.set('connection', outcome);
     url.searchParams.set('platform', platform);
     if (Number.isInteger(status) && status >= 100 && status <= 599) {
@@ -206,7 +206,7 @@ export async function onRequest({ request, env, params }) {
   <main>
     <h1>Connecting YouTube</h1>
     <form method="post" action="/api/social/youtube/callback"></form>
-    <noscript><p>Enable JavaScript and <a href="/members/">return to Vortex</a> to connect your channel.</p></noscript>
+    <noscript><p>Enable JavaScript and <a href="/editor">return to Vortex</a> to connect your channel.</p></noscript>
   </main>
 </body>
 </html>`, { headers: {
