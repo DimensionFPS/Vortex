@@ -100,7 +100,7 @@
   }
 
   const cursors = document.getElementById('owner-cursor-settings');
-  select(cursors, ['cursorSettings', 'trail'], 'Trail style', [['none', 'None'], ['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots']]);
+  select(cursors, ['cursorSettings', 'trail'], 'Trail style', [['none', 'None'], ...cursor.trails]);
   color(cursors, ['cursorSettings', 'color'], 'Trail color', '#ffd18a');
   select(cursors, ['cursorSettings', 'hotspot'], 'Cursor click point', [['tip', 'Top left'], ['center', 'Center']]);
 

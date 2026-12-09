@@ -10,9 +10,7 @@
     ]],
     ['nameEffect', 'Display name effects', 'none', [['rainbow', 'Rainbow'], ['typing', 'Typewriter']]],
     ['nameParticles', 'Name particles', 'none', window.dimensionProfile.nameParticleOptions.filter(([value]) => value !== 'none')],
-    ['cursorSettings.trail', 'Cursor trails', 'none', [
-      ['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots']
-    ]],
+    ['cursorSettings.trail', 'Cursor trails', 'none', window.dimensionCursor.trails],
     ['profileBorder.style', 'Profile picture frames', 'none', [
       ['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']
     ]],

@@ -43,6 +43,7 @@
   const cursor = window.dimensionCursor;
   const cursorPanel = document.getElementById('cursor-settings');
   const cursorTrail = document.getElementById('cursor-trail');
+  for (const [value, label] of cursor.trails) cursorTrail.add(new Option(label, value));
   const cursorColor = document.getElementById('cursor-color');
   const cursorHotspot = document.getElementById('cursor-hotspot');
   const cursorFile = document.getElementById('cursor-file');

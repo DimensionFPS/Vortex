@@ -1,15 +1,38 @@
 (() => {
   const imagePattern = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAg[A-Za-z0-9+/]+={0,2}$/;
-  const lifetime = 360;
+  const trails = [['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots'], ['sakura', 'Sakura (cherry blossoms)']];
   const maxPoints = 72;
 
   function settings(value) {
     return {
-      trail: ['comet', 'sparkles', 'dots'].includes(value?.trail) ? value.trail : 'none',
+      trail: trails.some(([id]) => id === value?.trail) ? value.trail : 'none',
       color: typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color) ? value.color : '#ffd18a',
       image: typeof value?.image === 'string' && value.image.length <= 6400 && imagePattern.test(value.image) ? value.image : null,
       hotspot: value?.hotspot === 'center' ? 'center' : 'tip'
     };
+  }
+
+  function drawSakura(graphics, point, age) {
+    const seed = Math.floor(point.x * 17 + point.y * 13);
+    const sway = Math.sin(seed) * age;
+    const blossom = seed % 5 === 0;
+    const size = (blossom ? 5 : 7) * (1 - age * .35);
+    graphics.save();
+    graphics.translate(point.x + sway * 18, point.y + age * 24);
+    graphics.rotate(seed % 6 + sway * 2);
+    graphics.scale(size, size);
+    graphics.beginPath();
+    for (let petal = 0; petal < (blossom ? 5 : 1); petal++) {
+      graphics.moveTo(0, 0);
+      graphics.bezierCurveTo(-.6, -.25, -.65, -1, -.21, -1.18);
+      graphics.lineTo(0, -.98);
+      graphics.lineTo(.21, -1.18);
+      graphics.bezierCurveTo(.65, -1, .6, -.25, 0, 0);
+      graphics.closePath();
+      graphics.rotate(Math.PI * 2 / 5);
+    }
+    graphics.fill();
+    graphics.restore();
   }
 
   async function resizeImage(file) {
@@ -56,6 +79,8 @@
 
     function draw(now) {
       frame = 0;
+      const sakura = config.trail === 'sakura';
+      const lifetime = sakura ? 660 : 360;
       while (points.length && now - points[0].time >= lifetime) points.shift();
       if (head && now - head.time >= lifetime) head = null;
       const rect = target === document.body ? null : target.getBoundingClientRect();
@@ -87,7 +112,7 @@
         graphics.clip();
       }
       graphics.strokeStyle = graphics.fillStyle = graphics.shadowColor = config.color;
-      graphics.shadowBlur = config.trail === 'comet' ? 8 : 4;
+      graphics.shadowBlur = sakura ? 0 : config.trail === 'comet' ? 8 : 4;
       graphics.lineCap = 'round';
       for (let i = 0; i < pointCount; i++) {
         const point = points[i] || head;
@@ -106,6 +131,8 @@
         } else if (config.trail === 'dots') {
           graphics.arc(point.x, point.y, 1 + alpha * 2.3, 0, Math.PI * 2);
           graphics.fill();
+        } else if (sakura) {
+          drawSakura(graphics, point, 1 - alpha);
         } else {
           const radius = 1 + alpha * 4;
           for (let vertex = 0; vertex < 8; vertex++) {
@@ -164,5 +191,5 @@
     };
   }
 
-  window.dimensionCursor = { settings, resizeImage, player };
+  window.dimensionCursor = { trails, settings, resizeImage, player };
 })();
