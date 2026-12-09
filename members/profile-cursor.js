@@ -1,7 +1,12 @@
 (() => {
   const imagePattern = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAg[A-Za-z0-9+/]+={0,2}$/;
-  const trails = [['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots'], ['sakura', 'Sakura (cherry blossoms)']];
+  const trails = [
+    ['comet', 'Comet'], ['sparkles', 'Sparkles'], ['dots', 'Dots'],
+    ['sakura', 'Sakura (cherry blossoms)'], ['kanji', 'Kanji (漢字)']
+  ];
   const maxPoints = 72;
+  const glyphSize = 64;
+  let kanjiArtwork;
 
   function settings(value) {
     return {
@@ -63,12 +68,16 @@
     let config = settings();
     let canvas;
     let graphics;
+    let coloredKanji;
+    let kanjiColor;
+    let nextGlyph = 0;
     let frame = 0;
     let head = null;
 
     function clear() {
       points.length = 0;
       head = null;
+      nextGlyph = 0;
       cancelAnimationFrame(frame);
       frame = 0;
       if (graphics) {
@@ -77,10 +86,34 @@
       }
     }
 
+    function drawKanji(point, age) {
+      if (!kanjiArtwork.naturalWidth) return;
+      if (kanjiColor !== config.color) {
+        coloredKanji ||= document.createElement('canvas');
+        coloredKanji.width = kanjiArtwork.naturalWidth;
+        coloredKanji.height = glyphSize;
+        const tint = coloredKanji.getContext('2d');
+        tint.drawImage(kanjiArtwork, 0, 0);
+        tint.globalCompositeOperation = 'source-in';
+        tint.fillStyle = config.color;
+        tint.fillRect(0, 0, coloredKanji.width, glyphSize);
+        kanjiColor = config.color;
+      }
+      const size = 23 - age * 5;
+      const sway = point.glyph % 2 ? 1 : -1;
+      graphics.save();
+      graphics.translate(point.x + age * 11 * sway, point.y - age * 23);
+      graphics.rotate(age * .2 * sway);
+      graphics.drawImage(coloredKanji, point.glyph * glyphSize, 0, glyphSize, glyphSize,
+        -size / 2, -size / 2, size, size);
+      graphics.restore();
+    }
+
     function draw(now) {
       frame = 0;
       const sakura = config.trail === 'sakura';
-      const lifetime = sakura ? 660 : 360;
+      const kanji = config.trail === 'kanji';
+      const lifetime = kanji ? 740 : sakura ? 660 : 360;
       while (points.length && now - points[0].time >= lifetime) points.shift();
       if (head && now - head.time >= lifetime) head = null;
       const rect = target === document.body ? null : target.getBoundingClientRect();
@@ -103,7 +136,7 @@
       graphics.setTransform(scaleX, 0, 0, scaleY, -left * scaleX, -top * scaleY);
       graphics.clearRect(left, top, width, height);
       if (!head) return;
-      const pointCount = points.length + (head !== points.at(-1) ? 1 : 0);
+      const pointCount = points.length + (!kanji && head !== points.at(-1) ? 1 : 0);
 
       graphics.save();
       if (rect) {
@@ -112,7 +145,7 @@
         graphics.clip();
       }
       graphics.strokeStyle = graphics.fillStyle = graphics.shadowColor = config.color;
-      graphics.shadowBlur = sakura ? 0 : config.trail === 'comet' ? 8 : 4;
+      graphics.shadowBlur = kanji ? 3 : sakura ? 0 : config.trail === 'comet' ? 8 : 4;
       graphics.lineCap = 'round';
       for (let i = 0; i < pointCount; i++) {
         const point = points[i] || head;
@@ -133,6 +166,8 @@
           graphics.fill();
         } else if (sakura) {
           drawSakura(graphics, point, 1 - alpha);
+        } else if (kanji) {
+          drawKanji(point, 1 - alpha);
         } else {
           const radius = 1 + alpha * 4;
           for (let vertex = 0; vertex < 8; vertex++) {
@@ -156,6 +191,11 @@
 
     target.addEventListener('pointermove', event => {
       if (config.trail === 'none' || motion.matches || event.pointerType === 'touch') return;
+      const kanji = config.trail === 'kanji';
+      if (kanji && !kanjiArtwork) {
+        kanjiArtwork = new Image();
+        kanjiArtwork.src = '/images/kanji-cursor.png';
+      }
       if (!canvas) {
         canvas = document.createElement('canvas');
         graphics = canvas.getContext('2d');
@@ -167,7 +207,9 @@
       if (!graphics) return;
       const last = points.at(-1);
       head = { x: event.clientX, y: event.clientY, time: performance.now() };
-      if (!last || head.time - last.time >= 70 || Math.hypot(head.x - last.x, head.y - last.y) >= 4) {
+      if (!last || head.time - last.time >= (kanji ? 120 : 70)
+        || Math.hypot(head.x - last.x, head.y - last.y) >= (kanji ? 22 : 4)) {
+        if (kanji) head.glyph = nextGlyph++ % 8;
         points.push(head);
         if (points.length > maxPoints) points.shift();
       }
