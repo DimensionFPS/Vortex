@@ -5,7 +5,11 @@
     dev: 'Dev',
     trusted: 'Trusted',
     friend: 'Friend',
-    'og-beta': 'OG/Beta'
+    'og-beta': 'OG/Beta',
+    creator: 'Creator',
+    contributor: 'Contributor',
+    supporter: 'Supporter',
+    'event-winner': 'Event Winner'
   });
   const iconPaths = {
     owner: 'M2 6.5a1 1 0 0 1 1.6-.9l4.2 3 3.4-5a1 1 0 0 1 1.6 0l3.4 5 4.2-3a1 1 0 0 1 1.6.9L20 16H4L2 6.5ZM4.5 18h15l-.3 1.4a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8l-.3-1.4ZM12 8.5 9.5 12l2.5 2 2.5-2L12 8.5Z',
@@ -14,7 +18,11 @@
     trusted: 'm12 2 2.6 2.2 3.4-.1 1 3.2 2.9 1.9-.9 3.3.9 3.3-2.9 1.9-1 3.2-3.4-.1L12 23l-2.6-2.2-3.4.1-1-3.2-2.9-1.9.9-3.3-.9-3.3L5 7.3l1-3.2 3.4.1L12 2Zm-1.5 12L8 11.5l-1.4 1.4 3.9 3.9 7-7-1.4-1.4-5.6 5.6Z',
     friend: 'M12 21C8.2 17.8 2 13.8 2 8.9a5.4 5.4 0 0 1 10-2.8 5.4 5.4 0 0 1 10 2.8c0 4.9-6.2 8.9-10 12.1ZM6.3 7.1A3 3 0 0 0 5 9.5h1.7c0-.5.2-.9.6-1.2l-1-1.2Z',
     'og-beta': 'M6.5 3.5h11L23 10l-11 11L1 10l5.5-6.5ZM4.3 9h4.1l1.1-3.5H7.4L4.3 9Zm6.2 0h3l-1.1-3.5h-.8L10.5 9Zm5.1 0h4.1l-3.1-3.5h-2.1L15.6 9ZM4.9 11l4.4 4.4L8.1 11H4.9Zm6 0 1.1 5.6 1.1-5.6h-2.2Zm3.8 4.4 4.4-4.4h-3.2l-1.2 4.4Z',
-    age: 'M7 2h2v3h6V2h2v3h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V2Zm-2 9h14V9H5v2Zm7 1.5-1.1 2.1-2.4.4 1.7 1.7-.4 2.4 2.2-1.1 2.2 1.1-.4-2.4 1.7-1.7-2.4-.4-1.1-2.1Z'
+    age: 'M7 2h2v3h6V2h2v3h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V2Zm-2 9h14V9H5v2Zm7 1.5-1.1 2.1-2.4.4 1.7 1.7-.4 2.4 2.2-1.1 2.2 1.1-.4-2.4 1.7-1.7-2.4-.4-1.1-2.1Z',
+    creator: 'M5 4.5h14A2.5 2.5 0 0 1 21.5 7v10a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 17V7A2.5 2.5 0 0 1 5 4.5ZM10 8.2v7.6l6-3.8-6-3.8Z',
+    contributor: 'M12 2.5 21.5 8 12 13.5 2.5 8 12 2.5ZM2.5 11.2 12 16.7l9.5-5.5v2.5L12 19.2l-9.5-5.5v-2.5Zm0 5.7 9.5 5.5 9.5-5.5v-2.5L12 20l-9.5-5.5v2.4Z',
+    supporter: 'm12 1.8 2.92 5.93 6.55.95a1 1 0 0 1 .55 1.7l-4.74 4.63 1.12 6.53a1 1 0 0 1-1.45 1.05L12 19.58l-5.86 3.07a1 1 0 0 1-1.45-1.05l1.12-6.53-4.74-4.63a1 1 0 0 1 .55-1.7l6.55-.95L12 1.8Zm0 7-1.08 2.2-2.43.35 1.76 1.72-.42 2.42L12 14.35l2.17 1.14-.42-2.42 1.76-1.72-2.43-.35L12 8.8Z',
+    'event-winner': 'M6 3h12v2h3v3a5 5 0 0 1-4.4 5A5.9 5.9 0 0 1 13 15.7V19h3v2H8v-2h3v-3.3A5.9 5.9 0 0 1 7.4 13 5 5 0 0 1 3 8V5h3V3ZM5 7v1c0 1.33.86 2.46 2.05 2.86A8.5 8.5 0 0 1 6 7H5Zm13 0a8.5 8.5 0 0 1-1.05 3.86A3 3 0 0 0 19 8V7h-1Z'
   };
   const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -68,13 +76,14 @@
     const item = document.createElement('li');
     const trigger = document.createElement('button');
     const tip = document.createElement('span');
+    item.classList.add('member-badge--' + id);
     trigger.type = 'button';
     styleBadge(trigger, id);
     trigger.classList.add('member-badge-trigger');
     trigger.setAttribute('aria-label', detail ? label + '. ' + detail : label);
     tip.className = 'member-badge-tip';
     tip.setAttribute('aria-hidden', 'true');
-    tip.textContent = detail ? label + ' · ' + detail : label;
+    tip.append(icon(id), detail ? label + ' · ' + detail : label);
 
     trigger.addEventListener('click', () => {
       trigger.focus({ preventScroll: true });

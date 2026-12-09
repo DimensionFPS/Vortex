@@ -223,6 +223,7 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-badge svg{flex:none}
 .member-badges .member-badge-trigger,
 .member-badges .member-badge-trigger:hover:not(:disabled){
+  position:relative;
   width:38px;height:40px;min-height:0;padding:0;border:0;border-radius:9px;background:transparent;
   color:var(--badge-color);
 }
@@ -230,13 +231,16 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-badge-trigger:hover svg{filter:drop-shadow(var(--glow-badges, 0 0 0 transparent)) drop-shadow(0 0 4px var(--badge-color))}
 .member-badge-trigger:focus-visible{outline:2px solid var(--badge-color);outline-offset:-2px}
 .member-badge-tip{
-  display:none;position:absolute;z-index:1;inset-block-start:calc(100% + 5px);inset-inline-start:50%;translate:-50% 0;
-  max-width:100%;width:max-content;padding:4px 9px;border:1px solid #4f3a6e;border-radius:7px;
-  background:#1c1229;color:#f6f0ff;font-size:.75rem;line-height:1.5;pointer-events:none;
+  display:flex;align-items:center;gap:6px;overflow:hidden;
+  position:absolute;z-index:2;inset-block-start:calc(100% + 5px);inset-inline-start:50%;translate:-50% 0;
+  max-width:100%;width:max-content;padding:5px 11px;border:1px solid color-mix(in srgb,var(--badge-color) 42%,#271d36);
+  border-radius:999px;background:#1c1229;color:#f6f0ff;font-size:.75rem;font-weight:650;line-height:1.5;
+  pointer-events:none;visibility:hidden;opacity:0;transform:translateY(-4px);
 }
-.member-badges li:not(.is-dismissed):is(.is-open,:focus-within) .member-badge-tip{display:block}
+.member-badge-tip svg{width:15px;height:15px;flex:none;color:var(--badge-color)}
+.member-badges li:not(.is-dismissed):is(.is-open,:focus-within) .member-badge-tip{visibility:visible;opacity:1;transform:none}
 @media(hover:hover){
-  .member-badges:not(:focus-within) li:not(.is-dismissed):hover .member-badge-tip{display:block}
+  .member-badges:not(:focus-within) li:not(.is-dismissed):hover .member-badge-tip{visibility:visible;opacity:1;transform:none}
 }
 .member-badge--owner{--badge-color:#ffd36a}
 .member-badge--staff{--badge-color:#bda2ff}
@@ -244,7 +248,48 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-badge--trusted{--badge-color:#6ee8ae}
 .member-badge--friend{--badge-color:#ff94c6}
 .member-badge--og-beta{--badge-color:#ffad79}
+.member-badge--creator{--badge-color:#f5a4e9}
+.member-badge--contributor{--badge-color:#7fe3d1}
+.member-badge--supporter{--badge-color:#e7a6ff}
+.member-badge--event-winner{--badge-color:#ffc886}
 .member-badge--age{--badge-color:#a8baff}
+
+@media(prefers-reduced-motion:no-preference) {
+  .member-badge-trigger svg{transition:transform 180ms ease-out}
+  .member-badge-trigger:is(:hover,:focus-visible) svg{transform:translateY(-2px) scale(1.1)}
+  .member-badge-tip{transition:opacity 160ms ease-out,visibility 160ms,transform 160ms ease-out}
+  .member-badge-tip::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--badge-color),transparent) top/30% 2px no-repeat,
+      linear-gradient(90deg,transparent,#ffffffb3,transparent) bottom/24% 1px no-repeat;
+    animation:member-badge-sweep 2.5s ease-in-out infinite;
+    animation-play-state:paused
+  }
+  .member-badges li:not(.is-dismissed):is(.is-open,:focus-within) .member-badge-tip::before{
+    animation-play-state:running
+  }
+  .member-profile:not(.member-lite-effects) .member-badge-trigger::after{
+    content:"";position:absolute;inset:6px auto auto 6px;width:3px;height:3px;border-radius:50%;
+    background:var(--badge-color);box-shadow:24px 19px 0 0 var(--badge-color);pointer-events:none;opacity:0;
+    animation:member-badge-spark 4s ease-out var(--spark-delay,0s) 3
+  }
+  .member-badges li:nth-child(3n+2){--spark-delay:.35s}
+  .member-badges li:nth-child(3n){--spark-delay:.7s}
+  @media(hover:hover){
+    .member-badges:not(:focus-within) li:not(.is-dismissed):hover .member-badge-tip::before{animation-play-state:running}
+  }
+}
+
+@keyframes member-badge-sweep{
+  0%,14%{transform:translateX(-52%);opacity:0}
+  24%,63%{opacity:.9}
+  76%,100%{transform:translateX(52%);opacity:0}
+}
+@keyframes member-badge-spark{
+  0%,14%,100%{opacity:0;transform:translate(0,2px) scale(.6)}
+  21%{opacity:.85;transform:translate(0,-1px) scale(1)}
+  38%,99%{opacity:0;transform:translate(1px,-5px) scale(.65)}
+}
 
 #remove-track{margin-top:8px}
 .member-music{display:inline-flex;align-items:center;position:relative;margin-inline-end:auto}
