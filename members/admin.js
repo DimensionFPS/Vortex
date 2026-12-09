@@ -398,7 +398,10 @@
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
       if (!data.session) {
-        status.textContent = 'Sign in on the members page to open your dashboard.';
+        const link = document.createElement('a');
+        link.href = '/sign-in/?returnTo=%2Fadmin';
+        link.textContent = 'Sign in';
+        status.replaceChildren(link, ' to open your dashboard.');
         return;
       }
       if (await rpc('dimension_is_owner') !== true) {

@@ -15,10 +15,10 @@
   const path = location.pathname.replace(/\/$/, '');
   const authPage = path === '/sign-in' || path === '/sign-up';
   const returnTo = new URLSearchParams(location.search).get('returnTo');
-  const returnsToComments = /^\/(?:u\/)?[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
+  const allowedReturn = returnTo === '/admin' || /^\/(?:u\/)?[a-z0-9][a-z0-9_-]{2,23}#comments$/.test(returnTo || '');
 
   function withReturnTo(pathname) {
-    return returnsToComments ? pathname + '?' + new URLSearchParams({ returnTo }) : pathname;
+    return allowedReturn ? pathname + '?' + new URLSearchParams({ returnTo }) : pathname;
   }
 
   function showAuthPage(register) {
@@ -139,7 +139,7 @@
         authStatus.textContent = '';
         return;
       }
-      if (returnsToComments) {
+      if (allowedReturn) {
         location.replace(returnTo);
         return;
       }

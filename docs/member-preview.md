@@ -1,6 +1,6 @@
 # Vortex member accounts on the preview
 
-The `/members/` page uses invite-key registration and username/password sign-in. The public profile URL at `/u/username` is chosen separately in the editor.
+Vortex uses invite-key registration at `/sign-up/` and username/password sign-in at `/sign-in/`. Choose the public profile URL at `/username` separately in `/editor`.
 
 ## Preview setup
 
@@ -23,9 +23,9 @@ In the isolated preview project's SQL Editor, generate a setup key.
 select dimension_private.create_owner_setup_key();
 ```
 
-The setup key expires after one hour. Generating another replaces any outstanding setup key. Open the preview `/members/`, select **Create an account**, enter the key, and use `dimension` as the username with a password you choose. The account receives owner access when it is created. Ordinary member keys cannot register this username.
+The setup key expires after one hour. Generating another replaces any outstanding setup key. Open `/sign-up/`, enter the key, and use `dimension` as the username with a password you choose. The account receives owner access when it is created. Ordinary member keys cannot register this username.
 
-Open **Owner dashboard** from the profile editor, or go to `/members/admin/` while signed in. The dashboard can create and revoke invite keys and edit a member's display name, bio, sections, and custom links. Choose **Edit draft** to update the private copy or **Edit published** to change the public copy immediately.
+Open **Owner dashboard** from the profile editor, or go to `/admin` while signed in. The dashboard can create and revoke invite keys and edit a member's display name, bio, sections, and custom links. Choose **Edit draft** to update the private copy or **Edit published** to change the public copy immediately.
 
 Choose **Badges** beside a member profile to grant or remove display badges. Their account-age badge uses their Vortex account creation date. Dashboard access follows the member's owner role.
 
@@ -37,11 +37,11 @@ Choose **Create key** in the owner dashboard for each person. The preview Supaba
 select dimension_private.create_member_invite_key();
 ```
 
-Send the returned key privately. It can be used once and expires after seven days. The recipient opens `/members/`, chooses **Create an account**, and enters the key, a username, and a password. To revoke a new member's access, set `enabled = false` on their row in `dimension_private.member_accounts`.
+Send the returned key privately. It can be used once and expires after seven days. The recipient opens `/sign-up/` and enters the key, a username, and a password. To revoke a new member's access, set `enabled = false` on their row in `dimension_private.member_accounts`.
 
 ## Set up password login for an existing member
 
-Existing members choose **Set up a password** on `/members/` and verify the Discord account they used before. They can then choose a username and password. A member with an existing Discord session goes directly to the setup form. The existing Supabase user ID, profile, uploads, verified links, and owner role are preserved. The owner can use `dimension` as their sign-in username.
+Existing members choose **Set up a password** on `/sign-in/` and verify the Discord account they used before. They can then choose a username and password. A member with an existing Discord session goes directly to the setup form. The existing Supabase user ID, profile, uploads, verified links, and owner role are preserved. The owner can use `dimension` as their sign-in username.
 
 Keep the Discord provider enabled while existing members still need to verify their accounts. After they switch, remove the setup link and disable the provider. Lost passwords require an owner-assisted reset through the [Supabase Auth Admin API](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid) after confirming the member's identity.
 

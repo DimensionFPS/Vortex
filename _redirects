@@ -1,2 +1,5 @@
 /members /editor 302
 /members/ /editor 302
+/members/admin /admin 308
+/members/admin/ /admin 308
+/admin/ /admin 308

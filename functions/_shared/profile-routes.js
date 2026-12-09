@@ -1,4 +1,4 @@
-const reserved = new Set(['api', 'dimension', 'editor', 'images', 'index', 'legal', 'members', 'sign-in', 'sign-up']);
+const reserved = new Set(['admin', 'api', 'dimension', 'editor', 'images', 'index', 'legal', 'members', 'sign-in', 'sign-up']);
 
 export function isProfileUsername(value) {
   return typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,23}$/.test(value) && !reserved.has(value);
