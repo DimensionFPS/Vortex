@@ -305,6 +305,7 @@
 
     audio.addEventListener('error', playError);
     return {
+      audio, play,
       async switchTrack(source) {
         const current = ++selection;
         unavailable = false;
@@ -344,5 +345,59 @@
     };
   }
 
-  window.dimensionMusicPlayer = { prepare, createAudio, visualizer };
+  function nowPlaying(target, audio, album, songs, play) {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const covers = [...(album?.querySelectorAll('.member-album-cover') || [])];
+    const control = document.createElement('section');
+    control.className = 'member-now-playing';
+    control.setAttribute('aria-label', 'Now playing');
+    const title = document.createElement('p');
+    title.setAttribute('aria-live', 'polite');
+    const seek = document.createElement('input');
+    seek.type = 'range';
+    seek.min = '0';
+    seek.step = '.1';
+    seek.setAttribute('aria-label', 'Song progress');
+    const currentSong = () => Math.max(0, covers.findIndex(button => button.getAttribute('aria-pressed') === 'true'));
+    function button(label, action) {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.textContent = label;
+      control.addEventListener('click', action);
+      return control;
+    }
+    const toggle = button('Play', () => audio.paused ? void play() : audio.pause());
+    function step(amount) {
+      covers[(currentSong() + amount + covers.length) % covers.length].click();
+    }
+    const previous = button('Previous', () => step(-1));
+    const next = button('Next', () => step(1));
+    previous.hidden = next.hidden = covers.length < 2;
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = seek.valueAsNumber;
+    });
+    function update() {
+      control.hidden = !audio.getAttribute('src') && !covers.length;
+      const label = songs[currentSong()]?.title || 'Background music';
+      if (title.textContent !== label) title.textContent = label;
+      const playing = audio.paused ? 'Play' : 'Pause';
+      if (toggle.textContent !== playing) toggle.textContent = playing;
+      toggle.disabled = !audio.getAttribute('src');
+      const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      seek.disabled = !duration;
+      seek.max = String(duration || 1);
+      seek.value = String(audio.currentTime || 0);
+    }
+    for (const event of ['timeupdate','durationchange','emptied','loadstart','play','pause']) {
+      audio.addEventListener(event, update, options);
+    }
+    album?.addEventListener('click', update, options);
+    update();
+    control.append(title, seek, previous, toggle, next);
+    target.append(control);
+    return () => { controller.abort(); control.remove(); };
+  }
+
+  window.dimensionMusicPlayer = { prepare, createAudio, visualizer, nowPlaying };
 })();

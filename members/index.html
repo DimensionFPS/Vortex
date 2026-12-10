@@ -27,6 +27,7 @@
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/music-player.js"></script>
   <script defer src="/members/music-album.js"></script>
+  <script defer src="/members/profile-extras.js"></script>
   <script defer src="/members/profile-cosmetics.js"></script>
   <script defer src="/members/editor.js"></script>
   <script defer src="/members/sign-in.js"></script>
@@ -270,6 +271,55 @@
                 </div>
                 <small id="username-help">Your profile URL stays fixed after the first save.</small>
               </div>
+            </div>
+            <div class="editor-panel profile-extras" id="profile-extras">
+              <h3>Profile extras</h3>
+              <label for="profile-preset">Profile preset</label>
+              <select id="profile-preset">
+                <option value="none">Off · Use my own style</option>
+                <option value="minimal">Minimal</option>
+                <option value="after-dark">After Dark</option>
+                <option value="sakura">Sakura</option>
+              </select>
+              <details class="editor-disclosure">
+                <summary>Featured link card</summary>
+                <label><input id="featured-link-enabled" type="checkbox"> Show a featured link</label>
+                <div id="featured-link-fields" hidden>
+                  <label for="featured-link-title">Link title</label>
+                  <input id="featured-link-title" maxlength="64">
+                  <label for="featured-link-url">Link URL</label>
+                  <input id="featured-link-url" type="url" placeholder="https://" maxlength="350">
+                  <label for="featured-link-description">Description (optional)</label>
+                  <textarea id="featured-link-description" rows="2" maxlength="160"></textarea>
+                  <label for="featured-link-image">Thumbnail URL (optional)</label>
+                  <input id="featured-link-image" type="url" placeholder="https://" maxlength="350">
+                </div>
+              </details>
+              <label><input id="profile-now-playing" type="checkbox"> Show Now playing controls</label>
+              <details class="editor-disclosure">
+                <summary>Badge showcase</summary>
+                <label><input id="badge-showcase-enabled" type="checkbox"> Choose which badges to display</label>
+                <ul id="badge-showcase-list" class="profile-extra-list" aria-label="Badge order and visibility" hidden></ul>
+              </details>
+              <details class="editor-disclosure">
+                <summary>Private preview links</summary>
+                <label><input id="profile-private-preview" type="checkbox"> Allow sharing my saved draft</label>
+                <p>Save your draft after enabling. Anyone with the link can see your latest saved draft for 24 hours.</p>
+                <div class="profile-extra-actions">
+                  <button id="profile-preview-create" type="button">Create new link</button>
+                  <button id="profile-preview-revoke" type="button">Revoke link</button>
+                </div>
+                <input id="profile-preview-url" aria-label="Private preview link" readonly hidden>
+                <p id="profile-preview-status" role="status"></p>
+              </details>
+              <details class="editor-disclosure">
+                <summary>Profile stats</summary>
+                <label><input id="profile-stats" type="checkbox"> Count profile views and link clicks</label>
+                <p>Publish to start or stop counting. Totals are visible only to you.</p>
+                <button id="profile-stats-refresh" type="button">Refresh stats</button>
+                <p id="profile-stats-status" role="status"></p>
+                <ul id="profile-stats-links" class="profile-extra-list"></ul>
+              </details>
             </div>
           </fieldset>
 

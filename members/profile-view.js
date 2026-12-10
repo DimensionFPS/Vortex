@@ -298,6 +298,7 @@
       const anchor = document.createElement('a');
       anchor.setAttribute('aria-label', hostname + (pathname === '/' ? '' : pathname));
       anchor.href = destination;
+      anchor.dataset.statsUrl = link.url;
       anchor.target = '_blank';
       anchor.rel = 'ugc noopener noreferrer';
 
@@ -697,6 +698,11 @@
     }
     header.append(title);
 
+    const extras = window.dimensionProfileExtras;
+    const preset = profile.extras?.preset;
+    if (extras?.presetIds.has(preset) && preset !== 'none') container.dataset.preset = preset;
+    else delete container.dataset.preset;
+
     const badges = window.dimensionBadges.render(profile);
     const badgesAbove = profile.profileLayout?.badges === 'above';
     if (badgesAbove && badges) {
@@ -726,6 +732,7 @@
       if (!destination) continue;
       const anchor = document.createElement('a');
       anchor.href = destination;
+      if (platform !== 'youtube') anchor.dataset.statsUrl = profile.connections[platform];
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
       anchor.setAttribute('aria-label', label);
@@ -744,6 +751,7 @@
       const item = document.createElement('li');
       const anchor = document.createElement('a');
       anchor.href = 'https://anilist.co/user/' + encodeURIComponent(username) + '/';
+      anchor.dataset.statsUrl = anchor.href;
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
       anchor.title = 'AniList profile';
@@ -752,6 +760,8 @@
       item.append(anchor);
       links.append(item);
     }
+    const featured = extras?.featuredCard(profile.extras?.featured);
+    if (featured) header.append(featured);
     if (links.childElementCount) header.append(links);
     container.replaceChildren(header);
     watchParticles(container, title);

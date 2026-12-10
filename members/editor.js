@@ -4,6 +4,8 @@
   const status = document.getElementById('editor-status');
   const preview = document.getElementById('profile-preview');
   const previewMusic = document.getElementById('preview-music');
+  const extras = window.dimensionProfileExtras.editor(document.getElementById('profile-extras'), renderPreview);
+  let disconnectNowPlaying;
   const musicAlbum = window.dimensionMusicAlbum;
   const album = musicAlbum.editor(document.getElementById('music-album-settings'), updateAlbum,
     style => musicAlbum.applyAppearance(albumPreview, style));
@@ -445,6 +447,8 @@
     unpublish.hidden = true;
     form.reset();
     album.load();
+    extras.load();
+    disconnectNowPlaying?.();
     albumPreview = null;
     selectedAlbumTrack = null;
     updateCursor();
@@ -484,6 +488,7 @@
       current.profile = data;
       current.badges = data?.badges;
       current.memberSince = data?.memberSince;
+      extras.load(data?.draft.extras, current.badges, current.memberSince, client);
       if (data) {
         username.value = data.username;
         displayName.value = data.draft.name;
@@ -548,7 +553,7 @@
     const track = state.removeTrack ? null : state.profile?.draft.track || null;
     const sectionSettings = sectionsEditor.readForSave();
     return {
-      name: displayName.value.trim(), avatar, track, ...sectionSettings,
+      name: displayName.value.trim(), avatar, track, ...sectionSettings, extras: extras.read(),
       entryBackground: entryBackground.value, openingAnimation: openingAnimation.value,
       nameEffect: nameEffect.value,
       nameParticles: nameParticles.value,
@@ -705,10 +710,16 @@
       connections: state.connections,
       badges: state.badges,
       memberSince: state.memberSince,
+      extras: extras.read(),
       ...sectionsEditor.read(),
       sectionIconColor: sectionIconColor.value
     }, avatarUrl, sectionsEditor.loadPhoto, true);
-    if (albumPreview) preview.querySelector('.member-profile-header')?.append(albumPreview);
+    const header = preview.querySelector('.member-profile-header');
+    if (albumPreview) header?.append(albumPreview);
+    disconnectNowPlaying?.();
+    disconnectNowPlaying = extras.read().showNowPlaying && header
+      ? window.dimensionMusicPlayer.nowPlaying(header, previewAudio, albumPreview, album.songs(), playPreviewMusic)
+      : null;
     refreshPreviewRing();
   }
 
@@ -727,7 +738,7 @@
   }
 
   form.addEventListener('input', event => {
-    if (event.target.closest('#music-album-settings')) return;
+    if (event.target.closest('#music-album-settings, #profile-extras')) return;
     if (event.target.id === 'anilist-note') {
       window.dimensionAniList.applyNote(preview.querySelector('.member-anilist'), event.target.value);
       return;

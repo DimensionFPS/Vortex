@@ -53,9 +53,9 @@ try {
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'profile-comments.js', 'sections-editor.js', 'music-player.js', 'music-album.js', 'profile-cosmetics.js', 'editor.js', 'sign-in.js'],
+    'index.html': ['members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'profile-comments.js', 'sections-editor.js', 'music-player.js', 'music-album.js', 'profile-extras.js', 'profile-cosmetics.js', 'editor.js', 'sign-in.js'],
     'admin/index.html': ['members.css', 'admin.css', 'social-icons.js', 'profile-cursor.js', 'profile-layout.js', 'profile-background.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'profile-comments.js', 'sections-editor.js', 'music-upload.js', 'music-player.js', 'profile-cosmetics.js', 'owner-profile-settings.js', 'owner-profile-media.js', 'admin.js'],
-    'profile.html': ['members.css', 'social-icons.js', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'music-album.js', 'profile-comments.js', 'public-profile.js']
+    'profile.html': ['members.css', 'social-icons.js', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'music-album.js', 'profile-extras.js', 'profile-comments.js', 'public-profile.js']
   };
   for (const [page, assets] of Object.entries(pageAssets)) {
     const path = join(members, page);

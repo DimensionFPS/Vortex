@@ -1162,3 +1162,15 @@ main.member-editor-page:has(#editor:not([hidden])) {
 @media (max-width: 720px) {
   .editor-album-song { grid-template-columns: minmax(0, 1fr); }
 }
+
+.profile-extras { margin-top: 12px; }
+.profile-extras h3 { margin: 0 0 10px; font-size: 1rem; }
+.profile-extras > label { margin-top: 10px !important; }
+.profile-extras input[type="checkbox"] { margin-inline-end: 5px; accent-color: #cbb5ff; }
+.profile-extras details p { color: var(--muted); font-size: .85rem; }
+.profile-extras details label { margin-top: 8px !important; }
+.profile-extra-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.profile-extra-list { display: grid; gap: 4px; padding: 0; list-style: none; overflow-wrap: anywhere; }
+#badge-showcase-list li { display: flex; align-items: center; gap: 6px; }
+#badge-showcase-list label { flex: 1; }
+.profile-extras p[role="status"]:empty { display: none; }

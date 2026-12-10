@@ -103,7 +103,7 @@ function getRange(value, size) {
   return offset <= end ? { offset, length: end - offset + 1 } : null;
 }
 
-async function serve(request, bucket, asset) {
+export async function serve(request, bucket, asset) {
   const headers = new Headers({
     ...privateHeaders,
     'Content-Type': contentTypes[asset.split('.').at(-1)],

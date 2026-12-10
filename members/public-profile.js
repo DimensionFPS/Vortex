@@ -3,7 +3,7 @@
   const status = document.getElementById('profile-status');
   const retry = document.getElementById('retry-profile');
   const container = document.getElementById('member-profile');
-  const { username, config, request, profile: profileRequest } = window.dimensionPublicProfileData;
+  const { username, config, request, profile: profileRequest, draft, previewMedia } = window.dimensionPublicProfileData;
 
   function finish(message = '') {
     status.textContent = message;
@@ -22,7 +22,9 @@
   async function showAvatar(path, header, entrance) {
     header.classList.add('is-waiting-for-avatar');
     try {
-      const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
+      const response = draft ? await fetch(previewMedia('avatar', path))
+        : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
+      if (!response.ok) return;
       const url = URL.createObjectURL(await response.blob());
       try {
         const avatar = window.dimensionProfile.createAvatar(url);
@@ -41,6 +43,7 @@
   }
 
   async function loadTrack(path) {
+    if (draft) return previewMedia('track', path);
     const response = await request('/storage/v1/object/sign/dimension-tracks/' + encodeURIComponent(path), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -57,7 +60,8 @@
     const profile = await profileRequest;
     if (profile === undefined) throw new Error('Profile request failed');
     if (!profile) {
-      finish('This profile hasn’t been published or the link is incorrect.');
+      finish(draft ? 'This private preview link has expired or been revoked.'
+        : 'This profile hasn’t been published or the link is incorrect.');
       return;
     }
 
@@ -69,7 +73,8 @@
     const background = window.dimensionBackground;
     if (profile.background && background) {
       const show = background.player(document.getElementById('public-background'));
-      show(background.url(profile.background, username), background.format(profile.background));
+      const source = draft ? previewMedia('background', profile.background) : background.url(profile.background, username);
+      show(source, background.format(profile.background));
     }
     const effects = window.dimensionProfileEffects;
     if (effects && effects.normalize(profile.backgroundEffect) !== 'none') {
@@ -80,8 +85,9 @@
     function loadSectionPhoto(path) {
       if (!photoUrls.has(path)) {
         const resource = path.split('/').map(encodeURIComponent).join('/');
-        photoUrls.set(path, request('/storage/v1/object/dimension-section-photos/' + resource)
-          .then(response => response.blob()).then(blob => URL.createObjectURL(blob)));
+        const image = draft ? fetch(previewMedia('photo', path))
+          : request('/storage/v1/object/dimension-section-photos/' + resource);
+        photoUrls.set(path, image.then(async response => response.ok ? URL.createObjectURL(await response.blob()) : null));
       }
       return photoUrls.get(path);
     }
@@ -101,10 +107,23 @@
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
     const music = track && window.dimensionMusicPlayer.prepare(container, profile);
     const albumView = album.render(songs, async cover => {
-      const response = await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
-      return response.blob();
+      const response = draft ? await fetch(previewMedia('avatar', cover))
+        : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
+      return response.ok ? response.blob() : null;
     }, song => music.switchTrack(loadTrack(song.track)), { appearance: profile.musicAlbum?.appearance });
-    if (albumView) container.querySelector('.member-profile-header').append(albumView);
+    const header = container.querySelector('.member-profile-header');
+    if (albumView) header.append(albumView);
+    if (music && profile.extras?.showNowPlaying === true) {
+      window.dimensionMusicPlayer.nowPlaying(header, music.audio, albumView, songs, music.play);
+    }
+    if (draft) {
+      const notice = document.createElement('p');
+      notice.className = 'member-draft-notice';
+      notice.textContent = 'Private draft preview';
+      header.prepend(notice);
+    } else if (profile.extras?.stats === true) {
+      window.dimensionProfileExtras.trackStats(container, username, request);
+    }
     let entered = false;
 
     function revealProfile() {
@@ -153,7 +172,7 @@
 
   retry.addEventListener('click', () => location.reload());
   showProfile().catch(() => {
-    finish('Could not load this profile. Please try again.');
+    finish(draft ? 'Could not load this private preview. Please try again.' : 'Could not load this profile. Please try again.');
     retry.hidden = false;
   });
 })();

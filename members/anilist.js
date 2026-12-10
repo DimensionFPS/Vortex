@@ -155,7 +155,8 @@
   async function fetchList(username) {
     const entries = new Map();
     const customLists = new Map();
-    const profile = window.dimensionPublicProfileData?.username;
+    const publicData = window.dimensionPublicProfileData;
+    const profile = publicData?.draft ? null : publicData?.username;
     let useSiteRoute = false;
     let more = true;
     for (let chunk = 1; more && chunk <= 6; chunk++) {

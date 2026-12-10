@@ -107,11 +107,13 @@
     list.className = 'member-badges';
     list.setAttribute('aria-label', 'Profile badges');
     const granted = Array.isArray(profile.badges) ? profile.badges : [];
-    for (const [id, label] of Object.entries(labels)) {
-      if (granted.includes(id)) list.append(iconBadge(id, label));
-    }
     const age = accountAge(profile.memberSince);
-    if (age) list.append(iconBadge('age', age.label, age.tooltip));
+    const showcase = profile.extras?.badgeShowcase;
+    const order = showcase?.enabled === true && Array.isArray(showcase.order) ? showcase.order : [...Object.keys(labels), 'age'];
+    for (const id of new Set(order)) {
+      if (id === 'age' && age) list.append(iconBadge('age', age.label, age.tooltip));
+      else if (Object.hasOwn(labels, id) && granted.includes(id)) list.append(iconBadge(id, labels[id]));
+    }
     return list.childElementCount ? list : null;
   }
 

@@ -1441,3 +1441,48 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 }
 
 @keyframes member-album-spin { to { transform: rotate(1turn); } }
+
+.member-profile[data-preset="minimal"] {
+  --extra-accent: #e1e7ec;
+  --extra-panel: #151b21;
+  font-family: system-ui, sans-serif;
+}
+.member-profile[data-preset="after-dark"] {
+  --extra-accent: #bda0ff;
+  --extra-panel: #1d1432;
+  font-family: ui-rounded, system-ui, sans-serif;
+}
+.member-profile[data-preset="sakura"] {
+  --extra-accent: #f7b8d3;
+  --extra-panel: #34182a;
+  font-family: Georgia, serif;
+}
+.member-profile[data-preset] .member-name-text:not([data-effect="rainbow"]) { color: var(--extra-accent); }
+.member-profile[data-preset] :is(.member-section-panel,.member-album,.member-featured-link,.member-now-playing) {
+  background: color-mix(in srgb,var(--extra-panel) 82%,transparent);
+  border-color: color-mix(in srgb,var(--extra-accent) 38%,transparent);
+}
+.member-featured-link,
+.member-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 390px);
+  margin: 18px auto 0;
+  padding: 11px 14px;
+  border: 1px solid #d8c1f538;
+  border-radius: 12px;
+  background: #1b1329df;
+}
+.member-featured-link { color: #f7efff; text-align: left; text-decoration: none; }
+.member-featured-link:hover { border-color: #d5b5f9a0; }
+.member-featured-link img { width: 62px; height: 62px; object-fit: cover; border-radius: 6px; flex: none; }
+.member-featured-link > span { min-width: 0; overflow-wrap: anywhere; }
+.member-featured-link strong,
+.member-featured-link > span > span { display: block; }
+.member-featured-link > span > span { color: #dfd1ee; font-size: .82rem; }
+.member-now-playing { flex-wrap: wrap; justify-content: center; gap: 6px 9px; }
+.member-now-playing p { width: 100%; margin: 0; color: #f4e9ff; font-size: .86rem; overflow-wrap: anywhere; }
+.member-now-playing input { width: 100%; min-height: 22px; accent-color: #cbb5ff; }
+.member-now-playing button { min-height: 36px; padding: 3px 8px; font-size: .78rem; }
+.member-draft-notice { margin: 0 auto 12px; font-size: .82rem; font-weight: 650; }
