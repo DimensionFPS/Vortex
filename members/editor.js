@@ -738,7 +738,7 @@
   }
 
   form.addEventListener('input', event => {
-    if (event.target.closest('#music-album-settings, #profile-extras')) return;
+    if (event.target.closest('#music-album-settings, #profile-extras, .member-now-playing')) return;
     if (event.target.id === 'anilist-note') {
       window.dimensionAniList.applyNote(preview.querySelector('.member-anilist'), event.target.value);
       return;
