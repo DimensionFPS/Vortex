@@ -36,7 +36,7 @@ async function preview({ request, env }) {
     const result = await fetch(rpc, {
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ profile_username: username, preview_token: token }),
-      redirect: 'error', signal: AbortSignal.timeout(6500)
+      redirect: 'manual', signal: AbortSignal.timeout(6500)
     });
     if (!result.ok) return error(503);
     const profile = await result.json();
@@ -62,7 +62,7 @@ async function preview({ request, env }) {
     const range = request.headers.get('Range');
     const media = await fetch(url, {
       method: request.method, headers: range ? { ...headers, Range: range } : headers,
-      redirect: 'error', signal: AbortSignal.timeout(90000)
+      redirect: 'manual', signal: AbortSignal.timeout(90000)
     });
     const outgoing = new Headers({ ...noStore, 'Content-Type': type });
     for (const name of ['Content-Length','Content-Range','Accept-Ranges']) {
