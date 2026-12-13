@@ -54,6 +54,12 @@
 
   if (!config || !window.supabase) {
     status.textContent = config ? 'The sign-in service couldn’t load. Try again.' : 'Member sign-in is not configured for this preview.';
+    if (!config && !authPage) {
+      const demo = document.createElement('a');
+      demo.href = '/members/editor-demo';
+      demo.textContent = 'Try the editor demo';
+      status.append(' ', demo);
+    }
     retry.hidden = !config;
     setLoading(false);
     return;

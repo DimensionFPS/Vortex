@@ -35,6 +35,12 @@ const clientCode = async function(){
  q('.reward-form').requestSubmit();
  await new Promise(r=>setTimeout(r,10));
  check(calls[1]?.payload.effects[0]==='nameEffect:rainbow','save '+JSON.stringify(calls));
+ }else if(location.pathname.endsWith('/editor-demo.html')){
+   check(!q('#editor').hidden && q('#display-name').value==='Solstice','demo appeared');
+   q('.looks [data-look="sakura"]').click();
+   check(q('#profile-preview').dataset.preset==='sakura','demo style');
+   q('button[value="publish"]').click();
+   check(q('#editor-status').textContent.includes('Demo only'),'demo publish blocked');
  }else if(location.search==='?startup'){
    await new Promise(r=>setTimeout(r,80));
    check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
@@ -73,6 +79,13 @@ const clientCode = async function(){
  check(!localStorage.getItem('vrtx:style:v1:alpha') && q('#dirty').hidden,'saved backup cleared');
  q('#undo-edit').click();check(color.value==='#112233'&&!q('#dirty').hidden,'undo after save');
  q('#redo-edit').click();check(color.value==='#445566'&&q('#dirty').hidden,'redo saved');
+ check(q('.looks [aria-pressed=true]').dataset.look==='none','initial style');
+ q('.looks [data-look="after-dark"]').click();
+ check(q('#profile-preview').dataset.preset==='after-dark','style preview');
+ q('#undo-edit').click();
+ check(q('.looks [aria-pressed=true]').dataset.look==='none','style history sync');
+ q('#switch-preview').click();check(q('#profile-form').dataset.view==='preview-title','preview shortcut');
+ q('#switch-preview').click();check(q('#profile-form').dataset.view==='profile-settings','return to editing');
  for(let a of document.querySelectorAll('.editor-sidebar a[href^="#"]')){
    a.click();check(q('#profile-form').dataset.view===a.hash.slice(1),a.hash);
  }
@@ -104,7 +117,8 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',p.endsWith('html')?'text/html; charset=utf-8':p.endsWith('js')?'text/javascript':'text/css');res.end(s);
 });
 server.listen(0,'127.0.0.1',async()=>{
- for(const [page,width] of [['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ const demos = fs.existsSync('dist/members/editor-demo.html') ? [['members/editor-demo',1280],['members/editor-demo',390]] : [];
+ for(const [page,width] of [...demos,['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
  await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
  const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
  if(err||verdict!=='[]') process.exitCode=1;

@@ -62,7 +62,7 @@
         } catch { storageOK = false; }
       }
       touched = false;
-      status(!changed.length ? 'Style matches draft' : storageOK ? 'Style saved on this device' : 'Style recovery unavailable');
+      status(!changed.length ? 'Style matches draft' : storageOK ? 'Style saved on this device' : key ? 'Style recovery unavailable' : 'Demo style changed');
     }
     function queue() {
       touched = true;

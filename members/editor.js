@@ -165,6 +165,7 @@
   });
   const matches = document.getElementById('matches');
   function jump(control) {
+    if (control?.id === 'profile-preset') control = form.querySelector('.looks [aria-pressed=true]') || control;
     const group = control?.closest('.editor-group');
     if (!group) return;
     search.value = '';
