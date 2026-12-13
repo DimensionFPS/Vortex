@@ -93,3 +93,25 @@ body:has(#editor:not([hidden])) {
   .member-anilist-cover img { transition:scale .25s ease-out }
   .member-anilist-grid article:hover img { scale:1.04 }
 }
+#editor .style-history, #editor #style-recovery:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:14px;
+}
+#editor .style-history button, #editor #style-recovery button {
+  min-height:34px; padding:6px 12px; font-size:13px; font-weight:550; border:1px solid var(--stroke);
+  color:#e5d7ff; background:#19171f; border-radius:7px;
+}
+#editor .style-history button:disabled { opacity:.56; cursor:default; translate:none }
+#editor .style-history button:enabled:hover, #editor #style-recovery button:hover { background:#30283f }
+#editor #style-note { margin-left:auto; font-size:13px; color:#c4bbd4 }
+#editor .style-history details { font-size:13px; color:#b8adc9 }
+#editor .style-history details[open] { flex-basis:100% }
+#editor .style-history summary { cursor:pointer; padding:6px }
+#editor .style-history p { max-width:70ch; line-height:1.55; margin:4px 6px }
+#editor #style-recovery:not([hidden]) { padding:12px; border-left:2px solid #b896ff; background:#201a2d; font-size:14px }
+#editor #restore-label { margin-right:auto }
+@media(max-width:700px) {
+  #editor .style-history button { flex:1; padding-inline:5px }
+  #editor #style-note { margin:0 auto 0 0 }
+  #editor .style-history { display:grid; grid-template-columns:1fr 1fr 1.3fr }
+  #editor #style-note { grid-column:span 2 }
+}

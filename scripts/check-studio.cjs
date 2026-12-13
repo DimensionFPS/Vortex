@@ -21,11 +21,40 @@ const clientCode = async function(){
  await new Promise(r=>setTimeout(r,10));
  check(calls[1]?.payload.effects[0]==='nameEffect:rainbow','save '+JSON.stringify(calls));
  }else{
- const client={rpc:async (name,params)=>{if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
+ const client={storage:{from:()=>({})},rpc:async (name,params)=>{
+   if(name==='dimension_save_profile') return {data:{username:'echo',draft:params.details}};
+   if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
- await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo'},username:'echo',badges:['supporter']}});
+ const open = async (who='alpha',color='#100a1c') => {
+   await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo',entryBackground:color},username:'echo',badges:['supporter']}},who);
+ };
+ await open();
  await new Promise(r=>setTimeout(r,60));
  check(!q('#editor').hidden,'open '+q('#status').textContent);
+ const color=q('#entry-background');
+ const change = v=>{ color.value=v; color.dispatchEvent(new Event('input',{bubbles:true})); };
+ change('#654321');change('#123456');
+ q('#undo-edit').click();check(color.value==='#100a1c','undo continuous color');
+ check(q('#dirty').hidden,'undo cleared unsaved indicator');
+ q('#redo-edit').click();check(color.value==='#123456','redo');
+ q('#reset-style').click();check(color.value==='#100a1c','reset');
+ q('#undo-edit').click();check(color.value==='#123456','undo reset');
+ window.dimensionEditor.close();
+ await open('beta');check(q('#style-recovery').hidden,'account isolation');
+ window.dimensionEditor.close();
+ await open();check(!q('#style-recovery').hidden,'recovery offer');
+ q('#restore-style').click();check(color.value==='#123456','restore');
+ window.dimensionEditor.close();
+ await open('alpha','#112233');check(q('#style-recovery').hidden && color.value==='#112233','newer draft wins');
+ change('#445566');
+ window.dispatchEvent(new Event('pagehide'));
+ check(localStorage.getItem('vrtx:style:v1:alpha'),'local save');
+ q('button[value="draft"]').click();
+ await new Promise(r=>setTimeout(r,60));
+ check(q('#editor-status').textContent.includes('Draft saved'),'save draft '+q('#editor-status').textContent);
+ check(!localStorage.getItem('vrtx:style:v1:alpha') && q('#dirty').hidden,'saved backup cleared');
+ q('#undo-edit').click();check(color.value==='#112233'&&!q('#dirty').hidden,'undo after save');
+ q('#redo-edit').click();check(color.value==='#445566'&&q('#dirty').hidden,'redo saved');
  for(let a of document.querySelectorAll('.editor-sidebar a[href^="#"]')){
    a.click();check(q('#profile-form').dataset.view===a.hash.slice(1),a.hash);
  }

@@ -143,7 +143,7 @@
         location.replace(returnTo);
         return;
       }
-      await window.dimensionEditor.open(client, hasDiscord, profile);
+      await window.dimensionEditor.open(client, hasDiscord, profile, session.user.id);
       retry.hidden = !document.getElementById('editor').hidden;
       void owner.then(isOwner => {
         if (view === sessionView) ownerDashboard.hidden = !isOwner;
