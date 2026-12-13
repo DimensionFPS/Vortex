@@ -6,7 +6,7 @@
     'profile-now-playing','audio-visualizer','visualizer-style','visualizer-sensitivity','visualizer-color',
     'album-color','album-opacity','album-blur','badge-position','show-profile-invite','show-profile-sections',
     'navigation-color','navigation-text-auto','navigation-text-color','audio-button-color',
-    'audio-button-text-auto','audio-button-text-color','cursor-trail','cursor-color','cursor-hotspot',
+    'audio-button-text-auto','audio-button-text-color','hide-cursor','cursor-trail','cursor-color','cursor-hotspot',
     'section-icon-color','anilist-color','anilist-opacity','anilist-blur','anilist-title-background','anilist-title-color'
   ];
   const byId = id => document.getElementById(id);

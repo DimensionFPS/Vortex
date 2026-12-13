@@ -45,8 +45,9 @@ const clientCode = async function(){
    await new Promise(r=>setTimeout(r,80));
    check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
  }else{
+ let savedCursor;
  const client={storage:{from:()=>({})},rpc:async (name,params)=>{
-   if(name==='dimension_save_profile') return {data:{username:'echo',draft:params.details}};
+   if(name==='dimension_save_profile') {savedCursor=params.details.cursorSettings;return {data:{username:'echo',draft:params.details}};}
    if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
  const open = async (who='alpha',color='#100a1c') => {
@@ -55,6 +56,17 @@ const clientCode = async function(){
  await open();
  await new Promise(r=>setTimeout(r,60));
  check(!q('#editor').hidden,'open '+q('#status').textContent);
+ const hiddenCursor=q('#hide-cursor');
+ const preview=q('#profile-preview');
+ const cursorHidden=()=>preview.classList.contains('hide-member-cursor');
+ check(!cursorHidden()&&!hiddenCursor.checked,'default cursor visible');
+ q('a[href="#cursor-settings-group"]').click();
+ hiddenCursor.click();
+ check(cursorHidden()&&!document.body.classList.contains('hide-member-cursor'),'hide only inside profile');
+ q('#undo-edit').click();check(!cursorHidden(),'undo hide cursor');
+ q('#redo-edit').click();check(cursorHidden(),'redo hide cursor');
+ hiddenCursor.click();
+ q('a[href="#profile-settings"]').click();
  const color=q('#entry-background');
  const change = v=>{ color.value=v; color.dispatchEvent(new Event('input',{bubbles:true})); };
  q('a[href="#entry-settings"]').click();
@@ -88,12 +100,15 @@ const clientCode = async function(){
  change('#445566');
  window.dispatchEvent(new Event('pagehide'));
  check(localStorage.getItem('vrtx:style:v1:alpha'),'local save');
+ hiddenCursor.click();
  q('button[value="draft"]').click();
  await new Promise(r=>setTimeout(r,60));
  check(q('#editor-status').textContent.includes('Draft saved'),'save draft '+q('#editor-status').textContent);
  check(!localStorage.getItem('vrtx:style:v1:alpha') && q('#dirty').hidden,'saved backup cleared');
+ check(savedCursor?.hidden===true,'cursor visibility in saved draft');
+ q('#undo-edit').click();check(!cursorHidden(),'undo saved cursor');
  q('#undo-edit').click();check(color.value==='#112233'&&!q('#dirty').hidden,'undo after save');
- q('#redo-edit').click();check(color.value==='#445566'&&q('#dirty').hidden,'redo saved');
+ q('#redo-edit').click();q('#redo-edit').click();check(color.value==='#445566'&&q('#dirty').hidden,'redo saved');
  check(q('.looks [aria-pressed=true]').dataset.look==='none','initial style');
  q('.looks [data-look="after-dark"]').click();
  check(q('#profile-preview').dataset.preset==='after-dark','style preview');

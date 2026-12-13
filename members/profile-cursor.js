@@ -10,6 +10,7 @@
 
   function settings(value) {
     return {
+      hidden: value?.hidden === true,
       trail: trails.some(([id]) => id === value?.trail) ? value.trail : 'none',
       color: typeof value?.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color) ? value.color : '#ffd18a',
       image: typeof value?.image === 'string' && value.image.length <= 6400 && imagePattern.test(value.image) ? value.image : null,
@@ -223,8 +224,9 @@
     return function configure(value) {
       config = settings(value);
       clear();
-      target.classList.toggle('has-member-cursor', Boolean(config.image));
-      if (config.image) {
+      target.classList.toggle('hide-member-cursor', config.hidden);
+      target.classList.toggle('has-member-cursor', !config.hidden && Boolean(config.image));
+      if (config.image && !config.hidden) {
         const hotspot = config.hotspot === 'center' ? '16 16' : '0 0';
         target.style.setProperty('--member-cursor', 'url("' + config.image + '") ' + hotspot);
       } else {

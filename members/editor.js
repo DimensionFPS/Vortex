@@ -44,6 +44,7 @@
   const layout = window.dimensionProfileLayout.editor(document.getElementById('profile-layout-settings'));
   const cursor = window.dimensionCursor;
   const cursorPanel = document.getElementById('cursor-settings');
+  const hideCursor = document.getElementById('hide-cursor');
   const cursorTrail = document.getElementById('cursor-trail');
   for (const [value, label] of cursor.trails) cursorTrail.add(new Option(label, value));
   const cursorColor = document.getElementById('cursor-color');
@@ -347,6 +348,7 @@
 
   function readCursor() {
     return {
+      hidden: hideCursor.checked,
       trail: cursorTrail.value, color: cursorColor.value,
       hotspot: cursorHotspot.value, image: state?.cursorImage || null
     };
@@ -366,6 +368,7 @@
 
   function loadCursor(value) {
     const config = cursor.settings(value);
+    hideCursor.checked = config.hidden;
     cursorTrail.value = config.trail;
     cursorColor.value = config.color;
     cursorHotspot.value = config.hotspot;
