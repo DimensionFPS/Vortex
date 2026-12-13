@@ -138,3 +138,66 @@ body:has(#editor:not([hidden])) {
   #editor #find-setting { padding-right:4px }
   #editor .member-actions :is(button,a) svg { display:none }
 }
+/* Native form controls remain connected to labels, search, history and keyboard navigation. */
+#editor .editor-panel input[type=color] {
+  width:64px; height:38px; min-height:38px; padding:5px; background:#1e1d28; border:1px solid #454354; border-radius:10px
+}
+#editor .editor-panel input[type=color]:enabled:hover { border-color:#b59bec; box-shadow:0 0 0 3px #a27de71c }
+#editor .editor-panel input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+#editor .editor-panel input[type=color]::-webkit-color-swatch { border:1px solid #ffffff35; border-radius:6px }
+#editor .editor-panel input[type=color]::-moz-color-swatch { border:1px solid #ffffff35; border-radius:6px }
+#editor .editor-color-row output { font:13px ui-monospace,Consolas,monospace; color:#d3cce0; text-transform:uppercase }
+#editor .editor-panel select:not([multiple]) {
+  cursor:pointer; color-scheme:dark; border-color:#3a3949; padding-inline:14px 36px;
+  appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23cbb4ff' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  background-position:right 12px center; background-repeat:no-repeat; text-overflow:ellipsis; max-width:100%
+}
+#editor .editor-panel select:not([multiple]):enabled:is(:hover,:focus) { border-color:#a68ace; background-color:#1a1723 }
+#editor .editor-panel select:disabled { opacity:.55; cursor:default }
+@supports (appearance:base-select) {
+  #editor .editor-panel select:not([multiple]):not([size]), #editor .editor-panel select::picker(select) { appearance:base-select }
+  #editor .editor-panel select:not([multiple]):not([size]) { background-image:none; padding-right:14px; align-items:center }
+  #editor .editor-panel select::picker-icon { color:#ceb5ff; content:""; width:8px; height:8px; margin-right:2px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); flex:none }
+  #editor .editor-panel select:open::picker-icon { transform:rotate(225deg) }
+  #editor .editor-panel select::picker(select) { margin-block:5px; border:1px solid #474055; background:#1b1a25; border-radius:13px; color:#f6f2ff; padding:5px; box-shadow:0 16px 48px #0008; max-height:min(330px,50dvh); scrollbar-width:thin; scrollbar-color:#5d526f #17161e }
+  #editor .editor-panel select option { padding:10px 12px; border-radius:8px; gap:10px; font:14px/1.4 "Segoe UI",sans-serif; cursor:pointer; white-space:normal; overflow-wrap:anywhere }
+  #editor .editor-panel select option:checked { background:#372953; color:#e8d9ff }
+  #editor .editor-panel select option:enabled:is(:hover,:focus-visible) { background:#45375b }
+  #editor .editor-panel select option:disabled { color:#948da3; cursor:default }
+  #editor .editor-panel select option::checkmark { order:2; margin-left:auto; color:#cdaaff }
+}
+.color-studio {
+  position:fixed; inset:auto; margin:0; width:min(300px,calc(100vw - 20px)); max-width:none; max-height:calc(100dvh - 20px); overflow:auto;
+  box-sizing:border-box; padding:16px; color:#f6f3ff; background:#1a1923; border:1px solid #494358; border-radius:18px;
+  box-shadow:0 20px 80px #0009; font:14px "Segoe UI",system-ui,sans-serif; color-scheme:dark
+}
+.color-studio::backdrop { background:#09071142 }
+.color-studio[open] { display:grid; gap:14px }
+.color-studio :is(header,footer,.tone-row,.tone-palette,.tone-row label) { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.color-studio button { min-height:0; padding:0; background:#292735; border:1px solid #474156; border-radius:9px; font-size:13px; color:#eae5f8 }
+.color-studio header button { width:26px; height:26px; font-size:18px; font-weight:400 }
+.color-studio .tone-plane { height:clamp(96px,22vh,154px); position:relative; border-radius:10px; cursor:crosshair; touch-action:none; background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,hsl(var(--hue) 100% 50%)) }
+.tone-plane i { position:absolute; width:15px; height:15px; border:2px solid white; border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 1px #0006,0 2px 5px #0006; pointer-events:none }
+.color-studio .tone-hue { width:100%; padding:0; appearance:none; height:13px; min-height:0; margin:2px 0; border:none; cursor:pointer; background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red); border-radius:10px }
+.tone-hue::-webkit-slider-thumb { appearance:none; width:17px; height:17px; border-radius:50%; border:3px solid white; box-shadow:0 1px 5px #0009 }
+.color-studio .tone-row label { margin:0; flex:1; font-size:12px; color:#b1a9c3; background:#101016; border:1px solid #383445; padding:0 10px; border-radius:9px }
+.color-studio .tone-code { text-align:right; width:100%; border:0; background:none; color:white; font:14px monospace; padding:0; min-height:36px }
+.color-studio .tone-code[aria-invalid] { color:#ff8e9b }
+.color-studio .tone-original,.tone-row::before { width:36px; height:36px; border:1px solid #ffffff30; border-radius:9px; flex:none }
+.color-studio .tone-row::before { content:""; background:var(--chosen); order:1 }
+.color-studio .tone-palette { gap:5px }
+.color-studio .tone-palette button { width:27px; aspect-ratio:1; border:1px solid #ffffff30; border-radius:50% }
+.color-studio footer button { flex:1; height:36px }
+.color-studio footer [data-done] { background:#c8adff; color:#211731 }
+.color-studio button:hover { filter:brightness(1.12) }
+.color-studio :focus-visible { outline:2px solid #d2baff; outline-offset:2px }
+@media(prefers-reduced-motion:no-preference) {
+  .color-studio[open] { animation:panel-rise .16s ease-out }
+  #editor select::picker-icon { transition:transform .18s }
+  #editor select:open::picker(select) { animation:panel-rise .16s ease-out }
+}
+.color-studio[open] { grid-template-columns:minmax(0,1fr); overflow-x:hidden }
+.color-studio header,.color-studio footer { padding:0; margin:0; min-height:0; width:100%; border:0; position:static }
+.color-studio .tone-row label,.color-studio .tone-code { min-width:0 }
+.color-studio .tone-row label { display:flex; align-items:center; margin:0 }
+.color-studio .tone-palette button { min-width:0 }
