@@ -1,6 +1,21 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 const browser = process.env.BROWSER_BIN || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'vrtx-ui-'));
+// Exercise the real sign-in bootstrap with an immediately available member session.
+const fixture = () => {
+  window.dimensionMembersConfig = {};
+  window.supabase = {createClient: () => ({
+    auth: {getSession:async () => ({data:{session:{user:{id:'fixture'}}}})},
+    rpc:async name => ({data:({
+      dimension_is_invited:true,
+      dimension_is_owner:false,
+      dimension_my_profile:{username:'echo',draft:{name:'Echo'}},
+      dimension_my_locked_cosmetics:[],
+      vortex_achievements:{items:[],pins:[],locked:[]},
+      dimension_my_socials:{}
+    })[name]})
+  })};
+};
 const clientCode = async function(){
  const check=(x,label)=>{if(!x)throw Error(label)};
  const q=s=>document.querySelector(s);
@@ -20,6 +35,9 @@ const clientCode = async function(){
  q('.reward-form').requestSubmit();
  await new Promise(r=>setTimeout(r,10));
  check(calls[1]?.payload.effects[0]==='nameEffect:rainbow','save '+JSON.stringify(calls));
+ }else if(location.search==='?startup'){
+   await new Promise(r=>setTimeout(r,80));
+   check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
  }else{
  const client={rpc:async (name,params)=>{if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
@@ -50,13 +68,15 @@ const server=http.createServer((req,res)=>{
  if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.end();
  let s=fs.readFileSync(f,'utf8');
  if(p.endsWith('html')){
- s=s.replace('<head>','<head><script>window.err=[];onerror=(msg,file,line)=>err.push(msg+" at "+file+":"+line);onunhandledrejection=e=>err.push(String(e.reason))</script>').replace(/<script[^>]*src="(?:https:|\/members\/(?:sign-in|admin)\.)[^>]*><\/script>/g,'').replace('</body>','<script>addEventListener("load",'+clientCode.toString()+')</script></body>');
+ if(req.url.endsWith('?startup')) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>('+fixture.toString()+')()</script><script defer data-startup src="$1"></script>');
+ if(!req.url.endsWith('?startup')) s=s.replace(/<script defer src="\/members\/sign-in[^"]+"><\/script>/,'');
+ s=s.replace('<head>','<head><script>window.err=[];onerror=(msg,file,line)=>err.push(msg+" at "+file+":"+line);onunhandledrejection=e=>err.push(String(e.reason))</script>').replace(/<script[^>]*src="(?:https:|\/members\/admin\.)[^>]*><\/script>/g,'').replace('</body>','<script>addEventListener("load",'+clientCode.toString()+')</script></body>');
  }
  res.setHeader('Content-Type',p.endsWith('html')?'text/html; charset=utf-8':p.endsWith('js')?'text/javascript':'text/css');res.end(s);
 });
 server.listen(0,'127.0.0.1',async()=>{
- for(const [page,width] of [['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
- await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+page+'.html'],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
+ for(const [page,width] of [['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
  const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
  if(err||verdict!=='[]') process.exitCode=1;
  console.log(page,width,err?.message||verdict);done()}));
