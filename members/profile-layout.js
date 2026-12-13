@@ -123,7 +123,7 @@
     const map = panel.querySelector('.editor-button-map');
     const invite = panel.querySelector('#show-profile-invite');
     const sections = panel.querySelector('#show-profile-sections');
-    const badges = panel.querySelector('#badge-position');
+    const badges = document.getElementById('badge-position');
     const items = Object.fromEntries(controls.map(key => [key, map.querySelector('[data-position="' + key + '"]')]));
     let positions = settings();
     let selected = 'volume';
@@ -259,3 +259,4 @@
 
   window.dimensionProfileLayout = { applyPublic, editor };
 })();
+

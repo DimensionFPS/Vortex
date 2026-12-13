@@ -18,45 +18,42 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/vortex-favicon-32.png">
   <link rel="stylesheet" href="/home.css">
 </head>
-<body class="home">
-  <header class="home-header">
-    <a class="home-brand" href="/">Vortex</a>
-    <nav class="home-nav" aria-label="Account">
-      <a href="/sign-in/">Sign in</a>
-      <a class="home-button home-button-secondary" href="/sign-up/">Sign up</a>
-    </nav>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Vortex home"><svg width="34" height="38" viewBox="0 0 34 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 1 33 10V28L17 37 1 28V10Z M1 10 17 19 33 10 M17 19V37 M9 6 25 15V32 M25 6 9 15V32"/></svg>VRTX</a>
+    <nav><a href="/sign-in/">Sign in</a><a class="outline" href="/sign-up/">Use invite</a></nav>
   </header>
-
-  <main class="home-main">
-    <section class="home-hero" aria-labelledby="home-title">
-      <div class="home-copy">
-        <h1 id="home-title">Give your links <span>a home.</span></h1>
-        <p>Build a public profile with your links, music, and verified socials. Make it yours with custom backgrounds, effects, and sections.</p>
-        <div class="home-actions">
-          <a class="home-button home-button-primary" href="/editor">Go to the editor</a>
-          <a class="home-button home-button-secondary" href="https://discord.gg/HqVQJNqTN9">Join Discord</a>
-        </div>
-        <p class="home-invite">You’ll need an invite key to create an account.</p>
-      </div>
-      <div class="home-preview" aria-hidden="true">
-        <div class="home-demo">
-          <div class="home-demo-address">vrtx.party/solstice</div>
-          <div class="home-demo-profile">
-            <div class="home-demo-avatar">S</div>
-            <div class="home-demo-name">Solstice</div>
-            <p>Making things after dark.</p>
-            <div class="home-demo-links"><span>My work</span><span>Playlists</span></div>
-          </div>
-        </div>
-      </div>
+  <main>
+    <section>
+      <small>Vortex &nbsp; / &nbsp; Invite only</small>
+      <h1>One link.<br><em>All yours.</em></h1>
+      <p>Put your music, links and verified socials on a profile that feels like you.</p>
+      <a class="primary" href="/editor">Open editor <span>↗</span></a>
+      <a class="discord" href="https://discord.gg/HqVQJNqTN9">Join Discord</a>
     </section>
+    <figure aria-label="Sample profile">
+      <svg class="orbit" viewBox="-250 -250 500 500" aria-hidden="true"><g id="mesh"></g></svg>
+      <article aria-live="polite">
+        <small>vrtx.party/<b id="slug">solstice</b></small>
+        <div class="art"></div>
+        <strong>Solstice</strong>
+        <div id="bio">Making things after dark.</div>
+        <div class="record"><span id="wave"></span><span id="song">Afterglow</span></div>
+      </article>
+      <figcaption>Try a look
+        <button aria-label="Solstice, lilac" aria-pressed="true"></button>
+        <button aria-label="Lagoon, jade" aria-pressed="false"></button>
+        <button aria-label="Ember, tangerine" aria-pressed="false"></button>
+      </figcaption>
+    </figure>
   </main>
-
   <footer class="home-footer">
     <nav aria-label="Legal">
       <a href="/legal/terms/">Terms of Service</a>
       <a href="/legal/privacy/">Privacy Policy</a>
     </nav>
   </footer>
+
+  <script src="/members/showroom.js"></script>
 </body>
 </html>

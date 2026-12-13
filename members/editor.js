@@ -112,6 +112,123 @@
     }
   }
 
+  function applyLocks(unavailable) {
+    for (const [control, kind] of [
+        [openingAnimation, 'openingAnimation'], [backgroundEffect, 'backgroundEffect'],
+        [nameEffect, 'nameEffect'], [nameParticles, 'nameParticles'],
+        [cursorTrail, 'cursorSettings.trail'], [frameStyle, 'profileBorder.style'], [visualizerStyle, 'visualizerStyle']
+      ]) window.dimensionCosmetics.apply(control, kind, unavailable);
+  }
+
+  function refreshRewards(current) {
+    if (state !== current) return;
+    window.vortexRewards.member(current.client, result => {
+      if (state !== current) return;
+      current.pins = result.pins;
+      const inventory = document.getElementById('inventory');
+      const effects = new Set(result.items.filter(row => row.earned).flatMap(row => row.effects));
+      inventory.replaceChildren();
+      if (effects.size) {
+        const heading = document.createElement('h3');
+        heading.textContent = 'Unlocked effects';
+        inventory.append(heading);
+        for (const effect of effects) {
+          const [kind, value] = effect.split(':');
+          const target = {openingAnimation, backgroundEffect, nameEffect, nameParticles,
+            'cursorSettings.trail':cursorTrail, 'profileBorder.style':frameStyle, visualizerStyle}[kind];
+          if (!target) continue;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = kind.replace(/([a-z])([A-Z])/g,'$1 $2') + ' / ' + value;
+          button.onclick = () => jump(target);
+          inventory.append(button);
+        }
+      }
+      applyLocks(new Set(result.locked));
+      renderPreview();
+    });
+  }
+
+  const search = document.getElementById('find-setting');
+  const dirty = document.getElementById('dirty');
+  form.addEventListener('input', event => {
+    if (!form.inert && event.target.closest('.editor-group')) dirty.hidden = false;
+  });
+  form.addEventListener('click', event => {
+    if (event.target.closest('#remove-avatar,#remove-track,#remove-background,#remove-cursor,#reset-entry-color,#reset-profile-buttons')) dirty.hidden = false;
+  });
+  const matches = document.getElementById('matches');
+  function jump(control) {
+    const group = control?.closest('.editor-group');
+    if (!group) return;
+    search.value = '';
+    matches.hidden = true;
+    viewLinks.find(link => link.hash === '#' + group.id).click();
+    for (let node = control; node && node !== group; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    const target = control.getClientRects().length && !control.disabled ? control :
+      control.closest('details')?.querySelector('summary') || group;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  }
+
+  function findSettings() {
+    const words = search.value.toLowerCase().trim().split(/\s+/);
+    matches.replaceChildren();
+    matches.hidden = !words[0];
+    if (matches.hidden) return;
+    const seen = new Set();
+    for (const group of groups) {
+      const title = group.querySelector('legend').textContent;
+      for (const field of [group, ...group.querySelectorAll('summary,input,select,textarea')]) {
+        if (field.type === 'hidden') continue;
+        const label = field === group ? title : field.tagName === 'SUMMARY' ? field.textContent :
+          field.getAttribute('aria-label') || field.labels?.[0]?.firstChild?.textContent.trim() ||
+          field.labels?.[0]?.lastChild?.textContent.trim() || field.id.replaceAll('-', ' ');
+        const key = title + ' ' + label;
+        const terms = [key, field.id.replaceAll('-', ' '), field.closest('details')?.querySelector('summary')?.textContent,
+          field.tagName === 'SELECT' ? field.textContent : ''].join(' ').toLowerCase();
+        if (!label || seen.has(key) || !words.every(word => terms.includes(word))) continue;
+        seen.add(key);
+        const result = document.createElement('button');
+        result.type = 'button';
+        result.textContent = field === group ? title : title + ' / ' + label;
+        result.onclick = () => jump(field);
+        matches.append(result);
+      }
+    }
+    if (!matches.childElementCount) matches.textContent = 'No matching settings';
+  }
+  search.oninput = findSettings;
+  search.onkeydown = event => {
+    if (event.key === 'Enter') matches.querySelector('button')?.click();
+    if (event.key === 'Escape') { search.value = ''; findSettings(); }
+  };
+  editor.addEventListener('click', event => {
+    if (!event.target.closest('.studio-search,#matches')) matches.hidden = true;
+  });
+  search.onfocus = findSettings;
+  const pick = document.getElementById('pick-setting');
+  const compact = document.getElementById('compact-preview');
+  const canvas = editor.querySelector('.editor-preview-content');
+  compact.onclick = () => compact.setAttribute('aria-pressed', String(canvas.classList.toggle('compact')));
+  pick.onclick = () => pick.setAttribute('aria-pressed', String(canvas.classList.toggle('picking')));
+  const targets = [
+    ['.member-badges','badge-showcase-enabled'], ['.member-avatar,.member-avatar-ring','avatar'],
+    ['.member-profile-name','display-name'], ['.member-album,.member-now-playing,.member-music','show-music-album'],
+    ['.member-featured-link','featured-link-enabled'], ['.member-social-links','social-settings'],
+    ['.member-anilist','anilist-settings'], ['.member-profile-section,.member-comments','section-settings']
+  ];
+  canvas.addEventListener('click', event => {
+    if (!canvas.classList.contains('picking')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = targets.find(([selector]) => event.target.closest(selector))?.[1] || 'background-effect';
+    pick.click();
+    jump(document.getElementById(id));
+  }, true);
+
   function syncView() {
     const id = location.hash.slice(1);
     showView(viewLinks.some(link => link.hash === location.hash) ? id : defaultView);
@@ -441,6 +558,9 @@
     state = null;
     updateBackgroundPicker();
     window.dimensionSocialEditor.close();
+    dirty.hidden = true;
+    document.getElementById('inventory').replaceChildren();
+    window.vortexRewards.clear();
     editor.hidden = true;
     preview.hidden = true;
     publicLink.hidden = true;
@@ -515,11 +635,7 @@
       if (!visualizerSensitivity.value) visualizerSensitivity.value = 'balanced';
       visualizerColor.value = data?.draft.visualizerColor || visualizerColor.defaultValue;
       if (!openingAnimation.value) openingAnimation.value = 'fade';
-      for (const [control, kind] of [
-        [openingAnimation, 'openingAnimation'], [backgroundEffect, 'backgroundEffect'],
-        [nameEffect, 'nameEffect'], [nameParticles, 'nameParticles'],
-        [cursorTrail, 'cursorSettings.trail'], [frameStyle, 'profileBorder.style'], [visualizerStyle, 'visualizerStyle']
-      ]) cosmetics.apply(control, kind, unavailable);
+      applyLocks(unavailable);
       particleColors.load(data?.draft);
       updateTypingSettings();
       updateFrameSettings();
@@ -534,6 +650,7 @@
       updateAlbum();
       status.textContent = locked === cosmetics.all ? 'Could not check cosmetic access. Reload to refresh it.' : '';
       editor.hidden = false;
+      refreshRewards(current);
       refreshSavedPhoto(current);
       updateBackgroundPicker();
       void loadSavedBackground(current);
@@ -709,6 +826,7 @@
       profileLayout: layout.read(),
       connections: state.connections,
       badges: state.badges,
+      achievementPins: state.pins,
       memberSince: state.memberSince,
       extras: extras.read(),
       ...sectionsEditor.read(),
@@ -871,6 +989,7 @@
       uploadedAlbum.tracks.length = uploadedAlbum.covers.length = 0;
       if (state !== current) return;
       if (action !== 'unpublish') {
+        dirty.hidden = true;
         sectionsEditor.commitPhotos(details.sections);
         if (backgroundSelection || current.removeBackground) {
           clearSavedBackground();
@@ -894,6 +1013,7 @@
       updateLinks(data);
       status.textContent = action === 'publish' ? 'Your profile is published.'
         : action === 'unpublish' ? 'Profile unpublished.' : 'Draft saved.';
+      refreshRewards(current);
       abandonedPhotos.delete(undefined);
       abandonedPhotos.delete(null);
       abandonedPhotos.delete(data?.draft.avatar);

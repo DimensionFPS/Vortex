@@ -31,6 +31,8 @@
   <script defer src="/members/profile-cosmetics.js"></script>
   <script defer src="/members/editor.js"></script>
   <script defer src="/members/sign-in.js"></script>
+  <link rel="stylesheet" href="/members/studio.css">
+  <script defer src="/members/rewards.js"></script>
 </head>
 <body>
   <header class="member-nav"><a class="brand" href="/">Vortex</a></header>
@@ -89,21 +91,29 @@
     <section id="editor" class="member-editor" hidden aria-labelledby="editor-title">
 
       <aside class="editor-sidebar">
+        <label class="studio-search"><input type="search" id="find-setting" aria-label="Find a setting" placeholder="Find a setting" autocomplete="off"></label>
+        <div id="matches" hidden></div>
         <nav aria-label="Profile editor">
-          <a href="#profile-settings" aria-current="location">Profile</a>
-          <a href="#media-settings">Media</a>
-          <a href="#entry-settings">Entry screen</a>
-          <a href="#appearance-settings">Appearance</a>
-          <a href="#section-settings">Sections</a>
-          <a href="#social-settings">Links</a>
-          <a href="#preview-title">Preview</a>
+          <a href="#profile-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20v-2a8 6 0 0 1 16 0v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Profile</a>
+          <a href="#avatar-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 19q7-10 14 0"/></svg>Avatar</a>
+          <a href="#media-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l5-6 4 4 4-5 5 6M8 8h1"/></svg>Background</a>
+          <a href="#appearance-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h18v4M12 4v16M8 20h8"/></svg>Name & glow</a>
+          <a href="#music-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 17V6l11-3v11M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 14a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Music</a>
+          <a href="#badge-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M7 14l-1 8 6-3 6 3-1-8"/></svg>Badges</a>
+          <a href="#social-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 14l4-4M8 12l-3 3a3 3 0 0 0 4 5l4-4M16 12l3-3a3 3 0 0 0-4-5l-4 4"/></svg>Socials & links</a>
+          <a href="#layout-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18v16H3zM10 4v16M10 11h11"/></svg>Layout</a>
+          <a href="#section-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Widgets</a>
+          <a href="#cursor-settings-group"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3l16 9-7 1-3 7z"/></svg>Cursor</a>
+          <a href="#entry-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12h8m-3-3 3 3-3 3"/></svg>Entry screen</a>
+          <a href="#rewards-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 5 7M17 5h4q0 7-5 7M12 14v6m-4 1h8"/></svg>Achievements</a>
+          <a href="#preview-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12-4 22 12 12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Preview</a>
           <a id="owner-dashboard-link" href="/admin" hidden>Owner dashboard</a>
         </nav>
       </aside>
 
       <form id="profile-form" class="editor-workspace" data-view="profile-settings">
         <div class="editor-toolbar">
-          <h2 id="editor-title">Profile editor</h2>
+          <h2 id="editor-title">Profile editor <small id="dirty" hidden>Unsaved</small></h2>
           <div class="member-actions">
             <a class="editor-action-link" id="public-profile-link" target="_blank" rel="noopener" hidden>Public profile</a>
             <button type="button" id="unpublish-profile" hidden>Unpublish</button>
@@ -115,43 +125,8 @@
 
         <div class="editor-layout">
           <fieldset class="editor-group" id="media-settings" tabindex="-1" hidden>
-            <legend>Profile media</legend>
+            <legend>Background</legend>
             <div class="editor-panel editor-media-grid">
-              <div class="editor-upload">
-                <label class="editor-media-picker">
-                  <span class="editor-media-art" aria-hidden="true">
-                    <span class="editor-media-symbol">+</span>
-                    <img id="avatar-thumbnail" alt="" hidden>
-                  </span>
-                  <span class="editor-media-copy">
-                    <span class="editor-media-title">Profile photo</span>
-                    <span class="editor-media-status" id="avatar-status" aria-live="polite">No photo uploaded</span>
-                    <span class="editor-media-action" id="avatar-action" aria-hidden="true">Choose photo</span>
-                  </span>
-                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Profile photo" aria-describedby="avatar-status avatar-help">
-                </label>
-                <div class="editor-media-footer">
-                  <small id="avatar-help">JPG, PNG, WebP, or GIF · up to 5 MB</small>
-                  <button id="remove-avatar" type="button" hidden>Remove photo</button>
-                </div>
-              </div>
-              <div class="editor-upload">
-                <label class="editor-media-picker">
-                  <span class="editor-media-art" aria-hidden="true">
-                    <span class="editor-media-symbol">♫</span>
-                  </span>
-                  <span class="editor-media-copy">
-                    <span class="editor-media-title">Background music</span>
-                    <span class="editor-media-status" id="track-status" aria-live="polite">No track uploaded</span>
-                    <span class="editor-media-action" id="track-action" aria-hidden="true">Choose MP3</span>
-                  </span>
-                  <input id="track" type="file" accept=".mp3,audio/mpeg" aria-label="Background music" aria-describedby="track-status track-help">
-                </label>
-                <div class="editor-media-footer">
-                  <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
-                  <button id="remove-track" type="button" hidden>Remove track</button>
-                </div>
-              </div>
               <div class="editor-upload">
                 <label class="editor-media-picker">
                   <span class="editor-media-art" aria-hidden="true"><span class="editor-media-symbol">▧</span></span>
@@ -169,34 +144,6 @@
                 <label for="background-effect">Background effect</label>
                 <select id="background-effect"></select>
               </div>
-            </div>
-            <div class="editor-panel editor-album" id="music-album-settings">
-              <h3>Music album</h3>
-              <label class="member-comments-toggle">
-                <input type="checkbox" id="show-music-album" aria-describedby="music-album-help"> Show music album on my profile
-              </label>
-              <p>Upload up to five MP3s, with optional cover art. The first song plays when visitors enter.</p>
-              <p id="music-album-help">When the album is on and has songs, it replaces your regular background music.</p>
-              <details class="editor-disclosure">
-                <summary>Album appearance</summary>
-                <div class="profile-section-appearance-fields">
-                  <label for="album-color">Album panel color
-                    <input id="album-color" type="color" value="#100d17">
-                  </label>
-                  <label for="album-opacity">Album panel opacity
-                    <output for="album-opacity" aria-hidden="true">72%</output>
-                    <input id="album-opacity" type="range" min="0" max="100" value="72">
-                  </label>
-                  <label for="album-blur">Album background blur
-                    <output for="album-blur" aria-hidden="true">0 px</output>
-                    <input id="album-blur" type="range" min="0" max="24" value="0">
-                  </label>
-                </div>
-              </details>
-              <div class="editor-album-tracks"></div>
-              <label for="album-add-song">Add songs</label>
-              <input id="album-add-song" type="file" accept=".mp3,audio/mpeg" multiple>
-              <p class="editor-album-note" role="status"></p>
             </div>
           </fieldset>
 
@@ -223,25 +170,7 @@
                   <option value="none">No animation</option>
                 </select>
                 <small id="entry-help">Kon works with or without background music. Other entry screens appear when music is enabled.</small>
-                <label class="editor-visualizer-toggle"><input id="audio-visualizer" type="checkbox" checked> Audio visualizer</label>
-                <small>Show a ring around your profile photo when music is playing.</small>
-                <label for="visualizer-style">Ring style</label>
-                <select id="visualizer-style">
-                  <option value="bars">Bars</option>
-                  <option value="dots">Dots</option>
-                  <option value="waveform">Waveform</option>
-                  <option value="pulse">Pulse rings</option>
-                </select>
-                <label for="visualizer-sensitivity">Sensitivity</label>
-                <select id="visualizer-sensitivity">
-                  <option value="balanced">Balanced</option>
-                  <option value="low">Low</option>
-                  <option value="high">High</option>
-                </select>
-                <div class="editor-color-row">
-                  <label for="visualizer-color">Visualizer color</label>
-                  <input id="visualizer-color" type="color" value="#e5bcff">
-                </div>
+
               </div>
               <button class="editor-entry-demo" id="preview-opening" type="button" aria-label="Preview opening animation">
                 <span class="member-background" id="entry-preview-background" aria-hidden="true" hidden></span>
@@ -281,26 +210,7 @@
                 <option value="after-dark">After Dark</option>
                 <option value="sakura">Sakura</option>
               </select>
-              <details class="editor-disclosure">
-                <summary>Featured link card</summary>
-                <label><input id="featured-link-enabled" type="checkbox"> Show a featured link</label>
-                <div id="featured-link-fields" hidden>
-                  <label for="featured-link-title">Link title</label>
-                  <input id="featured-link-title" maxlength="64">
-                  <label for="featured-link-url">Link URL</label>
-                  <input id="featured-link-url" type="url" placeholder="https://" maxlength="350">
-                  <label for="featured-link-description">Description (optional)</label>
-                  <textarea id="featured-link-description" rows="2" maxlength="160"></textarea>
-                  <label for="featured-link-image">Thumbnail URL (optional)</label>
-                  <input id="featured-link-image" type="url" placeholder="https://" maxlength="350">
-                </div>
-              </details>
-              <label><input id="profile-now-playing" type="checkbox"> Show Now playing controls</label>
-              <details class="editor-disclosure">
-                <summary>Badge showcase</summary>
-                <label><input id="badge-showcase-enabled" type="checkbox"> Choose which badges to display</label>
-                <ul id="badge-showcase-list" class="profile-extra-list" aria-label="Badge order and visibility" hidden></ul>
-              </details>
+
               <details class="editor-disclosure">
                 <summary>Private preview links</summary>
                 <label><input id="profile-private-preview" type="checkbox"> Allow sharing my saved draft</label>
@@ -351,108 +261,12 @@
                 <summary>Profile glow</summary>
                 <div id="glow-parts" class="editor-glow-parts"></div>
               </details>
-              <details class="editor-cursor-settings" id="cursor-settings">
-                <summary>Cursor</summary>
-                <div class="editor-cursor-fields">
-                  <div>
-                    <label for="cursor-trail">Trail style</label>
-                    <select id="cursor-trail">
-                      <option value="none">None</option>
-                    </select>
-                  </div>
-                  <label for="cursor-color">Trail color
-                    <input id="cursor-color" type="color" value="#ffd18a">
-                  </label>
-                  <p class="editor-cursor-hint">Move your pointer over the live preview to try it.</p>
-                  <div class="editor-cursor-upload">
-                    <label for="cursor-file">Custom cursor</label>
-                    <div class="editor-cursor-file">
-                      <img id="cursor-image" width="32" height="32" alt="" hidden>
-                      <input id="cursor-file" type="file" accept="image/png,image/webp" aria-describedby="cursor-help">
-                      <button id="remove-cursor" type="button" hidden>Remove cursor</button>
-                    </div>
-                    <small id="cursor-help">PNG or WebP up to 1 MB. Best with a square image and a transparent background.</small>
-                  </div>
-                  <div id="cursor-hotspot-row" hidden>
-                    <label for="cursor-hotspot">Click point</label>
-                    <select id="cursor-hotspot">
-                      <option value="tip">Top left</option>
-                      <option value="center">Center</option>
-                    </select>
-                  </div>
-                </div>
-              </details>
-              <details class="editor-layout-settings">
-                <summary>Profile picture frame</summary>
-                <div class="editor-frame-fields">
-                  <div>
-                    <label for="photo-frame-style">Style</label>
-                    <select id="photo-frame-style">
-                      <option value="none">Default</option>
-                      <option value="solid">Solid</option>
-                      <option value="dashed">Dashed</option>
-                      <option value="dotted">Dotted</option>
-                    </select>
-                  </div>
-                  <div id="photo-frame-options" hidden>
-                    <div>
-                      <label for="photo-frame-color">Color</label>
-                      <input id="photo-frame-color" type="color" value="#c6b5e6">
-                    </div>
-                    <div>
-                      <label for="photo-frame-width">Thickness</label>
-                      <input id="photo-frame-width" type="range" min="1" max="8" value="2">
-                      <output id="photo-frame-width-value" for="photo-frame-width">2 px</output>
-                    </div>
-                  </div>
-                </div>
-              </details>
-              <details id="profile-layout-settings" class="editor-layout-settings">
-                <summary>Profile layout</summary>
-                <div class="editor-layout-fields">
-                  <div>
-                    <label for="badge-position">Badge position</label>
-                    <select id="badge-position">
-                      <option value="below">Below name</option>
-                      <option value="above">Above name</option>
-                    </select>
-                  </div>
-                  <label class="editor-layout-toggle"><input id="show-profile-invite" type="checkbox" checked> Show “Want a profile like this?”</label>
-                  <label class="editor-layout-toggle"><input id="show-profile-sections" type="checkbox" checked> Show section navigation bar</label>
-                  <div class="editor-color-row">
-                    <label for="navigation-color">Navigation bar color</label>
-                    <input id="navigation-color" type="color" value="#120d1c">
-                    <button type="button" id="reset-navigation-color">Reset color</button>
-                  </div>
-                  <div class="editor-color-row">
-                    <label for="navigation-text-color">Navigation text color</label>
-                    <input id="navigation-text-color" type="color" value="#e0caff" disabled>
-                    <label class="editor-layout-toggle"><input id="navigation-text-auto" type="checkbox" checked> Automatic text color</label>
-                  </div>
-                  <div class="editor-color-row">
-                    <label for="audio-button-color">Audio button color</label>
-                    <input id="audio-button-color" type="color" value="#152035">
-                    <button type="button" id="reset-audio-button-color">Reset audio button color</button>
-                  </div>
-                  <div class="editor-color-row">
-                    <label for="audio-button-text-color">Audio button icon color</label>
-                    <input id="audio-button-text-color" type="color" value="#ffffff" disabled>
-                    <label class="editor-layout-toggle"><input id="audio-button-text-auto" type="checkbox" checked> Automatic icon color</label>
-                  </div>
-                  <p class="editor-layout-hint" id="button-placement-help">Drag a control to move it. You can also focus it and use the arrow keys, or select it and click a spot in the preview.</p>
-                  <div class="editor-button-map" role="group" aria-label="Button placement preview" aria-describedby="button-placement-help">
-                    <button type="button" data-position="volume" aria-label="Move volume button" aria-describedby="button-placement-help">Volume</button>
-                    <button type="button" data-position="invite" aria-label="Move invite button" aria-describedby="button-placement-help">Invite</button>
-                    <button type="button" data-position="sections" aria-label="Move section navigation bar" aria-describedby="button-placement-help">Section bar</button>
-                  </div>
-                  <button type="button" id="reset-profile-buttons">Reset button positions</button>
-                </div>
-              </details>
+
             </div>
           </fieldset>
 
           <fieldset class="editor-group" id="section-settings" tabindex="-1" hidden>
-            <legend>Sections</legend>
+            <legend>Widgets & sections</legend>
             <div class="editor-panel">
               <button id="add-profile-section" type="button">Add section</button>
               <div id="profile-sections"></div>
@@ -515,6 +329,20 @@
 
           <fieldset class="editor-group" id="social-settings" tabindex="-1" hidden>
             <legend>Socials and links</legend>
+              <details class="editor-disclosure" id="featured-settings">
+                <summary>Featured link card</summary>
+                <label><input id="featured-link-enabled" type="checkbox"> Show a featured link</label>
+                <div id="featured-link-fields" hidden>
+                  <label for="featured-link-title">Link title</label>
+                  <input id="featured-link-title" maxlength="64">
+                  <label for="featured-link-url">Link URL</label>
+                  <input id="featured-link-url" type="url" placeholder="https://" maxlength="350">
+                  <label for="featured-link-description">Description (optional)</label>
+                  <textarea id="featured-link-description" rows="2" maxlength="160"></textarea>
+                  <label for="featured-link-image">Thumbnail URL (optional)</label>
+                  <input id="featured-link-image" type="url" placeholder="https://" maxlength="350">
+                </div>
+              </details>
             <div class="editor-panel">
               <div class="editor-link-settings">
                 <section aria-labelledby="verified-socials-title">
@@ -540,8 +368,232 @@
             </div>
           </fieldset>
 
+          <fieldset class="editor-group" id="avatar-settings" tabindex="-1" hidden>
+            <legend>Avatar</legend>
+            <div class="editor-panel editor-fields">
+              <div class="editor-upload">
+                <label class="editor-media-picker">
+                  <span class="editor-media-art" aria-hidden="true">
+                    <span class="editor-media-symbol">+</span>
+                    <img id="avatar-thumbnail" alt="" hidden>
+                  </span>
+                  <span class="editor-media-copy">
+                    <span class="editor-media-title">Profile photo</span>
+                    <span class="editor-media-status" id="avatar-status" aria-live="polite">No photo uploaded</span>
+                    <span class="editor-media-action" id="avatar-action" aria-hidden="true">Choose photo</span>
+                  </span>
+                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Profile photo" aria-describedby="avatar-status avatar-help">
+                </label>
+                <div class="editor-media-footer">
+                  <small id="avatar-help">JPG, PNG, WebP, or GIF · up to 5 MB</small>
+                  <button id="remove-avatar" type="button" hidden>Remove photo</button>
+                </div>
+              </div>
+              <details open class="editor-layout-settings">
+                <summary>Profile picture frame</summary>
+                <div class="editor-frame-fields">
+                  <div>
+                    <label for="photo-frame-style">Style</label>
+                    <select id="photo-frame-style">
+                      <option value="none">Default</option>
+                      <option value="solid">Solid</option>
+                      <option value="dashed">Dashed</option>
+                      <option value="dotted">Dotted</option>
+                    </select>
+                  </div>
+                  <div id="photo-frame-options" hidden>
+                    <div>
+                      <label for="photo-frame-color">Color</label>
+                      <input id="photo-frame-color" type="color" value="#c6b5e6">
+                    </div>
+                    <div>
+                      <label for="photo-frame-width">Thickness</label>
+                      <input id="photo-frame-width" type="range" min="1" max="8" value="2">
+                      <output id="photo-frame-width-value" for="photo-frame-width">2 px</output>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+          </fieldset>
+          <fieldset class="editor-group" id="music-settings" tabindex="-1" hidden>
+            <legend>Music</legend>
+            <div class="editor-panel editor-fields">
+              <div class="editor-upload">
+                <label class="editor-media-picker">
+                  <span class="editor-media-art" aria-hidden="true">
+                    <span class="editor-media-symbol">♫</span>
+                  </span>
+                  <span class="editor-media-copy">
+                    <span class="editor-media-title">Background music</span>
+                    <span class="editor-media-status" id="track-status" aria-live="polite">No track uploaded</span>
+                    <span class="editor-media-action" id="track-action" aria-hidden="true">Choose MP3</span>
+                  </span>
+                  <input id="track" type="file" accept=".mp3,audio/mpeg" aria-label="Background music" aria-describedby="track-status track-help">
+                </label>
+                <div class="editor-media-footer">
+                  <small id="track-help">MP3 · up to 30 MB. Plays after visitors enter.</small>
+                  <button id="remove-track" type="button" hidden>Remove track</button>
+                </div>
+              </div>
+              <label><input id="profile-now-playing" type="checkbox"> Show Now playing controls</label>
+              <details class="editor-disclosure"><summary>Audio visualizer</summary>
+                <label class="editor-visualizer-toggle"><input id="audio-visualizer" type="checkbox" checked> Audio visualizer</label>
+                <small>Show a ring around your profile photo when music is playing.</small>
+                <label for="visualizer-style">Ring style</label>
+                <select id="visualizer-style">
+                  <option value="bars">Bars</option>
+                  <option value="dots">Dots</option>
+                  <option value="waveform">Waveform</option>
+                  <option value="pulse">Pulse rings</option>
+                </select>
+                <label for="visualizer-sensitivity">Sensitivity</label>
+                <select id="visualizer-sensitivity">
+                  <option value="balanced">Balanced</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                </select>
+                <div class="editor-color-row">
+                  <label for="visualizer-color">Visualizer color</label>
+                  <input id="visualizer-color" type="color" value="#e5bcff">
+                </div>
+              </details>
+            </div>
+            <div class="editor-panel editor-album" id="music-album-settings">
+              <h3>Music album</h3>
+              <label class="member-comments-toggle">
+                <input type="checkbox" id="show-music-album" aria-describedby="music-album-help"> Show music album on my profile
+              </label>
+              <p>Upload up to five MP3s, with optional cover art. The first song plays when visitors enter.</p>
+              <p id="music-album-help">When the album is on and has songs, it replaces your regular background music.</p>
+              <details class="editor-disclosure">
+                <summary>Album appearance</summary>
+                <div class="profile-section-appearance-fields">
+                  <label for="album-color">Album panel color
+                    <input id="album-color" type="color" value="#100d17">
+                  </label>
+                  <label for="album-opacity">Album panel opacity
+                    <output for="album-opacity" aria-hidden="true">72%</output>
+                    <input id="album-opacity" type="range" min="0" max="100" value="72">
+                  </label>
+                  <label for="album-blur">Album background blur
+                    <output for="album-blur" aria-hidden="true">0 px</output>
+                    <input id="album-blur" type="range" min="0" max="24" value="0">
+                  </label>
+                </div>
+              </details>
+              <div class="editor-album-tracks"></div>
+              <label for="album-add-song">Add songs</label>
+              <input id="album-add-song" type="file" accept=".mp3,audio/mpeg" multiple>
+              <p class="editor-album-note" role="status"></p>
+            </div>
+          </fieldset>
+          <fieldset class="editor-group" id="badge-settings" tabindex="-1" hidden>
+            <legend>Badges</legend>
+            <div class="editor-panel editor-fields">
+              <details open class="editor-disclosure">
+                <summary>Badge showcase</summary>
+                  <div>
+                    <label for="badge-position">Badge position</label>
+                    <select id="badge-position">
+                      <option value="below">Below name</option>
+                      <option value="above">Above name</option>
+                    </select>
+                  </div>
+
+                <label><input id="badge-showcase-enabled" type="checkbox"> Choose which badges to display</label>
+                <ul id="badge-showcase-list" class="profile-extra-list" aria-label="Badge order and visibility" hidden></ul>
+              </details>
+              <div id="earned-pins"></div>
+            </div>
+          </fieldset>
+          <fieldset class="editor-group" id="layout-settings" tabindex="-1" hidden>
+            <legend>Layout</legend>
+            <div class="editor-panel editor-fields">
+              <details open id="profile-layout-settings" class="editor-layout-settings">
+                <summary>Profile layout</summary>
+                <div class="editor-layout-fields">
+                  <label class="editor-layout-toggle"><input id="show-profile-invite" type="checkbox" checked> Show “Want a profile like this?”</label>
+                  <label class="editor-layout-toggle"><input id="show-profile-sections" type="checkbox" checked> Show section navigation bar</label>
+                  <div class="editor-color-row">
+                    <label for="navigation-color">Navigation bar color</label>
+                    <input id="navigation-color" type="color" value="#120d1c">
+                    <button type="button" id="reset-navigation-color">Reset color</button>
+                  </div>
+                  <div class="editor-color-row">
+                    <label for="navigation-text-color">Navigation text color</label>
+                    <input id="navigation-text-color" type="color" value="#e0caff" disabled>
+                    <label class="editor-layout-toggle"><input id="navigation-text-auto" type="checkbox" checked> Automatic text color</label>
+                  </div>
+                  <div class="editor-color-row">
+                    <label for="audio-button-color">Audio button color</label>
+                    <input id="audio-button-color" type="color" value="#152035">
+                    <button type="button" id="reset-audio-button-color">Reset audio button color</button>
+                  </div>
+                  <div class="editor-color-row">
+                    <label for="audio-button-text-color">Audio button icon color</label>
+                    <input id="audio-button-text-color" type="color" value="#ffffff" disabled>
+                    <label class="editor-layout-toggle"><input id="audio-button-text-auto" type="checkbox" checked> Automatic icon color</label>
+                  </div>
+                  <p class="editor-layout-hint" id="button-placement-help">Drag a control to move it. You can also focus it and use the arrow keys, or select it and click a spot in the preview.</p>
+                  <div class="editor-button-map" role="group" aria-label="Button placement preview" aria-describedby="button-placement-help">
+                    <button type="button" data-position="volume" aria-label="Move volume button" aria-describedby="button-placement-help">Volume</button>
+                    <button type="button" data-position="invite" aria-label="Move invite button" aria-describedby="button-placement-help">Invite</button>
+                    <button type="button" data-position="sections" aria-label="Move section navigation bar" aria-describedby="button-placement-help">Section bar</button>
+                  </div>
+                  <button type="button" id="reset-profile-buttons">Reset button positions</button>
+                </div>
+              </details>
+            </div>
+          </fieldset>
+          <fieldset class="editor-group" id="cursor-settings-group" tabindex="-1" hidden>
+            <legend>Cursor</legend>
+            <div class="editor-panel editor-fields">
+              <details open class="editor-cursor-settings" id="cursor-settings">
+                <summary>Cursor</summary>
+                <div class="editor-cursor-fields">
+                  <div>
+                    <label for="cursor-trail">Trail style</label>
+                    <select id="cursor-trail">
+                      <option value="none">None</option>
+                    </select>
+                  </div>
+                  <label for="cursor-color">Trail color
+                    <input id="cursor-color" type="color" value="#ffd18a">
+                  </label>
+                  <p class="editor-cursor-hint">Move your pointer over the live preview to try it.</p>
+                  <div class="editor-cursor-upload">
+                    <label for="cursor-file">Custom cursor</label>
+                    <div class="editor-cursor-file">
+                      <img id="cursor-image" width="32" height="32" alt="" hidden>
+                      <input id="cursor-file" type="file" accept="image/png,image/webp" aria-describedby="cursor-help">
+                      <button id="remove-cursor" type="button" hidden>Remove cursor</button>
+                    </div>
+                    <small id="cursor-help">PNG or WebP up to 1 MB. Best with a square image and a transparent background.</small>
+                  </div>
+                  <div id="cursor-hotspot-row" hidden>
+                    <label for="cursor-hotspot">Click point</label>
+                    <select id="cursor-hotspot">
+                      <option value="tip">Top left</option>
+                      <option value="center">Center</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </fieldset>
+          <fieldset class="editor-group" id="rewards-settings" tabindex="-1" hidden>
+            <legend>Achievements</legend>
+            <div class="editor-panel editor-fields">
+              <div id="rewards"></div>
+              <div id="inventory"></div>
+            </div>
+          </fieldset>
           <aside class="editor-preview" aria-labelledby="preview-title">
-            <h3 id="preview-title" tabindex="-1">Private live preview
+            <h3 id="preview-title" tabindex="-1">Live preview
+              <button type="button" id="compact-preview" aria-pressed="false">Phone</button>
+              <button type="button" id="pick-setting" aria-pressed="false">Pick element</button>
               <button id="preview-music" type="button" hidden>Play preview music</button>
             </h3>
             <div class="editor-preview-content">

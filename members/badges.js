@@ -114,8 +114,17 @@
       if (id === 'age' && age) list.append(iconBadge('age', age.label, age.tooltip));
       else if (Object.hasOwn(labels, id) && granted.includes(id)) list.append(iconBadge(id, labels[id]));
     }
+    for (const pin of profile.achievementPins || []) {
+      const shapes = {star:'supporter',diamond:'og-beta',heart:'friend',layers:'contributor',play:'creator'};
+      const item = iconBadge(shapes[pin.icon] || 'supporter', pin.title, pin.rarity);
+      item.querySelector('button').className = 'member-badge member-badge-trigger';
+      item.className = 'member-badge--reward';
+      item.dataset.rarity = pin.rarity;
+      list.append(item);
+    }
     return list.childElementCount ? list : null;
   }
 
   window.dimensionBadges = { labels, accountAge, chip, render };
 })();
+
