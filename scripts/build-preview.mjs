@@ -53,7 +53,7 @@ try {
   const configScript = 'window.dimensionMembersConfig = ' + JSON.stringify(config) + ';';
   const versionedAssets = new Map();
   const pageAssets = {
-    'index.html': ['studio.css', 'members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'profile-comments.js', 'sections-editor.js', 'music-player.js', 'music-album.js', 'profile-extras.js', 'profile-cosmetics.js', 'rewards.js', 'editor.js', 'sign-in.js'],
+    'index.html': ['finish.css', 'studio.css', 'members.css', 'editor.css', 'welcome.css', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'social-icons.js', 'social-editor.js', 'profile-comments.js', 'sections-editor.js', 'music-player.js', 'music-album.js', 'profile-extras.js', 'profile-cosmetics.js', 'rewards.js', 'edit-history.js', 'editor.js', 'color-studio.js', 'studio-controls.js', 'sign-in.js'],
     'admin/index.html': ['studio.css', 'members.css', 'admin.css', 'social-icons.js', 'profile-cursor.js', 'profile-layout.js', 'profile-background.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'profile-comments.js', 'sections-editor.js', 'music-upload.js', 'music-player.js', 'profile-cosmetics.js', 'owner-profile-settings.js', 'owner-profile-media.js', 'rewards.js', 'admin.js'],
     'profile.html': ['studio.css', 'members.css', 'social-icons.js', 'discord-presence.js', 'profile-background.js', 'profile-cursor.js', 'profile-layout.js', 'anilist.js', 'profile-view.js', 'profile-effects.js', 'badges.js', 'profile-navigation.js', 'music-player.js', 'music-album.js', 'profile-extras.js', 'profile-comments.js', 'public-profile.js']
   };
@@ -89,6 +89,14 @@ try {
 
   const memberPage = await readFile(join(members, 'index.html'), 'utf8');
   await writeFile(join(stage, 'editor.html'), memberPage);
+  if (!url) {
+    const demo = memberPage
+      .replace('/members/' + versionedAssets.get('sign-in.js'), '/members/demo-client.js')
+      .replace(/<script defer src="https:.*?<\/script>/g, '')
+      .replace('<title>Vortex | Member Profiles</title>', '<title>Vortex Studio | Demo</title>');
+    await cp(join(root, 'scripts', 'demo-client.js'), join(members, 'demo-client.js'));
+    await writeFile(join(members, 'editor-demo.html'), demo);
+  }
   await cp(join(members, 'admin', 'index.html'), join(stage, 'admin.html'));
   for (const [route, title] of [['sign-in', 'Sign in'], ['sign-up', 'Sign up']]) {
     const folder = join(stage, route);
@@ -104,4 +112,3 @@ try {
 } finally {
   await rm(stage, { recursive: true, force: true });
 }
-

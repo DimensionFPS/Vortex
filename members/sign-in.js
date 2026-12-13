@@ -54,6 +54,12 @@
 
   if (!config || !window.supabase) {
     status.textContent = config ? 'The sign-in service couldn’t load. Try again.' : 'Member sign-in is not configured for this preview.';
+    if (!config && !authPage) {
+      const demo = document.createElement('a');
+      demo.href = '/members/editor-demo';
+      demo.textContent = 'Try the editor demo';
+      status.append(' ', demo);
+    }
     retry.hidden = !config;
     setLoading(false);
     return;
@@ -143,7 +149,7 @@
         location.replace(returnTo);
         return;
       }
-      await window.dimensionEditor.open(client, hasDiscord, profile);
+      await window.dimensionEditor.open(client, hasDiscord, profile, session.user.id);
       retry.hidden = !document.getElementById('editor').hidden;
       void owner.then(isOwner => {
         if (view === sessionView) ownerDashboard.hidden = !isOwner;

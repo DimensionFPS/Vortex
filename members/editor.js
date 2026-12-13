@@ -152,13 +152,20 @@
   const search = document.getElementById('find-setting');
   const dirty = document.getElementById('dirty');
   form.addEventListener('input', event => {
-    if (!form.inert && event.target.closest('.editor-group')) dirty.hidden = false;
+    if (state && !form.inert && event.target.closest('.editor-group') && !state.history?.tracks(event.target)) {
+      state.otherEdits = true;
+      dirty.hidden = false;
+    }
   });
   form.addEventListener('click', event => {
-    if (event.target.closest('#remove-avatar,#remove-track,#remove-background,#remove-cursor,#reset-entry-color,#reset-profile-buttons')) dirty.hidden = false;
+    if (state && event.target.closest('#remove-avatar,#remove-track,#remove-background,#remove-cursor,#reset-profile-buttons')) {
+      state.otherEdits = true;
+      dirty.hidden = false;
+    }
   });
   const matches = document.getElementById('matches');
   function jump(control) {
+    if (control?.id === 'profile-preset') control = form.querySelector('.looks [aria-pressed=true]') || control;
     const group = control?.closest('.editor-group');
     if (!group) return;
     search.value = '';
@@ -283,6 +290,8 @@
     color.setAttribute('aria-label', label + ' glow color');
     const intensity = document.createElement('input');
     intensity.type = 'range';
+    color.id = 'glow-' + key + '-color';
+    intensity.id = 'glow-' + key + '-intensity';
     intensity.min = 0;
     intensity.max = 100;
     intensity.setAttribute('aria-label', label + ' glow intensity');
@@ -550,6 +559,7 @@
   });
 
   function close() {
+    state?.history?.close();
     clearTimeout(anilistPreview);
     void setPreviewTrack(null);
     showEffects('none');
@@ -592,7 +602,7 @@
     else publicLink.removeAttribute('href');
   }
 
-  async function open(client, hasDiscord, profile) {
+  async function open(client, hasDiscord, profile, userId) {
     const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
@@ -650,6 +660,9 @@
       updateAlbum();
       status.textContent = locked === cosmetics.all ? 'Could not check cosmetic access. Reload to refresh it.' : '';
       editor.hidden = false;
+      current.history = window.vortexHistory.start(form,userId, changed => {
+        dirty.hidden = !changed && !current.otherEdits;
+      });
       refreshRewards(current);
       refreshSavedPhoto(current);
       updateBackgroundPicker();
@@ -990,6 +1003,8 @@
       if (state !== current) return;
       if (action !== 'unpublish') {
         dirty.hidden = true;
+        current.otherEdits = false;
+        current.history?.saved();
         sectionsEditor.commitPhotos(details.sections);
         if (backgroundSelection || current.removeBackground) {
           clearSavedBackground();

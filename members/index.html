@@ -30,16 +30,20 @@
   <script defer src="/members/profile-extras.js"></script>
   <script defer src="/members/profile-cosmetics.js"></script>
   <script defer src="/members/rewards.js"></script>
+  <script defer src="/members/edit-history.js"></script>
   <script defer src="/members/editor.js"></script>
+  <script defer src="/members/color-studio.js"></script>
+  <script defer src="/members/studio-controls.js"></script>
   <script defer src="/members/sign-in.js"></script>
   <link rel="stylesheet" href="/members/studio.css">
+  <link rel="stylesheet" href="/members/finish.css">
 </head>
 <body>
   <header class="member-nav"><a class="brand" href="/">Vortex</a></header>
   <main class="member-editor-page">
     <div id="member-loading" role="status">Opening Vortex…</div>
     <section class="member-access" aria-label="Member access" hidden>
-      <a class="brand editor-brand" href="/">Vortex</a>
+      <a class="brand editor-brand" href="/" aria-label="Vortex home"><svg viewBox="0 0 34 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 1 33 10V28L17 37 1 28V10Z M1 10 17 19 33 10 M17 19V37 M9 6 25 15V32 M25 6 9 15V32"/></svg>VRTX<span>Studio</span></a>
       <div class="member-access-copy">
         <div class="member-access-intro">
           <h1>Build your Vortex profile.</h1>
@@ -123,6 +127,20 @@
           <p id="editor-status" role="status"></p>
         </div>
 
+        <div class="style-history" role="group" aria-label="Style history">
+          <button type="button" id="undo-edit" title="Undo style change (Ctrl Z)" disabled>↶ Undo</button>
+          <button type="button" id="redo-edit" title="Redo style change (Ctrl Shift Z)" disabled>↷ Redo</button>
+          <button type="button" id="reset-style" title="Restore the saved style across all categories" disabled>Reset style</button>
+          <span id="style-note" role="status">Style history</span>
+          <details><summary>What’s saved?</summary>
+            <p>Undo and redo cover visual settings like colors, frames, glows and effects. This browser keeps unsaved style changes for up to seven days. Use Save draft for your full profile, including uploads, links and text. Publish updates your public page.</p>
+          </details>
+        </div>
+        <div id="style-recovery" hidden>
+          <span id="restore-label"></span>
+          <button type="button" id="restore-style">Restore</button>
+          <button type="button" id="discard-style">Discard</button>
+        </div>
         <div class="editor-layout">
           <fieldset class="editor-group" id="media-settings" tabindex="-1" hidden>
             <legend>Background</legend>

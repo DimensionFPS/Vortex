@@ -35,15 +35,72 @@ const clientCode = async function(){
  q('.reward-form').requestSubmit();
  await new Promise(r=>setTimeout(r,10));
  check(calls[1]?.payload.effects[0]==='nameEffect:rainbow','save '+JSON.stringify(calls));
+ }else if(location.pathname.endsWith('/editor-demo.html')){
+   check(!q('#editor').hidden && q('#display-name').value==='Solstice','demo appeared');
+   q('.looks [data-look="sakura"]').click();
+   check(q('#profile-preview').dataset.preset==='sakura','demo style');
+   q('button[value="publish"]').click();
+   check(q('#editor-status').textContent.includes('Demo only'),'demo publish blocked');
  }else if(location.search==='?startup'){
    await new Promise(r=>setTimeout(r,80));
    check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
  }else{
- const client={rpc:async (name,params)=>{if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
+ const client={storage:{from:()=>({})},rpc:async (name,params)=>{
+   if(name==='dimension_save_profile') return {data:{username:'echo',draft:params.details}};
+   if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
- await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo'},username:'echo',badges:['supporter']}});
+ const open = async (who='alpha',color='#100a1c') => {
+   await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo',entryBackground:color},username:'echo',badges:['supporter']}},who);
+ };
+ await open();
  await new Promise(r=>setTimeout(r,60));
  check(!q('#editor').hidden,'open '+q('#status').textContent);
+ const color=q('#entry-background');
+ const change = v=>{ color.value=v; color.dispatchEvent(new Event('input',{bubbles:true})); };
+ q('a[href="#entry-settings"]').click();
+ color.click();
+ check(q('.color-studio').open,'color picker open');
+ check(q('.color-studio').scrollWidth<=q('.color-studio').clientWidth,'color picker width');
+ q('.tone-palette button').click();
+ check(color.value==='#ffffff','swatch applied');
+ q('[data-cancel]').click();
+ check(color.value==='#100a1c'&&!q('.color-studio').open,'cancel color');
+ color.click();
+ const code=q('.tone-code');
+ code.value='#21ae85';code.dispatchEvent(new Event('input'));
+ q('[data-done]').click();
+ check(color.value==='#21ae85'&&!q('.color-studio').open,'apply hex');
+ q('#reset-style').click();
+ q('a[href="#profile-settings"]').click();
+ change('#654321');change('#123456');
+ q('#undo-edit').click();check(color.value==='#100a1c','undo continuous color');
+ check(q('#dirty').hidden,'undo cleared unsaved indicator');
+ q('#redo-edit').click();check(color.value==='#123456','redo');
+ q('#reset-style').click();check(color.value==='#100a1c','reset');
+ q('#undo-edit').click();check(color.value==='#123456','undo reset');
+ window.dimensionEditor.close();
+ await open('beta');check(q('#style-recovery').hidden,'account isolation');
+ window.dimensionEditor.close();
+ await open();check(!q('#style-recovery').hidden,'recovery offer');
+ q('#restore-style').click();check(color.value==='#123456','restore');
+ window.dimensionEditor.close();
+ await open('alpha','#112233');check(q('#style-recovery').hidden && color.value==='#112233','newer draft wins');
+ change('#445566');
+ window.dispatchEvent(new Event('pagehide'));
+ check(localStorage.getItem('vrtx:style:v1:alpha'),'local save');
+ q('button[value="draft"]').click();
+ await new Promise(r=>setTimeout(r,60));
+ check(q('#editor-status').textContent.includes('Draft saved'),'save draft '+q('#editor-status').textContent);
+ check(!localStorage.getItem('vrtx:style:v1:alpha') && q('#dirty').hidden,'saved backup cleared');
+ q('#undo-edit').click();check(color.value==='#112233'&&!q('#dirty').hidden,'undo after save');
+ q('#redo-edit').click();check(color.value==='#445566'&&q('#dirty').hidden,'redo saved');
+ check(q('.looks [aria-pressed=true]').dataset.look==='none','initial style');
+ q('.looks [data-look="after-dark"]').click();
+ check(q('#profile-preview').dataset.preset==='after-dark','style preview');
+ q('#undo-edit').click();
+ check(q('.looks [aria-pressed=true]').dataset.look==='none','style history sync');
+ q('#switch-preview').click();check(q('#profile-form').dataset.view==='preview-title','preview shortcut');
+ q('#switch-preview').click();check(q('#profile-form').dataset.view==='profile-settings','return to editing');
  for(let a of document.querySelectorAll('.editor-sidebar a[href^="#"]')){
    a.click();check(q('#profile-form').dataset.view===a.hash.slice(1),a.hash);
  }
@@ -75,7 +132,8 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',p.endsWith('html')?'text/html; charset=utf-8':p.endsWith('js')?'text/javascript':'text/css');res.end(s);
 });
 server.listen(0,'127.0.0.1',async()=>{
- for(const [page,width] of [['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ const demos = fs.existsSync('dist/members/editor-demo.html') ? [['members/editor-demo',1280],['members/editor-demo',390]] : [];
+ for(const [page,width] of [...demos,['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
  await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
  const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
  if(err||verdict!=='[]') process.exitCode=1;
@@ -83,7 +141,3 @@ server.listen(0,'127.0.0.1',async()=>{
  }server.close();
  fs.rmSync(temp,{recursive:true,force:true,maxRetries:3});
 });
-
-
-
-
