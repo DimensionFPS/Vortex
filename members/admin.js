@@ -410,6 +410,7 @@
       }
       status.hidden = true;
       dashboard.hidden = false;
+      window.vortexRewards.admin(rpc);
       window.dimensionCosmetics.admin(document.getElementById('owner-cosmetics'), rpc);
       await Promise.all([keys.go(0), profiles.go(0)]);
     } catch {
@@ -419,3 +420,4 @@
 
   void initialize();
 })();
+

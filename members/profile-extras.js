@@ -57,7 +57,7 @@
   }
 
   function editor(panel, changed) {
-    const get = id => panel.querySelector('#' + id);
+    const get = id => document.getElementById(id);
     const preset = get('profile-preset');
     const featuredToggle = get('featured-link-enabled');
     const fields = ['title', 'url', 'description', 'image'].map(key => [key, get('featured-link-' + key)]);
@@ -150,6 +150,8 @@
       }
     }
 
+    showcase.addEventListener('input', update);
+    document.getElementById('featured-settings').addEventListener('input', update);
     panel.addEventListener('input', event => {
       if (badgeList.contains(event.target)) return;
       update();

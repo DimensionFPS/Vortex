@@ -1,0 +1,69 @@
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const browser = process.env.BROWSER_BIN || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'vrtx-ui-'));
+const clientCode = async function(){
+ const check=(x,label)=>{if(!x)throw Error(label)};
+ const q=s=>document.querySelector(s);
+ const item={id:'1',title:'First Light',icon:'heart',rarity:'Epic',effects:['nameEffect:rainbow'],earned:'2026-12-01',pinned:false};
+ const result={items:[item],pins:[],locked:[]};
+ try{
+ const ids=Array.from(document.querySelectorAll('[id]'),e=>e.id);
+ check(ids.length===new Set(ids).size,'duplicate '+ids.filter((e,i)=>ids.indexOf(e)!==i));
+ if(q('#mesh')){
+ q('figcaption button:last-child').click();
+ check(q('strong').textContent==='Ember','theme');
+ }else if(q('#achievement-admin')){
+ let calls=[];
+ window.vortexRewards.admin(async (name,{op,payload})=>{calls.push({op,payload});return {items:[item],effects:item.effects}});
+ await new Promise(r=>setTimeout(r,10));
+ q('#achievement-admin select').value='1';q('#achievement-admin select').dispatchEvent(new Event('change'));
+ q('.reward-form').requestSubmit();
+ await new Promise(r=>setTimeout(r,10));
+ check(calls[1]?.payload.effects[0]==='nameEffect:rainbow','save '+JSON.stringify(calls));
+ }else{
+ const client={rpc:async (name,params)=>{if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
+ q('.member-access').hidden=false;
+ await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo'},username:'echo',badges:['supporter']}});
+ await new Promise(r=>setTimeout(r,60));
+ check(!q('#editor').hidden,'open '+q('#status').textContent);
+ for(let a of document.querySelectorAll('.editor-sidebar a[href^="#"]')){
+   a.click();check(q('#profile-form').dataset.view===a.hash.slice(1),a.hash);
+ }
+ q('#find-setting').value='badge position';q('#find-setting').dispatchEvent(new Event('input'));q('#matches button').click();
+ check(document.activeElement.id==='badge-position','badge focus '+document.activeElement.id);
+ q('#featured-link-enabled').click();check(!q('#featured-link-fields').hidden,'featured link');
+ q('#featured-link-enabled').click();
+ q('#badge-showcase-enabled').click();check(!q('#badge-showcase-list').hidden,'showcase');
+ q('#earned-pins button').click();await new Promise(r=>setTimeout(r,20));
+ check(q('#profile-preview .member-badge--reward'),'pin');
+ q('#pick-setting').click();q('#profile-preview .member-profile-name').click();
+ check(q('#profile-form').dataset.view==='profile-settings','pick');
+ q('#compact-preview').click();check(q('.compact'),'phone');
+ }
+ check(innerWidth>=document.documentElement.scrollWidth,'overflow '+document.documentElement.scrollWidth);
+ }catch(e){window.err.push(e.stack)}
+ document.body.setAttribute('data-verdict',JSON.stringify(window.err));
+};
+const server=http.createServer((req,res)=>{
+ let p=req.url.split('?')[0];if(!/^\/[\w.\/-]+$/.test(p)||p.includes('..'))return res.end();
+ let f='dist'+p;
+ if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.end();
+ let s=fs.readFileSync(f,'utf8');
+ if(p.endsWith('html')){
+ s=s.replace('<head>','<head><script>window.err=[];onerror=(msg,file,line)=>err.push(msg+" at "+file+":"+line);onunhandledrejection=e=>err.push(String(e.reason))</script>').replace(/<script[^>]*src="(?:https:|\/members\/(?:sign-in|admin)\.)[^>]*><\/script>/g,'').replace('</body>','<script>addEventListener("load",'+clientCode.toString()+')</script></body>');
+ }
+ res.setHeader('Content-Type',p.endsWith('html')?'text/html; charset=utf-8':p.endsWith('js')?'text/javascript':'text/css');res.end(s);
+});
+server.listen(0,'127.0.0.1',async()=>{
+ for(const [page,width] of [['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+page+'.html'],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
+ const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
+ if(err||verdict!=='[]') process.exitCode=1;
+ console.log(page,width,err?.message||verdict);done()}));
+ }server.close();
+ fs.rmSync(temp,{recursive:true,force:true,maxRetries:3});
+});
+
+
+
+

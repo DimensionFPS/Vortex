@@ -1,0 +1,95 @@
+/* Shared studio surfaces. Keep member-selected colors and backgrounds intact. */
+body:has(#editor:not([hidden])) {
+  --workspace:#0b0b0f;
+  --field:#0e0e14;
+  --stroke:#2b2a35;
+  --panel:#141419;
+  --purple:#cbb3ff;
+  --rail:174px;
+}
+#editor .editor-sidebar { max-height:calc(100svh - 18px); overflow:auto; scrollbar-width:thin }
+#editor .editor-sidebar a { border:none; font-size:14px; min-height:38px; letter-spacing:-.01em }
+#editor .editor-sidebar a[aria-current] { box-shadow:inset 2px 0 #c4a4ff; background:#231d31; color:#ebdeff }
+#editor .editor-group legend { font-size:1.45rem; letter-spacing:-.04em }
+#editor .editor-panel { border-radius:10px; box-shadow:0 8px 32px #0002 }
+#editor :is(#music-settings,#avatar-settings,#layout-settings,#cursor-settings-group,#badge-settings,#rewards-settings) .editor-fields { grid-template-columns:minmax(0,1fr) }
+#editor .editor-group:has(#cursor-trail) .editor-fields { grid-template-columns:minmax(0,1fr) }
+#editor .editor-panel + .editor-panel { margin-top:16px }
+#editor .studio-search { display:block; margin:0 0 14px }
+#editor #find-setting { padding:10px 12px; width:100%; min-width:0; font-size:14px; border-radius:8px; background:var(--panel); border:1px solid var(--stroke); color:white }
+#matches:not([hidden]) { display:grid; gap:4px; margin:8px 0; max-height:40svh; overflow:auto; font-size:13px }
+#editor #matches button { padding:10px; background:#211d2b; color:#ebdeff; text-align:left; overflow-wrap:anywhere; white-space:normal; font-size:13px }
+#editor #matches button:hover { background:#383047 }
+#editor #preview-title { display:flex; flex-wrap:wrap; align-items:center; gap:7px }
+#editor #preview-title button { font-weight:500; line-height:1.3; font-size:12px; min-height:32px; padding:5px 9px }
+#editor button[aria-pressed=true] { background:#c9afff; color:#1a102a }
+#editor .editor-preview-content.compact { width:min(375px,100%); margin:auto; border-radius:20px; outline:1px solid #776c8a }
+#editor .picking, #editor .picking * { cursor:crosshair!important }
+.picking :is(.member-avatar,.member-badges,.member-profile-name,.member-album,.member-social-links,.member-featured-link,.member-anilist,.member-now-playing):hover { outline:2px solid #c4a4ff; outline-offset:4px }
+#achievement-admin { margin:24px 0; padding:clamp(14px,3vw,32px); background:#141419; border:1px solid #302b3e; border-radius:12px; overflow-wrap:anywhere }
+.reward-form, #rewards, #earned-pins, .milestone { display:grid; gap:12px; min-width:0 }
+.reward-form { margin-top:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); align-items:end }
+.reward-form label { display:grid; gap:8px; font-size:14px; min-width:0 }
+.reward-form label:has(input[type=checkbox]) { display:flex; align-items:center; min-height:40px }
+.reward-form input[type=checkbox] { width:18px; height:18px }
+#achievement-admin select { max-width:100%; background:#101015; border:1px solid #444051; color:white; border-radius:6px; padding:10px }
+.reward-form label:has(select[multiple]),.reward-form small { grid-column:1/-1 }
+.milestone { gap:6px; border-left:2px solid var(--reward,#868392); padding:10px 16px; background:#ffffff04; overflow-wrap:anywhere }
+.milestone small { color:var(--reward,#c8c6d3) }
+.milestone span { color:#c6c3cf; font-size:14px }
+.milestone progress { accent-color:var(--reward,#baa1ff); width:100%; height:9px }
+[data-rarity=Uncommon] { --reward:#65e2ae }
+[data-rarity=Rare] { --reward:#88c7ff }
+[data-rarity=Epic] { --reward:#c29afe }
+[data-rarity=Legendary] { --reward:#ffce72 }
+[data-rarity=Mythic] { --reward:#ff97d8 }
+.member-badge--reward, .member-badge--reward button { --badge-color:var(--reward,#dedce6) }
+#reward-toast { position:fixed; right:20px; bottom:20px; max-width:min(390px,90vw); padding:18px 24px; background:#231933; color:#f6edff; border:1px solid #987aca; border-radius:10px; z-index:100; overflow-wrap:anywhere }
+.member-profile .member-badge-tip { max-width:min(260px,75vw); white-space:normal; overflow-wrap:anywhere; line-height:1.4 }
+.member-profile .member-featured-link::after { content:'↗'; margin-left:auto; opacity:.8 }
+.member-profile .member-featured-link strong { font-size:1rem; letter-spacing:-.02em }
+.member-profile:not([data-preset]) :is(.member-featured-link,.member-now-playing) { background:#13131bec; border-color:#ffffff24; box-shadow:0 10px 32px #0002 }
+.member-profile .member-now-playing { padding:16px; gap:10px }
+.member-profile .member-now-playing button { border-radius:8px; padding:7px 12px; min-height:38px }
+.member-profile .member-now-playing p { font-size:15px; font-weight:600 }
+.member-profile .member-social-links a { display:inline-flex; align-items:center; justify-content:center; min-width:38px; min-height:38px }
+@media(max-width:700px) {
+  body:has(#editor:not([hidden])) { --rail:auto }
+  #editor .editor-sidebar { overflow:visible; max-height:none; min-width:0 }
+  #editor .editor-sidebar nav { display:flex; overflow-x:auto; scrollbar-width:thin }
+  #editor .editor-sidebar a { flex:none }
+  #editor .studio-search { margin-bottom:6px }
+  #editor .editor-toolbar { position:static }
+  #editor .editor-group { scroll-margin-top:126px }
+}
+@keyframes studio-in { from { opacity:0; translate:0 7px } }
+@media(prefers-reduced-motion:no-preference) {
+  #editor .editor-group:not([hidden]), #editor details[open] > :not(summary), #reward-toast, .milestone, .member-welcome, #achievement-admin { animation:studio-in .24s ease-out }
+  :where(button,a,input,select,summary) { transition:color .16s,background-color .16s,border-color .16s,box-shadow .16s,translate .16s }
+  :where(button:not(:disabled),.member-social-links a,.member-featured-link,.member-album-cover):hover { translate:0 -2px }
+  button:not(:disabled):active { translate:0 1px }
+  .editor-preview-content { transition:width .25s ease-out }
+  @view-transition { navigation:auto }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:0s!important; scroll-behavior:auto!important }
+}
+
+#editor .editor-sidebar a { gap:10px }
+#editor .editor-sidebar a svg { flex:none; opacity:.7 }
+#editor .editor-sidebar a[aria-current] svg { color:#c5a4ff; opacity:1 }
+#editor #dirty:not([hidden]) { font-size:12px; color:#dfc6ff; letter-spacing:0; font-weight:500 }
+#editor #inventory:not(:empty) { display:grid; gap:8px }
+#editor #featured-settings { margin-bottom:12px }
+.member-profile .member-anilist-grid { gap:14px }
+.member-profile .member-anilist-grid article { padding:0 0 10px; overflow:hidden }
+.member-profile .member-anilist-cover { border-radius:0 }
+.member-profile .member-anilist-grid :is(h3,p) { padding-inline:10px; line-height:1.45 }
+.member-profile .member-anilist-grid h3 { font-size:.9rem; margin-top:10px }
+.member-profile .member-comment-list li { padding:14px; line-height:1.55 }
+.member-profile .member-comment-meta { gap:10px; flex-wrap:wrap }
+.member-profile .member-comment-form textarea { line-height:1.5; resize:vertical }
+@media(prefers-reduced-motion:no-preference) {
+  .member-anilist-cover img { transition:scale .25s ease-out }
+  .member-anilist-grid article:hover img { scale:1.04 }
+}
