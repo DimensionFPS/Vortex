@@ -101,6 +101,23 @@ const clientCode = async function(){
  check(q('.looks [aria-pressed=true]').dataset.look==='none','style history sync');
  q('#switch-preview').click();check(q('#profile-form').dataset.view==='preview-title','preview shortcut');
  q('#switch-preview').click();check(q('#profile-form').dataset.view==='profile-settings','return to editing');
+ q('a[href="#appearance-settings"]').click();
+ q('.editor-glow-settings').open=true;
+ const glow=q('#glow-name-intensity');
+ const fill=()=>parseFloat(glow.style.getPropertyValue('--amount'));
+ check(q('#glow-name-color').getBoundingClientRect().right < glow.getBoundingClientRect().left,'glow control spacing');
+ const initial=glow.valueAsNumber;
+ for(const n of [0,55,100]){
+   glow.value=n;
+   glow.dispatchEvent(new Event('input',{bubbles:true}));
+   check(Math.abs(fill()-n)<0.01,'range fill '+n);
+   check(q('.editor-glow-value').textContent===(n?n+'%':'Off'),'glow value label');
+   if(n) check(q('#profile-preview').style.getPropertyValue('--glow-name').includes(n+'%'),'live glow');
+ }
+ q('#undo-edit').click();
+ check(Math.abs(fill()-initial)<0.01,'slider undo');
+ const frame=q('#photo-frame-width');
+ check(Math.abs(parseFloat(frame.style.getPropertyValue('--amount'))-100/7)<0.01,'nonzero minimum');
  for(let a of document.querySelectorAll('.editor-sidebar a[href^="#"]')){
    a.click();check(q('#profile-form').dataset.view===a.hash.slice(1),a.hash);
  }

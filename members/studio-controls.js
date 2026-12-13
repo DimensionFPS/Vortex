@@ -41,6 +41,34 @@
     }
     element.prepend(icon(name));
   }
+  // Derive track fill from native values, including non-zero minima and restored drafts.
+  const rangeSelector = '.editor-group input[type=range]';
+  function paintRange(input) {
+    const min = Number(input.min || 0);
+    const span = Number(input.max || 100) - min;
+    const fraction = span > 0 ? (input.valueAsNumber - min) / span : 0;
+    input.style.setProperty('--amount', Math.max(0,Math.min(1,fraction))*100 + '%');
+  }
+  function paintRanges() {
+    root.querySelectorAll(rangeSelector).forEach(paintRange);
+  }
+  root.addEventListener('input',event=>{
+    if (event.target.matches(rangeSelector)) paintRange(event.target);
+  }, true);
+  root.addEventListener('reset',()=>queueMicrotask(paintRanges));
+  new MutationObserver(paintRanges).observe(root,{attributes:true,attributeFilter:['hidden']});
+  const addedRanges = new MutationObserver(records=>{
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        if (node.matches('input[type=range]')) paintRange(node);
+        node.querySelectorAll('input[type=range]').forEach(paintRange);
+      }
+    }
+  });
+  root.querySelectorAll('.editor-group').forEach(group=>addedRanges.observe(group,{childList:true,subtree:true}));
+  paintRanges();
+
   const nav = find('.editor-sidebar nav');
   for (const [id,title] of [['profile','Identity'],['music','Content'],['layout','Experience'],['rewards','Library']]) {
     const label = document.createElement('span');

@@ -201,3 +201,69 @@ body:has(#editor:not([hidden])) {
 .color-studio .tone-row label,.color-studio .tone-code { min-width:0 }
 .color-studio .tone-row label { display:flex; align-items:center; margin:0 }
 .color-studio .tone-palette button { min-width:0 }
+/* Sliders keep a generous input area around the visible track. */
+#editor .editor-glow-parts { grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr)); gap:16px 12px }
+#editor .editor-glow-part {
+  grid-template-columns:44px minmax(0,1fr); gap:14px; padding:10px 13px 12px;
+  min-width:0; border-radius:12px; background:#15141e; align-items:end;
+}
+#editor .editor-group .editor-glow-part legend {
+  font-size:14px; letter-spacing:0; font-weight:600; padding:0 5px; margin:0; color:#f1edff
+}
+#editor .editor-panel .editor-glow-part label { font-size:12px; color:#bfbbcd; line-height:20px; min-width:0 }
+#editor .editor-panel .editor-glow-part input[type=color] {
+  display:block; width:44px; max-width:100%; height:36px; min-height:36px; padding:4px; margin-top:4px
+}
+#editor .editor-panel label:has(>input[type=range]) { min-width:0 }
+#editor .editor-panel .profile-section-appearance-fields label:has(>input[type=range]) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 6px
+}
+#editor .editor-panel :is(.editor-glow-value,.section-setting-value,output:has(+input[type=range]),#typing-speed-value,#photo-frame-width-value) {
+  font:600 12px/20px "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
+  color:#d8c6ff; border-radius:6px; background:#2a233b; padding-inline:7px; white-space:nowrap
+}
+#editor .editor-group input[type=range] {
+  display:block; box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+  min-height:36px; height:36px; padding:0; margin:4px 0 0; border:0;
+  outline-offset:1px; cursor:pointer; touch-action:pan-y; direction:ltr
+}
+#editor .editor-group .editor-panel input[type=range]:focus { box-shadow:none }
+#editor .editor-group input[type=range]:focus-visible { outline:2px solid #c3a5ff }
+#editor .editor-group input[type=range]:disabled { cursor:default; opacity:.5 }
+#editor .editor-group .editor-typing-controls { grid-template-columns:minmax(0,1fr) auto }
+#editor .editor-group #replay-typing { grid-column:1/-1; justify-self:start }
+#editor .editor-panel #audio-visualizer { width:36px; height:21px; min-height:21px }
+@media(pointer:coarse) {
+  #editor .editor-group input[type=range] { min-height:44px }
+  #editor .editor-panel .editor-glow-part input[type=color] { height:44px }
+}
+@media(forced-colors:none) {
+  #editor .editor-group .editor-panel input[type=range] {
+    appearance:none; background:transparent; border:0; padding:0;
+    --rail-fill:linear-gradient(to right,#9d73f4,#cfadff var(--amount,0%),#413e50 var(--amount,0%));
+  }
+  #editor .editor-group input[type=range]::-webkit-slider-runnable-track {
+    height:6px; border-radius:6px; background:var(--rail-fill)
+  }
+  #editor .editor-group input[type=range]::-moz-range-track {
+    height:6px; border-radius:6px; background:var(--rail-fill)
+  }
+  #editor .editor-group input[type=range]::-webkit-slider-thumb {
+    appearance:none; width:16px; height:16px; margin-top:-5px; border-radius:50%;
+    background:#f9f5ff; border:3px solid #ba93ff; box-shadow:0 1px 5px #0008
+  }
+  #editor .editor-group input[type=range]::-moz-range-thumb {
+    box-sizing:border-box; width:16px; height:16px; border-radius:50%;
+    background:#f9f5ff; border:3px solid #ba93ff; box-shadow:0 1px 5px #0008
+  }
+  #editor .editor-group input[type=range]:enabled:is(:hover,:active,:focus-visible)::-webkit-slider-thumb {
+    box-shadow:0 0 0 5px #b88cff33,0 1px 4px #0008; border-color:#c9afff
+  }
+  #editor .editor-group input[type=range]:enabled:is(:hover,:active,:focus-visible)::-moz-range-thumb {
+    box-shadow:0 0 0 5px #b88cff33,0 1px 4px #0008; border-color:#c9afff
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #editor .editor-group input[type=range]::-webkit-slider-thumb { transition:box-shadow .14s,border-color .14s }
+  #editor .editor-group input[type=range]::-moz-range-thumb { transition:box-shadow .14s,border-color .14s }
+}
