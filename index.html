@@ -25,25 +25,51 @@
   </header>
   <main>
     <section>
-      <small>Vortex &nbsp; / &nbsp; Invite only</small>
+      <small>Invite only</small>
       <h1>One link.<br><em>All yours.</em></h1>
-      <p>Put your music, links and verified socials on a profile that feels like you.</p>
-      <a class="primary" href="/editor">Open editor <span>↗</span></a>
-      <a class="discord" href="https://discord.gg/HqVQJNqTN9">Join Discord</a>
+      <p>Bring your music, links, and verified socials together on a profile that feels like you.</p>
+      <div class="actions">
+        <a class="primary" href="/editor">Open editor <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a class="discord" href="https://discord.gg/HqVQJNqTN9">Join Discord</a>
+      </div>
     </section>
-    <figure aria-label="Sample profile">
-      <svg class="orbit" viewBox="-250 -250 500 500" aria-hidden="true"><g id="mesh"></g></svg>
-      <article aria-live="polite">
-        <small>vrtx.party/<b id="slug">solstice</b></small>
-        <div class="art"></div>
-        <strong>Solstice</strong>
-        <div id="bio">Making things after dark.</div>
-        <div class="record"><span id="wave"></span><span id="song">Afterglow</span></div>
+    <figure aria-label="Fictional profile preview">
+      <article>
+        <div class="cover"></div>
+        <div class="details">
+          <img class="avatar" src="/images/miso.svg" alt="Black cat wearing a scarf" width="96" height="96">
+          <span class="views" aria-label="1,284 sample views">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>1,284
+          </span>
+          <h2>miso <svg viewBox="0 0 24 24" role="img" aria-label="Verified badge example"><path fill="currentColor" stroke="none" d="m12 0 3 2.2 3.6.3 1.4 3.4 3 2.1-.7 4 .7 4-3 2.1-1.4 3.4-3.6.3L12 24l-3-2.2-3.6-.3L4 18.1 1 16l.7-4L1 8l3-2.1 1.4-3.4L9 2.2Z"/><path stroke="#191624" d="m7.5 12 3 3 6-6"/></svg></h2>
+          <div class="handle">vrtx.party/miso</div>
+          <p>sleepy beats from my bedroom ☾<br>new demos every friday</p>
+          <div class="socials">
+            <button data-platform="discord" data-handle="miso.wav" aria-label="Discord" aria-expanded="false"></button>
+            <button data-platform="youtube" data-handle="@misotapes" aria-label="YouTube" aria-expanded="false"></button>
+            <button data-platform="tiktok" data-handle="@miso.loops" aria-label="TikTok" aria-expanded="false"></button>
+            <output></output>
+          </div>
+          <div class="player">
+            <div class="album"></div>
+            <div class="track"><strong>Afterglow</strong><span>miso</span></div>
+            <button class="play" aria-label="Play Afterglow">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>
+            </button>
+            <audio preload="metadata" src="/images/afterglow.mp3"></audio>
+            <div class="timeline">
+              <span id="elapsed">0:00</span>
+              <input type="range" aria-label="Track position" min="0" max="32" value="0" step="0.1">
+              <span>0:32</span>
+            </div>
+            <span role="alert"></span>
+          </div>
+        </div>
       </article>
-      <figcaption>Try a look
-        <button aria-label="Solstice, lilac" aria-pressed="true"></button>
-        <button aria-label="Lagoon, jade" aria-pressed="false"></button>
-        <button aria-label="Ember, tangerine" aria-pressed="false"></button>
+      <figcaption>Sample profile <span>·</span> Try a theme
+        <button aria-label="Lilac" aria-pressed="true"></button>
+        <button aria-label="Mint" aria-pressed="false"></button>
+        <button aria-label="Peach" aria-pressed="false"></button>
       </figcaption>
     </figure>
   </main>
@@ -54,6 +80,7 @@
     </nav>
   </footer>
 
+  <script src="/members/social-icons.js"></script>
   <script src="/members/showroom.js"></script>
 </body>
 </html>

@@ -1,33 +1,57 @@
 (() => {
   const figure = document.querySelector('figure');
-  const mesh = document.querySelector('#mesh');
-  const themes = [
-    ['Solstice', 'Making things after dark.', 'Afterglow', '#bb98ff'],
-    ['Lagoon', 'Field recordings from the coast.', 'Low tide', '#67e5cc'],
-    ['Ember', 'Film photos and road trips.', 'Golden hour', '#ff996f']
-  ];
-  for (let i = 0; i < 42; i++) {
-    const ring = document.createElementNS(mesh.namespaceURI, 'ellipse');
-    ring.setAttribute('rx', 227);
-    ring.setAttribute('ry', 90);
-    ring.setAttribute('transform', 'rotate(' + i * 3.7 + ') translate(10 0)');
-    mesh.append(ring);
+  const themes = figure.querySelectorAll('figcaption button');
+  themes.forEach(button => button.addEventListener('click', () => {
+    figure.dataset.theme = button.getAttribute('aria-label');
+    themes.forEach(theme => theme.setAttribute('aria-pressed', String(theme === button)));
+  }));
+
+  const { icon } = window.dimensionSocialIcons;
+  document.querySelector('.discord').prepend(icon('discord'));
+  const socials = figure.querySelectorAll('.socials button');
+  const handle = figure.querySelector('output');
+  socials.forEach(button => {
+    button.append(icon(button.dataset.platform));
+    button.addEventListener('click', () => {
+      const show = button.getAttribute('aria-expanded') === 'false';
+      socials.forEach(item => item.setAttribute('aria-expanded', String(show && item === button)));
+      handle.textContent = show ? button.dataset.handle : '';
+    });
+  });
+
+  const audio = figure.querySelector('audio');
+  const play = figure.querySelector('.play');
+  const position = figure.querySelector('input');
+  const elapsed = figure.querySelector('#elapsed');
+  const error = figure.querySelector('[role="alert"]');
+
+  play.addEventListener('click', async () => {
+    error.textContent = '';
+    if (!audio.paused) return audio.pause();
+    try {
+      await audio.play();
+    } catch (err) {
+      if (err.name !== 'AbortError') error.textContent = 'Couldn’t play the track. Try again.';
+    }
+  });
+
+  function updateButton() {
+    play.setAttribute('aria-label', audio.paused ? 'Play Afterglow' : 'Pause Afterglow');
+    play.querySelector('path').setAttribute('d', audio.paused
+      ? 'M6 4 20 12 6 20Z' : 'M5 4h5v16H5zM14 4h5v16h-5z');
   }
-  for (let i = 0; i < 23; i++) {
-    const bar = document.createElement('i');
-    bar.style.height = 4 + 17 * Math.sin(i * 5.2) ** 2 + 'px';
-    bar.style.animationDelay = -i / 7 + 's';
-    document.querySelector('#wave').append(bar);
+  audio.addEventListener('play', updateButton);
+  audio.addEventListener('pause', updateButton);
+
+  function updateTime() {
+    position.value = audio.currentTime;
+    position.style.setProperty('--progress', position.value / position.max * 100 + '%');
+    elapsed.textContent = '0:' + String(Math.floor(audio.currentTime)).padStart(2, '0');
+    position.setAttribute('aria-valuetext', elapsed.textContent);
   }
-  const buttons = figure.querySelectorAll('button');
-  buttons.forEach((button, index) => button.onclick = () => {
-    const [name, bio, track, color] = themes[index];
-    figure.style.setProperty('--tone', color);
-    figure.dataset.theme = index;
-    figure.querySelector('strong').textContent = name;
-    figure.querySelector('#slug').textContent = name.toLowerCase();
-    figure.querySelector('#bio').textContent = bio;
-    figure.querySelector('#song').textContent = track;
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  audio.addEventListener('timeupdate', updateTime);
+  position.addEventListener('input', () => {
+    audio.currentTime = Number(position.value);
+    updateTime();
   });
 })();

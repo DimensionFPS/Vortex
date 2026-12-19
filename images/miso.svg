@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#9576fd"/><stop offset="1" stop-color="#ffdaee"/>
+    </linearGradient>
+    <path id="star" d="M0-8Q1 0 7 0Q0 1 0 8Q-1 0-7 0Q0-1 0-8" fill="#fffbee"/>
+  </defs>
+  <rect width="120" height="120" fill="url(#sky)"/>
+  <use href="#star" x="51" y="21"/><use href="#star" x="106" y="42"/><use href="#star" x="10" y="60"/>
+  <g transform="rotate(-8 60 60)">
+    <path fill="#17132a" d="M22 120Q25 100 36 93Q12 84 19 60L23 54Q22 24 27 23L49 39Q60 36 72 39L94 23Q98 24 98 57Q113 83 85 94L99 120"/>
+    <path fill="#645286" d="M29 34L41 43L29 48ZM91 34L80 43L91 49Z"/>
+    <g fill="#fff6dc">
+      <ellipse cx="44" cy="66" rx="5" ry="9"/><ellipse cx="78" cy="66" rx="5" ry="9"/>
+    </g>
+    <g stroke="#ffadd5" fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M56 75q2 4 5 0q3 4 5 0M31 74l-2 3m7-3-2 3m53-3-2 3m7-3-2 3"/>
+    </g>
+    <path stroke="#16112b" stroke-width="3" fill="#9973fd" d="M30 90Q60 98 90 90Q98 97 90 103Q59 111 30 103Q22 98 30 90ZM75 105L91 102L110 119L85 128Z"/>
+    <use href="#star" x="64" y="100"/>
+  </g>
+</svg>
