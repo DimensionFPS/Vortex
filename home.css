@@ -1,7 +1,11 @@
 * { box-sizing:border-box }
 :root {
   color-scheme:dark;
-  --tone:#c1a4ff;
+  --lilac:#c1a4ff;
+  --mint:#78e6cd;
+  --peach:#ffa881;
+  --tone:var(--lilac);
+  --turn:0deg;
   font:16px/1.5 "Segoe UI",Arial,sans-serif;
   background:#09090e;
   color:#faf9ff;
@@ -53,10 +57,10 @@ section p { font-size:clamp(17px,1.5vw,21px); color:#b6b5c2; max-width:21em; mar
 
 figure {
   position:relative; isolation:isolate; width:min(100%,430px);
-  margin:auto; --turn:0deg;
+  margin:auto;
 }
-figure[data-theme="Mint"] { --tone:#78e6cd; --turn:-113deg }
-figure[data-theme="Peach"] { --tone:#ffa881; --turn:112deg }
+:root:has(input[value="mint"]:checked) { --tone:var(--mint); --turn:-113deg }
+:root:has(input[value="peach"]:checked) { --tone:var(--peach); --turn:112deg }
 article {
   overflow:hidden; border-radius:24px;
   background:color-mix(in srgb,var(--tone) 6%,#0d0d14);
@@ -93,20 +97,24 @@ output { font-size:14px }
 .play:hover { filter:brightness(1.15) }
 .play path { fill:currentColor; stroke-width:1 }
 .timeline { grid-column:1/-1; font-size:11px; font-variant-numeric:tabular-nums }
-input {
+.timeline input {
   appearance:none; min-width:0; flex:1; margin:0; height:24px; cursor:pointer;
   background:linear-gradient(to right,var(--tone) var(--progress,0%),#ffffff26 0) center / 100% 3px no-repeat;
 }
-input::-webkit-slider-thumb { appearance:none; width:10px; height:10px; background:var(--tone); border-radius:50% }
-input::-moz-range-thumb { width:10px; height:10px; background:var(--tone); border:none }
+.timeline input::-webkit-slider-thumb { appearance:none; width:10px; height:10px; background:var(--tone); border-radius:50% }
+.timeline input::-moz-range-thumb { width:10px; height:10px; background:var(--tone); border:none }
 [role=alert] { grid-column:1/-1; font-size:13px }
 [role=alert]:empty { display:none }
 figcaption { justify-content:center; margin-top:19px; font-size:13px; gap:7px }
-figcaption button { width:28px; height:28px; border:5px solid transparent; border-radius:50%; background:#c1a4ff; background-clip:padding-box }
-figcaption button:nth-of-type(2) { background-color:#78e6cd }
-figcaption button:last-child { background-color:#ffa881 }
-figcaption button[aria-pressed=true] { outline:1px solid white }
-figcaption button:focus-visible { outline:2px solid white; outline-offset:3px }
+figcaption input {
+  appearance:none; margin:0; cursor:pointer; width:36px; height:36px; border-radius:50%;
+  background:radial-gradient(circle, var(--swatch) 10px, transparent 11px);
+}
+figcaption input[value="lilac"] { --swatch:var(--lilac) }
+figcaption input[value="mint"] { --swatch:var(--mint) }
+figcaption input[value="peach"] { --swatch:var(--peach) }
+figcaption input:checked { outline:2px solid white; outline-offset:-4px }
+figcaption input:focus-visible { box-shadow:0 0 0 2px var(--tone) }
 footer { border-top:1px solid #ffffff16; font-size:13px }
 @media(max-width:800px) {
   main { grid-template-columns:100%; gap:44px; padding:42px 0 }
@@ -125,7 +133,7 @@ footer { border-top:1px solid #ffffff16; font-size:13px }
 }
 @media(max-width:370px) {
   .actions,.discord { font-size:14px }
-  figcaption { font-size:12px; gap:5px }
+  figcaption { font-size:12px; gap:3px }
   .player { padding-inline:10px; column-gap:8px }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }

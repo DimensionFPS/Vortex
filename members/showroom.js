@@ -1,11 +1,5 @@
 (() => {
   const figure = document.querySelector('figure');
-  const themes = figure.querySelectorAll('figcaption button');
-  themes.forEach(button => button.addEventListener('click', () => {
-    figure.dataset.theme = button.getAttribute('aria-label');
-    themes.forEach(theme => theme.setAttribute('aria-pressed', String(theme === button)));
-  }));
-
   const { icon } = window.dimensionSocialIcons;
   document.querySelector('.discord').prepend(icon('discord'));
   const socials = figure.querySelectorAll('.socials button');
