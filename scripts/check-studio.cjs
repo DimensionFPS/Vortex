@@ -28,10 +28,28 @@ const clientCode = async function(){
    check(!q('#member-profile').hidden,'profile visible '+q('#profile-status').textContent);
    check(q('#lite-mode').checked && q('#enter-profile').hidden,'lite mode');
    check(q('#member-profile .vortex-community'),'profile actions');
+   const player = window.dimensionMusicPlayer.prepare(q('#member-profile'),{audioVisualizer:false});
+   let plays=0;
+   player.audio.play=async()=>{plays++};
+   player.offerPlayback();
+   await player.switchTrack(Promise.resolve('/fixture1.mp3'));
+   check(plays===0,'lite autoplay');
+   await player.play();
+   await player.switchTrack(Promise.resolve('/fixture2.mp3'));
+   check(plays===2,'manual play and track change');
+   const next = window.dimensionMusicPlayer.prepare(q('#member-profile'),{audioVisualizer:false});
+   next.audio.play=async()=>{plays++};
+   next.offerPlayback();
+   await next.switchTrack(Promise.resolve('/fixture3.mp3'),true);
+   check(plays===3,'explicit album selection');
+   const volume=q('.member-music input');
+   volume.value='0';
+   volume.dispatchEvent(new Event('input'));
+   q('.member-music button').click();
+   check(Number(localStorage.getItem('vortex.volume'))>0,'restored volume persisted');
  }else if(location.pathname==='/sign-up/'){
    await new Promise(resolve=>setTimeout(resolve,150));
-   check(!q('#invite-key').required && q('#invite-key').hidden,'public signup');
-   check(q('#invite-form [data-challenge]'),'challenge widget');
+   check(q('#invite-key').required && !q('#invite-key').hidden && !q('#invite-form').hidden,'invite-only signup');
  }else if(q('input[name=theme]')){
  q('input[value=peach]').click();
  check(getComputedStyle(document.documentElement).getPropertyValue('--tone').trim()==='#ffa881','peach theme');
@@ -179,7 +197,7 @@ const server=http.createServer((req,res)=>{
  let s=fs.readFileSync(f,'utf8');
  if(p.endsWith('html')){
  if(req.url.endsWith('?startup')) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>('+fixture.toString()+')()</script><script defer data-startup src="$1"></script>');
- if(signup) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>window.dimensionMembersConfig={};window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}})}})};window.fetch=async()=>Response.json({siteKey:"test"});window.turnstile={render(node){node.dataset.challenge="true"}};document.head.append=node=>node.onload()</script><script defer src="$1"></script>');
+ if(signup) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>window.dimensionMembersConfig={};window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}})}})}</script><script defer src="$1"></script>');
  if(profile) s=s.replace('</head>','<script>localStorage.setItem("vortex.lite","yes");window.dimensionPublicProfileData={username:"solar",config:{},profile:Promise.resolve({name:"Solar",showComments:false,openingAnimation:"kon"})}</script></head>');
  if(!signup&&!req.url.endsWith('?startup')) s=s.replace(/<script defer src="\/members\/sign-in[^"]+"><\/script>/,'');
  s=s.replace('<head>','<head><script>window.err=[];onerror=(msg,file,line)=>err.push(msg+" at "+file+":"+line);onunhandledrejection=e=>err.push(String(e.reason))</script>').replace(/<script[^>]*src="(?:https:|\/members\/admin\.)[^>]*><\/script>/g,'').replace('</body>','<script>addEventListener("load",'+clientCode.toString()+')</script></body>');

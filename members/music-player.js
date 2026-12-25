@@ -260,14 +260,13 @@
     let lastVolume = audio.volume || .7;
     mute.addEventListener('click', () => {
       if (needsPlay) {
-        entered = true;
-        if (!audio.src) return;
         play();
         return;
       }
       if (!audio.volume) {
         audio.volume = lastVolume;
         slider.value = String(lastVolume);
+        try { localStorage.setItem('vortex.volume',slider.value); } catch {}
         audio.muted = false;
       } else audio.muted = !audio.muted;
       mute.setAttribute('aria-pressed', String(audio.muted));
@@ -288,6 +287,9 @@
     }
 
     function play() {
+      // Now Playing and the navigation button both opt into future track changes.
+      entered = true;
+      if (!audio.src) return Promise.resolve(false);
       const current = selection;
       controls.hidden = waitingForReveal;
       visual.resume();
@@ -313,7 +315,8 @@
     audio.addEventListener('error', playError);
     return {
       audio, play,
-      async switchTrack(source) {
+      async switchTrack(source, userSelected = false) {
+        if (userSelected) entered = true;
         const current = ++selection;
         unavailable = false;
         audio.pause();

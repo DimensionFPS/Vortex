@@ -34,24 +34,6 @@
   }
 
   if (authPage) showAuthPage(path === '/sign-up');
-  if (authPage) fetch('/api/member-credentials',{cache:'no-store'}).then(r => r.json()).then(({siteKey}) => {
-    if (!siteKey) return;
-    document.getElementById('show-sign-up').parentElement.firstChild.textContent = 'New to Vortex? ';
-    if (path !== '/sign-up') return;
-    const key = document.getElementById('invite-key');
-    key.required = false;
-    key.hidden = true;
-    key.value = '';
-    key.labels[0].hidden = true;
-    document.querySelector('.member-access-intro p').textContent = 'Choose a username and password.';
-    const widget = document.createElement('div');
-    signUp.querySelector('button[type=submit],button:not([type])').before(widget);
-    const loader = document.createElement('script');
-    loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    loader.onload = () => window.turnstile.render(widget,{sitekey:siteKey,action:'signup',size:'flexible'});
-    loader.onerror = () => { authStatus.textContent = 'Verification unavailable. Reload to retry.'; };
-    document.head.append(loader);
-  }).catch(() => {});
   document.getElementById('show-sign-up').href = withReturnTo('/sign-up/');
   document.getElementById('show-sign-in').href = withReturnTo('/sign-in/');
 
@@ -191,7 +173,6 @@
     const response = await fetch('/api/member-credentials', {
       method: 'POST', headers, body: JSON.stringify({
         action, username, password,
-        challenge: action === 'signup' ? new FormData(signUp).get('cf-turnstile-response') : undefined,
         inviteKey: action === 'signup' ? document.getElementById('invite-key').value.trim() : undefined
       })
     });
@@ -226,7 +207,6 @@
       if (action) {
         const message = await saveCredentials(action, username, password);
         if (message) {
-          if (action === 'signup') window.turnstile?.reset();
           authStatus.textContent = message;
           return;
         }

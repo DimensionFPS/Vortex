@@ -124,7 +124,7 @@
       const response = draft ? await fetch(previewMedia('avatar', cover))
         : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
       return response.ok ? response.blob() : null;
-    }, song => music.switchTrack(loadTrack(song.track)), { appearance: profile.musicAlbum?.appearance });
+    }, song => music.switchTrack(loadTrack(song.track), true), { appearance: profile.musicAlbum?.appearance });
     const header = container.querySelector('.member-profile-header');
     if (albumView) header.append(albumView);
     const preference = document.getElementById('lite-preference');

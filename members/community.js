@@ -35,16 +35,17 @@
       });
       box.append(bookmark);
     }
-    box.append(button(reference ? 'Report comment' : 'Report profile', async () => {
+    const report = button(reference ? 'Report comment' : 'Report profile', async () => {
       const detail = prompt('What should the Vortex owner review? Use 3–500 characters.')?.trim();
       if (!detail) return;
       if (detail.length < 3 || detail.length > 500) throw Error('Use 3–500 characters.');
       await rpc('vortex_community', {action:'report', reference, detail});
-      box.replaceChildren(el('summary','Report submitted'));
-    }));
+      report.replaceWith(el('span','Report submitted'));
+    });
+    box.append(report);
     if (subject) box.append(button('Block @' + subject, async () => {
       if (!confirm('Block comments between you and @' + subject + ' and hide each other in Explore? Public links still work.')) return;
-      await rpc('vortex_community', {action:'block', subject});
+      await rpc('vortex_community', {action:'block', subject, reference});
       location.reload();
     }));
     parent.append(box);
@@ -52,8 +53,8 @@
   function editor(client) {
     const host = document.getElementById('community-settings');
     if (!host) return;
-    const rpc = async (action, subject) => {
-      const {data,error} = await client.rpc('vortex_community', {action,subject});
+    const rpc = async (action, subject, reference) => {
+      const {data,error} = await client.rpc('vortex_community', {action,subject,reference});
       if (error) throw error;
       if (!data) throw Error('Community tools require a connected member account.');
       return data;
@@ -90,13 +91,19 @@
       }
       const directory = el('div');
       content.append(button('Explore members',async () => {
-        const users = await rpc('explore');
-        directory.replaceChildren();
-        if (!users.length) return directory.append(el('p','No members listed yet.'));
-        directory.append(button('Random profile', () => {
-          location.assign('/'+encodeURIComponent(users[Math.floor(Math.random()*users.length)].username));
-        }));
-        users.forEach(user => directory.append(link(user.username,user.name)));
+        async function page(offset) {
+          const users = await rpc('explore',undefined,offset);
+          directory.replaceChildren();
+          if (offset) directory.append(button('Previous',()=>page(offset-60)));
+          if (!users.length) return directory.append(el('p',offset ? 'End of directory.' : 'No members listed yet.'));
+          directory.append(button('Random profile', async () => {
+            const [user] = await rpc('random');
+            if (user) location.assign('/'+encodeURIComponent(user.username));
+          }));
+          users.forEach(user => directory.append(link(user.username,user.name)));
+          if (users.length===60) directory.append(button('Next',()=>page(offset+60)));
+        }
+        await page(0);
       }),directory);
     }
     host.ontoggle = () => {
@@ -114,7 +121,8 @@
       if (!reports?.length) list.append(el('p','No open reports.'));
       for (const item of reports || []) {
         const row = el('section');
-        row.append(link(item.username),el('p',new Date(item.created).toLocaleString()),el('p',item.reason));
+        if (item.is_comment) row.append(el('strong',item.author_handle ? 'Comment by @'+item.author_handle : 'Comment author unavailable'));
+        row.append(el('p',item.is_comment ? 'Posted on' : 'Reported profile'),link(item.username),el('p',new Date(item.created).toLocaleString()),el('p',item.reason));
         const decision = (label,action) => button(label,async () => {
           if (!confirm(label+' and close this report?')) return;
           await rpc('vortex_community',{action,reference:item.id});
