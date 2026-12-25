@@ -121,6 +121,7 @@
       if (error) throw new Error('Could not check your sign-in. Try again.');
       token = data.session?.access_token;
     }
+    if (name === 'vortex_community' && !token) throw Error('Sign in to report or block a member.');
     const headers = { apikey: config.publishableKey, 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(config.url + '/rest/v1/rpc/' + name, {
@@ -129,7 +130,7 @@
     });
     if (!response.ok) {
       const issue = await response.json().catch(() => ({}));
-      throw new Error(['22023', '42501'].includes(issue.code) && issue.message
+      throw new Error(['22023', '42501', 'P0001'].includes(issue.code) && issue.message
         ? issue.message : 'Could not reach comments. Try again.');
     }
     return response.status === 204 ? null : response.json();
@@ -242,6 +243,7 @@
       const text = document.createElement('p');
       text.textContent = comment.body;
       item.append(meta, text);
+      if (!preview && comment.id) window.vortexCommunity.actions(item,rpc,comment.author_username,comment.id);
       return item;
     }
 
@@ -326,5 +328,5 @@
     return section;
   }
 
-  window.dimensionProfileComments = { render, applyAppearance, editor };
+  window.dimensionProfileComments = { render, applyAppearance, editor, rpc };
 })();

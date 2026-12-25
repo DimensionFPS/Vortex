@@ -1,0 +1,138 @@
+(() => {
+  const el = (tag, text = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  };
+  function button(text, action) {
+    const b = el('button', text);
+    b.type = 'button';
+    b.onclick = async () => {
+      b.disabled = true;
+      try { await action(); }
+      catch (error) { window.alert(error.message || 'Please try again.'); }
+      finally { b.disabled = false; }
+    };
+    return b;
+  }
+  function panel(title) {
+    const box = el('details');
+    box.className = 'editor-disclosure vortex-community';
+    box.append(el('summary', title));
+    return box;
+  }
+  function link(username, name) {
+    const a = el('a', (name ? name + ' · ' : '') + '@' + username);
+    a.href = '/' + encodeURIComponent(username);
+    return a;
+  }
+  function actions(parent, rpc, subject, reference) {
+    const box = panel(reference ? 'Safety' : 'Save or report profile');
+    if (!reference) {
+      const bookmark = button('Save privately',async () => {
+        await rpc('vortex_community',{action:'bookmark'});
+        bookmark.textContent = 'Saved in Privacy & Explore';
+      });
+      box.append(bookmark);
+    }
+    box.append(button(reference ? 'Report comment' : 'Report profile', async () => {
+      const detail = prompt('What should the Vortex owner review? Use 3–500 characters.')?.trim();
+      if (!detail) return;
+      if (detail.length < 3 || detail.length > 500) throw Error('Use 3–500 characters.');
+      await rpc('vortex_community', {action:'report', reference, detail});
+      box.replaceChildren(el('summary','Report submitted'));
+    }));
+    if (subject) box.append(button('Block @' + subject, async () => {
+      if (!confirm('Block comments between you and @' + subject + ' and hide each other in Explore? Public links still work.')) return;
+      await rpc('vortex_community', {action:'block', subject});
+      location.reload();
+    }));
+    parent.append(box);
+  }
+  function editor(client) {
+    const host = document.getElementById('community-settings');
+    if (!host) return;
+    const rpc = async (action, subject) => {
+      const {data,error} = await client.rpc('vortex_community', {action,subject});
+      if (error) throw error;
+      if (!data) throw Error('Community tools require a connected member account.');
+      return data;
+    };
+    const content = el('div');
+    host.replaceChildren(el('summary','Privacy & Explore'),content);
+    async function load() {
+      const state = await rpc('settings');
+      content.replaceChildren(el('p', 'Published links stay public. Explore is optional and only shows published profiles to members. Changes take effect immediately.'));
+      content.append(button(state.listed ? 'Remove me from Explore' : 'List me in Explore', async () => {
+        await rpc(state.listed ? 'unlist' : 'list');
+        await load();
+      }));
+      for (const user of state.blocked || []) content.append(button('Unblock @'+user, async () => {
+        await rpc('unblock',user);
+        await load();
+      }));
+      content.append(button('Download account summary',async () => {
+        const data = await rpc('export');
+        const a = el('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+        a.download = 'vortex-account.json';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      }));
+      if (state.bookmarks?.length) content.append(el('h4','Private bookmarks'));
+      for (const subject of state.bookmarks || []) {
+        const row = el('div');
+        row.append(link(subject),button('Forget',async () => {
+          await rpc('forget',subject);
+          await load();
+        }));
+        content.append(row);
+      }
+      const directory = el('div');
+      content.append(button('Explore members',async () => {
+        const users = await rpc('explore');
+        directory.replaceChildren();
+        if (!users.length) return directory.append(el('p','No members listed yet.'));
+        directory.append(button('Random profile', () => {
+          location.assign('/'+encodeURIComponent(users[Math.floor(Math.random()*users.length)].username));
+        }));
+        users.forEach(user => directory.append(link(user.username,user.name)));
+      }),directory);
+    }
+    host.ontoggle = () => {
+      if (host.open) load().catch(() => content.replaceChildren(el('p','Community tools unavailable. Reopen to retry.')));
+    };
+  }
+  function admin(dashboard, rpc) {
+    const box = panel('Moderation queue');
+    const list = el('div');
+    dashboard.prepend(box);
+    box.append(button('Refresh reports', load),list);
+    async function load() {
+      const {reports,suspended} = await rpc('vortex_community',{action:'queue'});
+      list.replaceChildren();
+      if (!reports?.length) list.append(el('p','No open reports.'));
+      for (const item of reports || []) {
+        const row = el('section');
+        row.append(link(item.username),el('p',new Date(item.created).toLocaleString()),el('p',item.reason));
+        const decision = (label,action) => button(label,async () => {
+          if (!confirm(label+' and close this report?')) return;
+          await rpc('vortex_community',{action,reference:item.id});
+          await load();
+        });
+        if (item.is_comment) row.append(el('blockquote',item.evidence),decision('Remove comment','remove'));
+        else row.append(decision('Suspend Explore listing','delist'));
+        row.append(decision('Dismiss','dismiss'));
+        list.append(row);
+      }
+      for (const subject of suspended || []) list.append(button('Allow @'+subject+' to opt in again',async () => {
+        await rpc('vortex_community',{action:'restore',subject});
+        await load();
+      }));
+    }
+    box.ontoggle = () => {
+      if (box.open) load().catch(() => list.replaceChildren(el('p','Unable to load reports. Try refreshing.')));
+    };
+  }
+  window.vortexCommunity = {actions,editor,admin};
+})();

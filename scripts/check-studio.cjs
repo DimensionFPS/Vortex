@@ -24,9 +24,17 @@ const clientCode = async function(){
  try{
  const ids=Array.from(document.querySelectorAll('[id]'),e=>e.id);
  check(ids.length===new Set(ids).size,'duplicate '+ids.filter((e,i)=>ids.indexOf(e)!==i));
- if(q('#mesh')){
- q('figcaption button:last-child').click();
- check(q('strong').textContent==='Ember','theme');
+ if(location.pathname==='/solar'){
+   check(!q('#member-profile').hidden,'profile visible '+q('#profile-status').textContent);
+   check(q('#lite-mode').checked && q('#enter-profile').hidden,'lite mode');
+   check(q('#member-profile .vortex-community'),'profile actions');
+ }else if(location.pathname==='/sign-up/'){
+   await new Promise(resolve=>setTimeout(resolve,150));
+   check(!q('#invite-key').required && q('#invite-key').hidden,'public signup');
+   check(q('#invite-form [data-challenge]'),'challenge widget');
+ }else if(q('input[name=theme]')){
+ q('input[value=peach]').click();
+ check(getComputedStyle(document.documentElement).getPropertyValue('--tone').trim()==='#ffa881','peach theme');
  }else if(q('#achievement-admin')){
  let calls=[];
  window.vortexRewards.admin(async (name,{op,payload})=>{calls.push({op,payload});return {items:[item],effects:item.effects}});
@@ -146,6 +154,16 @@ const clientCode = async function(){
  q('#pick-setting').click();q('#profile-preview .member-profile-name').click();
  check(q('#profile-form').dataset.view==='profile-settings','pick');
  q('#compact-preview').click();check(q('.compact'),'phone');
+ q('#tablet-preview').click();check(q('.tablet')&&!q('.compact'),'tablet');
+ q('#tablet-preview').click();check(!q('.tablet'),'desktop');
+ check(q('#contrast-check').textContent.includes(':1'),'contrast');
+ window.prompt=()=> 'test look';
+ q('#look-save').click();
+ check(q('#saved-looks button')?.textContent==='test look','save style');
+ const beforeShuffle=color.value;
+ q('#look-shuffle').click();
+ q('#saved-looks button').click();
+ check(color.value===beforeShuffle,'restore style');
  }
  check(innerWidth>=document.documentElement.scrollWidth,'overflow '+document.documentElement.scrollWidth);
  }catch(e){window.err.push(e.stack)}
@@ -153,20 +171,25 @@ const clientCode = async function(){
 };
 const server=http.createServer((req,res)=>{
  let p=req.url.split('?')[0];if(!/^\/[\w.\/-]+$/.test(p)||p.includes('..'))return res.end();
+ const signup=p==='/sign-up/', profile=p==='/solar';
+ if(signup)p='/sign-up/index.html';
+ if(profile)p='/members/profile.html';
  let f='dist'+p;
  if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.end();
  let s=fs.readFileSync(f,'utf8');
  if(p.endsWith('html')){
  if(req.url.endsWith('?startup')) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>('+fixture.toString()+')()</script><script defer data-startup src="$1"></script>');
- if(!req.url.endsWith('?startup')) s=s.replace(/<script defer src="\/members\/sign-in[^"]+"><\/script>/,'');
+ if(signup) s=s.replace('<script defer src="/members/config.js"></script>','').replace(/<script defer src="(\/members\/sign-in[^"]+)"><\/script>/,'<script>window.dimensionMembersConfig={};window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}})}})};window.fetch=async()=>Response.json({siteKey:"test"});window.turnstile={render(node){node.dataset.challenge="true"}};document.head.append=node=>node.onload()</script><script defer src="$1"></script>');
+ if(profile) s=s.replace('</head>','<script>localStorage.setItem("vortex.lite","yes");window.dimensionPublicProfileData={username:"solar",config:{},profile:Promise.resolve({name:"Solar",showComments:false,openingAnimation:"kon"})}</script></head>');
+ if(!signup&&!req.url.endsWith('?startup')) s=s.replace(/<script defer src="\/members\/sign-in[^"]+"><\/script>/,'');
  s=s.replace('<head>','<head><script>window.err=[];onerror=(msg,file,line)=>err.push(msg+" at "+file+":"+line);onunhandledrejection=e=>err.push(String(e.reason))</script>').replace(/<script[^>]*src="(?:https:|\/members\/admin\.)[^>]*><\/script>/g,'').replace('</body>','<script>addEventListener("load",'+clientCode.toString()+')</script></body>');
  }
  res.setHeader('Content-Type',p.endsWith('html')?'text/html; charset=utf-8':p.endsWith('js')?'text/javascript':'text/css');res.end(s);
 });
 server.listen(0,'127.0.0.1',async()=>{
  const demos = fs.existsSync('dist/members/editor-demo.html') ? [['members/editor-demo',1280],['members/editor-demo',390]] : [];
- for(const [page,width] of [...demos,['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
- await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
+ for(const [page,width] of [...demos,['solar',390],['sign-up/',390],['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(['solar','sign-up/'].includes(page)?page:page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
  const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
  if(err||verdict!=='[]') process.exitCode=1;
  console.log(page,width,err?.message||verdict);done()}));

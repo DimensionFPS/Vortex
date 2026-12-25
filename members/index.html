@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Vortex is an invite-only member profile and link-sharing app. Create a public profile and connect the social accounts you want to share.">
+  <meta name="description" content="Vortex is a member profile and link-sharing app. Create a public profile and connect the social accounts you want to share.">
   <title>Vortex | Member Profiles</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/images/vortex-favicon-32.png">
   <link rel="stylesheet" href="/members/members.css">
@@ -23,6 +23,7 @@
   <script defer src="/members/social-editor.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script defer src="/members/music-upload.js"></script>
+  <script defer src="/members/community.js"></script>
   <script defer src="/members/profile-comments.js"></script>
   <script defer src="/members/sections-editor.js"></script>
   <script defer src="/members/music-player.js"></script>
@@ -47,7 +48,7 @@
       <div class="member-access-copy">
         <div class="member-access-intro">
           <h1>Build your Vortex profile.</h1>
-          <p>Vortex is an invite-only app for building a public profile with your links, music, and verified social accounts.</p>
+          <p>Vortex is an app for building a public profile with your links, music, and verified social accounts.</p>
         </div>
         <p id="status" role="status" aria-live="polite"></p>
         <button id="retry-member-access" type="button" hidden>Retry loading editor</button>
@@ -294,6 +295,25 @@
                 <div class="section-arrange-list" aria-describedby="arrange-sections-help"></div>
                 <span class="section-arrange-status" role="status"></span>
               </details>
+              <details class="editor-disclosure">
+                <summary>Profile checks</summary>
+                <p id="upload-weight"></p>
+                <p id="contrast-check"></p>
+                <p>Press Ctrl or Command + S to save a draft. Press / to search settings.</p>
+              </details>
+              <details class="editor-disclosure">
+                <summary>Style library</summary>
+                <p>Save up to 12 looks per account on this device. Exports include appearance settings only. Use Undo to reverse a change.</p>
+                <div class="profile-extra-actions">
+                  <button type="button" id="look-save">Save look</button>
+                  <button type="button" id="look-export">Export JSON</button>
+                  <button type="button" id="look-import">Import JSON</button>
+                  <button type="button" id="look-shuffle">Shuffle colors</button>
+                </div>
+                <div id="saved-looks"></div>
+                <p id="look-message" role="status"></p>
+              </details>
+              <details id="community-settings" class="editor-disclosure vortex-community"><summary>Privacy &amp; Explore</summary></details>
               <label class="member-comments-toggle"><input id="show-comments" type="checkbox" checked> Show comments section</label>
               <details class="profile-section-appearance editor-disclosure" id="comment-appearance">
                 <summary>Comments appearance</summary>
@@ -403,6 +423,7 @@
                   <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Profile photo" aria-describedby="avatar-status avatar-help">
                 </label>
                 <div class="editor-media-footer">
+                  <label><input id="optimize-photo" type="checkbox" checked> Optimize large JPGs on upload</label>
                   <small id="avatar-help">JPG, PNG, WebP, or GIF · up to 5 MB</small>
                   <button id="remove-avatar" type="button" hidden>Remove photo</button>
                 </div>
@@ -612,6 +633,7 @@
           </fieldset>
           <aside class="editor-preview" aria-labelledby="preview-title">
             <h3 id="preview-title" tabindex="-1">Live preview
+              <button type="button" id="tablet-preview" aria-pressed="false">Tablet</button>
               <button type="button" id="compact-preview" aria-pressed="false">Phone</button>
               <button type="button" id="pick-setting" aria-pressed="false">Pick element</button>
               <button id="preview-music" type="button" hidden>Play preview music</button>

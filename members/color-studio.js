@@ -13,6 +13,8 @@
       <label>Hex <input aria-label="Hex color" class="tone-code" maxlength="7" autocomplete="off" spellcheck="false"></label>
     </div>
     <div class="tone-palette" role="group" aria-label="Quick colors"></div>
+    <div class="tone-palette avatar-swatches" role="group" aria-label="From profile photo"></div>
+    <footer><button type="button" data-default>Default</button><button type="button" data-copy>Copy</button><button type="button" data-paste>Paste</button></footer>
     <footer><button type="button" data-cancel>Cancel</button><button type="button" data-done>Done</button></footer>`;
   document.body.append(panel);
   const get = s => panel.querySelector(s);
@@ -78,6 +80,34 @@
     original.style.background=start;
     get('#color-title').textContent=field.getAttribute('aria-label') || field.labels?.[0]?.firstChild?.textContent?.trim() || 'Choose color';
     choose(start);
+    const swatches = get('.avatar-swatches');
+    swatches.replaceChildren();
+    const photo = document.getElementById('avatar-thumbnail');
+    if (photo?.naturalWidth && !photo.hidden) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 36;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(photo,0,0,36,36);
+        const pixels = ctx.getImageData(0,0,36,36).data;
+        const counts = new Map();
+        for (let i=0;i<pixels.length;i+=4) {
+          if (pixels[i+3]<160) continue;
+          const key = '#'+Array.from(pixels.slice(i,i+3),n=>(Math.round(n/51)*51).toString(16).padStart(2,'0')).join('');
+          counts.set(key,(counts.get(key)||0)+1);
+        }
+        for (const [code] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,8)) {
+          const swatch = document.createElement('button');
+          swatch.type='button';
+          swatch.title='Photo · '+code;
+          swatch.setAttribute('aria-label',swatch.title);
+          swatch.style.background=code;
+          swatch.onclick=()=>choose(code);
+          swatches.append(swatch);
+        }
+      } catch { /* Keep the standard palette when a photo cannot be sampled. */ }
+    }
+    get('[data-default]').disabled = !/^#[0-9a-f]{6}$/i.test(field.defaultValue);
     panel.showModal();
     place();
     plane.focus({preventScroll:true});
@@ -114,6 +144,15 @@
   hex.onfocus=()=>hex.select();
   hex.onkeydown=event=>{ if(event.key==='Enter') finish(true); };
   original.onclick=()=>choose(start);
+  let copied;
+  get('[data-default]').onclick=()=>choose(target.defaultValue);
+  get('[data-paste]').disabled=true;
+  get('[data-copy]').onclick=()=>{
+    copied=encode();
+    get('[data-paste]').disabled=false;
+    get('[data-paste]').style.borderBottom='4px solid '+copied;
+  };
+  get('[data-paste]').onclick=()=>choose(copied);
   for(const code of ['#ffffff','#11111b','#aa86ff','#708bff','#4fd9ce','#ffc075','#ff7999','#f2a4f4']) {
     const swatch=document.createElement('button');
     swatch.type='button';

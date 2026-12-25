@@ -65,6 +65,20 @@
       return;
     }
 
+    const mode = document.getElementById('lite-mode');
+    let lite = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
+    try { lite ||= localStorage.getItem('vortex.lite') === 'yes'; } catch {}
+    mode.hidden = false;
+    mode.checked = lite;
+    mode.onchange = () => {
+      try { localStorage.setItem('vortex.lite',mode.checked ? 'yes' : 'no'); } catch {}
+      location.reload();
+    };
+    if (lite) {
+      document.body.classList.add('vortex-lite');
+      Object.assign(profile,{background:null,backgroundEffect:'none',nameParticles:'none',
+        nameEffect:'none',cursorSettings:null,openingAnimation:'none',audioVisualizer:false});
+    }
     const profileNav = document.querySelector('.member-profile-nav');
     profileNav.querySelector('.member-profile-invite').hidden = profile.profileLayout?.showInvite === false;
     const album = window.dimensionMusicAlbum;
@@ -92,7 +106,7 @@
       return photoUrls.get(path);
     }
     window.dimensionProfile.render(container, profile, undefined, loadSectionPhoto);
-    document.title = profile.name + ' | Dimension';
+    document.title = profile.name + ' | Vortex';
     const kon = profile.openingAnimation === 'kon';
     const enter = document.getElementById('enter-profile');
     const view = window.dimensionProfile;
@@ -103,7 +117,7 @@
       if (profile.cursorSettings) window.dimensionCursor.player(document.body)(profile.cursorSettings);
     }
 
-    if (track || kon) container.hidden = true;
+    if (!lite && (track || kon)) container.hidden = true;
     const openFragment = window.dimensionProfileNavigation.setup(container, profile.profileLayout?.showSections);
     const music = track && window.dimensionMusicPlayer.prepare(container, profile);
     const albumView = album.render(songs, async cover => {
@@ -113,6 +127,14 @@
     }, song => music.switchTrack(loadTrack(song.track)), { appearance: profile.musicAlbum?.appearance });
     const header = container.querySelector('.member-profile-header');
     if (albumView) header.append(albumView);
+    const preference = document.getElementById('lite-preference');
+    container.append(preference);
+    preference.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
+      mode.disabled = true;
+      preference.append(' (device setting)');
+    }
+    if (!draft) window.vortexCommunity.actions(container,window.dimensionProfileComments.rpc,username);
     if (music && profile.extras?.showNowPlaying === true) {
       window.dimensionMusicPlayer.nowPlaying(header, music.audio, albumView, songs, music.play);
     }
@@ -126,7 +148,9 @@
     }
     let entered = false;
 
+    const skip = document.getElementById('skip-entry');
     function revealProfile() {
+      skip.hidden = true;
       profileNav.inert = false;
       document.body.classList.remove('member-entry-active');
       container.hidden = false;
@@ -141,7 +165,15 @@
       profileNav.inert = true;
       document.body.classList.add('member-entry-active');
       enter.hidden = false;
+      skip.hidden = false;
+      skip.onclick = () => {
+        entered = true;
+        enter.hidden = true;
+        revealProfile();
+        music?.offerPlayback();
+      };
       enter.addEventListener('click', () => {
+        skip.hidden = true;
         enter.disabled = true;
         entered = true;
         if (kon) music?.start(true);
@@ -155,9 +187,10 @@
       }, { once: true });
     }
 
-    if (kon || track) {
+    if (!lite && (kon || track)) {
       showEntrance();
     } else {
+      if (lite) music?.offerPlayback();
       showCursor();
       openFragment();
     }

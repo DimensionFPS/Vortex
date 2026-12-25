@@ -5,6 +5,10 @@
     audio.preload = 'none';
     audio.loop = true;
     audio.volume = .7;
+    try {
+      const saved = localStorage.getItem('vortex.volume');
+      if (saved !== null && Number(saved) >= 0 && Number(saved) <= 1) audio.volume = Number(saved);
+    } catch {}
     return audio;
   }
 
@@ -248,14 +252,16 @@
     slider.min = '0';
     slider.max = '1';
     slider.step = '0.01';
-    slider.value = '.7';
+    slider.value = String(audio.volume);
     slider.setAttribute('aria-label', 'Music volume');
     controls.append(mute, slider);
     nav.prepend(controls);
 
-    let lastVolume = audio.volume;
+    let lastVolume = audio.volume || .7;
     mute.addEventListener('click', () => {
       if (needsPlay) {
+        entered = true;
+        if (!audio.src) return;
         play();
         return;
       }
@@ -269,6 +275,7 @@
     });
     slider.addEventListener('input', () => {
       audio.volume = Number(slider.value);
+      try { localStorage.setItem('vortex.volume',slider.value); } catch {}
       if (audio.volume) lastVolume = audio.volume;
       audio.muted = false;
       mute.setAttribute('aria-pressed', String(!audio.volume));
@@ -321,6 +328,14 @@
         }
         audio.src = url;
         return entered ? play() : true;
+      },
+      offerPlayback() {
+        if (unavailable) return;
+        controls.hidden = false;
+        needsPlay = true;
+        mute.setAttribute('aria-label','Play music');
+        mute.setAttribute('aria-pressed','true');
+        visual.attach(profile,settings);
       },
       start(quiet = false) {
         if (unavailable) return;

@@ -102,6 +102,92 @@
         }
       } finally { replaying = false; }
     }
+    const library = byId('saved-looks');
+    const message = byId('look-message');
+    const libraryKey = key && key + ':looks';
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    function changeLook(data) {
+      if (form.inert || controller.signal.aborted) return;
+      if (!data || data.version !== 1 || !data.style || Array.isArray(data.style) ||
+          typeof data.style !== 'object') throw Error('Select a Vortex style export.');
+      const safe = fields.filter(field=>Object.hasOwn(data.style,field.id) && canSet(field,data.style[field.id]));
+      if (!safe.length) throw Error('No compatible settings found.');
+      apply(Object.fromEntries(safe.map(field=>[field.id,data.style[field.id]])));
+      record();
+      message.textContent = 'Applied compatible settings. Review before publishing.';
+    }
+    const currentLook = () => ({version:1,style:snapshot()});
+    listen(byId('look-shuffle'),'click',()=>{
+      const colors = fields.filter(f=>f.type==='color' && !f.disabled);
+      changeLook({version:1,style:Object.fromEntries(colors.map(f=>[f.id,'#'+Math.floor(Math.random()*16777216).toString(16).padStart(6,'0')]))});
+    });
+    listen(byId('look-export'),'click',()=>{
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(currentLook(),null,2)],{type:'application/json'}));
+      a.download = 'vortex-style.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    });
+    listen(byId('look-import'),'click',()=>file.click());
+    listen(file,'change',async ()=>{
+      const chosen = file.files[0];
+      file.value = '';
+      if (!chosen) return;
+      try {
+        if (chosen.size > 32768) throw Error('Choose a style file under 32 KB.');
+        changeLook(JSON.parse(await chosen.text()));
+      } catch (e) {
+        if (!controller.signal.aborted) message.textContent = e instanceof SyntaxError ? 'Invalid JSON file.' : e.message;
+      }
+    });
+    function readLooks() {
+      const looks = JSON.parse(localStorage.getItem(libraryKey)||'[]');
+      if (!Array.isArray(looks)) throw Error('Invalid library');
+      return looks;
+    }
+    function renderLooks() {
+      library.replaceChildren();
+      if (!libraryKey) return;
+      const looks = readLooks();
+      for (const look of looks) {
+        const row = document.createElement('div');
+        const use = document.createElement('button');
+        const remove = document.createElement('button');
+        row.className = 'profile-extra-actions';
+        use.type = remove.type = 'button';
+        use.textContent = look.name;
+        remove.textContent = 'Delete';
+        use.onclick = () => {
+          try { changeLook(look); } catch(e) { message.textContent = e.message; }
+        };
+        remove.onclick = () => {
+          if (!confirm('Delete this saved look?')) return;
+          try {
+            localStorage.setItem(libraryKey,JSON.stringify(readLooks().filter(entry=>entry.id!==look.id)));
+            renderLooks();
+          } catch { message.textContent = 'Unable to update this library.'; }
+        };
+        row.append(use,remove);
+        library.append(row);
+      }
+    }
+    byId('look-save').disabled = !libraryKey;
+    message.textContent = '';
+    listen(byId('look-save'),'click',()=>{
+      const name = prompt('Name this look')?.trim().slice(0,40);
+      if (!name) return;
+      try {
+        const looks = readLooks();
+        if (looks.length >= 12) { message.textContent = 'Delete a look first. This device stores 12.'; return; }
+        looks.unshift({...currentLook(),name,id:crypto.randomUUID()});
+        localStorage.setItem(libraryKey,JSON.stringify(looks));
+        renderLooks();
+        message.textContent = 'Saved on this device.';
+      } catch { message.textContent = 'Unable to save on this device.'; }
+    });
+    try { renderLooks(); } catch { message.textContent = 'Saved looks unavailable.'; }
     function move(from,to) {
       if (!from.length || form.inert) return;
       to.push({data:last});

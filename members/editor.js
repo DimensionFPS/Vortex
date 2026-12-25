@@ -220,7 +220,40 @@
   const pick = document.getElementById('pick-setting');
   const compact = document.getElementById('compact-preview');
   const canvas = editor.querySelector('.editor-preview-content');
-  compact.onclick = () => compact.setAttribute('aria-pressed', String(canvas.classList.toggle('compact')));
+  const tablet = document.getElementById('tablet-preview');
+  for (const [button,size,other,otherSize] of [[compact,'compact',tablet,'tablet'],[tablet,'tablet',compact,'compact']]) {
+    button.onclick = () => {
+      canvas.classList.remove(otherSize);
+      other.setAttribute('aria-pressed','false');
+      button.setAttribute('aria-pressed',String(canvas.classList.toggle(size)));
+    };
+  }
+  document.addEventListener('keydown',event => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's' || event.altKey ||
+        editor.hidden || !state || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    if (!form.inert && !event.repeat) form.requestSubmit(form.querySelector('[value="draft"]'));
+  });
+  function checks() {
+    const files = Array.from(form.querySelectorAll('input[type=file]')).flatMap(field=>Array.from(field.files));
+    const mb = files.reduce((n,file)=>n+file.size,0)/1e6;
+    document.getElementById('upload-weight').textContent = 'Selected files before optimization: '+mb.toFixed(2)+' MB'+
+      (mb>5 ? ' · Large uploads may load slowly on mobile.' : '');
+    const luminance = id => {
+      const [r,g,b] = document.getElementById(id).value.slice(1).match(/../g).map(pair=>{
+        const n = parseInt(pair,16)/255;
+        return n<=.04045 ? n/12.92 : ((n+.055)/1.055)**2.4;
+      });
+      return .2126*r+.7152*g+.0722*b;
+    };
+    const a=luminance('anilist-title-background'), b=luminance('anilist-title-color');
+    const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    document.getElementById('contrast-check').textContent='AniList title contrast: '+ratio.toFixed(1)+':1'+
+      (ratio<4.5 ? ' · Increase contrast for easier reading.' : '');
+  }
+  form.addEventListener('input',checks);
+  form.addEventListener('toggle',checks,true);
+  checks();
   pick.onclick = () => pick.setAttribute('aria-pressed', String(canvas.classList.toggle('picking')));
   const targets = [
     ['.member-badges','badge-showcase-enabled'], ['.member-avatar,.member-avatar-ring','avatar'],
@@ -606,6 +639,7 @@
   }
 
   async function open(client, hasDiscord, profile, userId) {
+    window.vortexCommunity.editor(client);
     const current = { client, profile: null, removeAvatar: false, removeTrack: false };
     state = current;
     try {
@@ -737,6 +771,22 @@
     updateEntryPreview();
     entryBackground.focus();
   });
+
+  async function optimizePhoto(file) {
+    if (!file || file.type !== 'image/jpeg' || file.size < 300000 || !document.getElementById('optimize-photo').checked) return file;
+    let image;
+    try {
+      image = await createImageBitmap(file);
+      const scale = Math.min(1,1024/Math.max(image.width,image.height));
+      const output = document.createElement('canvas');
+      output.width = Math.max(1,Math.round(image.width*scale));
+      output.height = Math.max(1,Math.round(image.height*scale));
+      output.getContext('2d').drawImage(image,0,0,output.width,output.height);
+      const blob = await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',.88));
+      return blob?.size && blob.size < file.size ? blob : file;
+    } catch { return file; }
+    finally { image?.close(); }
+  }
 
   function selectedPhoto() {
     const file = fileInput.files[0];
@@ -934,7 +984,7 @@
       if (!details && action !== 'unpublish') return;
       form.inert = true;
       status.textContent = 'Saving…';
-      const file = details && selectedPhoto();
+      const file = details && await optimizePhoto(selectedPhoto());
       const track = details && trackInput.files[0];
       if (track) await window.dimensionMusicUpload.checkFile(track);
       if (file) {

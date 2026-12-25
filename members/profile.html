@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Member profile | Dimension</title>
+  <title>Member profile | Vortex</title>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/public-profile-data.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/images/vortex-favicon-32.png">
@@ -22,6 +22,7 @@
   <script defer src="/members/music-player.js"></script>
   <script defer src="/members/music-album.js"></script>
   <script defer src="/members/profile-extras.js"></script>
+  <script defer src="/members/community.js"></script>
   <script defer src="/members/profile-comments.js"></script>
   <script defer src="/members/public-profile.js"></script>
   <link rel="stylesheet" href="/members/studio.css">
@@ -37,6 +38,8 @@
     <p id="profile-status" role="status"></p>
     <button id="retry-profile" type="button" hidden>Retry</button>
     <div class="member-profile-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
+    <button type="button" id="skip-entry" hidden>Skip intro · no autoplay</button>
+    <label id="lite-preference" hidden><input type="checkbox" id="lite-mode"> Lite mode · fewer effects and no autoplay</label>
     <button id="enter-profile" class="member-entry member-entry-surface" type="button" hidden><span>click to enter...</span></button>
     <article class="member-profile" id="member-profile" hidden aria-label="Member profile"></article>
     <noscript>

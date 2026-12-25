@@ -143,3 +143,12 @@ body:has(#editor:not([hidden])) {
   .member-profile .member-featured-link::after { transition:transform .2s,background .2s }
   .member-profile .member-featured-link:hover::after { transform:translate(1px,-2px); background:#ffffff24 }
 }
+
+#editor .editor-preview-content.tablet { width:min(768px,100%); margin:auto; outline:1px solid #776c8a; border-radius:12px }
+#editor #preview-title { flex-wrap:wrap }
+@media(max-width:700px){
+  #editor :is(button,summary,select) {min-height:44px}
+  #editor :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select) {font-size:16px}
+  #editor #preview-title #compact-preview {font-size:12px}
+  #editor .editor-media-footer {flex-wrap:wrap}
+}

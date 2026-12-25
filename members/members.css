@@ -1491,3 +1491,13 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 .member-now-playing input { width: 100%; min-height: 22px; accent-color: #cbb5ff; }
 .member-now-playing button { min-height: 36px; padding: 3px 8px; font-size: .78rem; }
 .member-draft-notice { margin: 0 auto 12px; font-size: .82rem; font-weight: 650; }
+
+.vortex-community { color:#ece8fa; text-align:left; font: 14px/1.5 system-ui; padding:10px 14px; background:#191622; border:1px solid #453b56; border-radius:14px; overflow-wrap:anywhere; margin:10px 0; }
+.vortex-community summary { cursor:pointer; font-weight:600; padding:6px 0 }
+.vortex-community button,.vortex-community a { display:inline-flex; align-items:center; color:#ede6ff; background:#362b4d; border:1px solid #61517b; border-radius:10px; margin:4px; padding:8px 12px; min-height:44px; cursor:pointer }
+.vortex-community :is(button,a):hover { background:#57417c }
+.vortex-community section { border-bottom:1px solid #453b56; padding-block:12px }
+
+#skip-entry {position:fixed; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:60; border:1px solid #877497; border-radius:24px; background:#1a1525; color:white; padding:12px 18px; white-space:nowrap; cursor:pointer}
+#lite-preference {font:14px system-ui; color:#eee; background:#191622; padding:12px; border-radius:12px; margin:12px auto}
+.vortex-lite *, .vortex-lite *::before, .vortex-lite *::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}

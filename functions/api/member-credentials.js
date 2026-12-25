@@ -1,7 +1,7 @@
 const usernameFormat = /^[a-z0-9][a-z0-9_-]{2,23}$/;
 const uuidFormat = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const loginDomain = '@vortex.invalid';
-const maxRequestBytes = 2048;
+const maxRequestBytes = 4096;
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -56,16 +56,39 @@ async function authResponse(response) {
   return json({ error: 'Could not save these credentials. Check your details and try again.' }, 502);
 }
 
-async function createAccount(env, username, password, inviteKey) {
-  if (typeof inviteKey !== 'string' || !uuidFormat.test(inviteKey.trim())) {
-    return json({ error: 'Enter a valid invite key.' }, 400);
+function isOpen(env) {
+  return env.VORTEX_PUBLIC_SIGNUP === 'true' && Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
+}
+
+export function onRequestGet({env}) {
+  return json({siteKey: isOpen(env) ? env.TURNSTILE_SITE_KEY : null});
+}
+
+async function createAccount(env, username, password, inviteKey, challenge, request) {
+  let prepared;
+  if (isOpen(env) && !inviteKey) {
+    if (typeof challenge !== 'string' || !challenge || challenge.length > 2048)
+      return json({error:'Complete the verification and try again.'},400);
+    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method:'POST',
+      body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:challenge}),
+      signal:AbortSignal.timeout(8000)
+    });
+    const result = check.ok && await check.json();
+    if (!result.success || result.hostname !== new URL(request.url).hostname || result.action !== 'signup')
+      return json({error:'Verification failed. Please try again.'},403);
+    prepared = await supabase(env,'/rest/v1/rpc/vortex_public_signup',{method:'POST',body:{username}});
+  } else {
+    if (typeof inviteKey !== 'string' || !uuidFormat.test(inviteKey.trim())) {
+      return json({ error: 'Enter a valid invite key.' }, 400);
+    }
+    prepared = await supabase(env, '/rest/v1/rpc/dimension_prepare_password_signup', {
+      method: 'POST', body: { username, invite_key: inviteKey.trim() }
+    });
   }
-  const prepared = await supabase(env, '/rest/v1/rpc/dimension_prepare_password_signup', {
-    method: 'POST', body: { username, invite_key: inviteKey.trim() }
-  });
   if (!prepared.ok) return json({ error: 'Account registration is temporarily unavailable.' }, 503);
   const proof = await prepared.json();
-  if (!proof) return json({ error: 'This invite key is invalid, expired, or already used.' }, 403);
+  if (!proof) return json({ error: !inviteKey ? 'Choose a different username or try again later.' : 'This invite key is invalid, expired, or already used.' }, 403);
   const response = await supabase(env, '/auth/v1/admin/users', {
     method: 'POST',
     body: {
@@ -123,7 +146,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (body.action === 'signup') return await createAccount(env, username, password, body.inviteKey);
+    if (body.action === 'signup') return await createAccount(env, username, password, body.inviteKey, body.challenge, request);
     if (body.action === 'convert') return await convertAccount(request, env, username, password);
     return json({ error: 'Choose a valid account action.' }, 400);
   } catch {
