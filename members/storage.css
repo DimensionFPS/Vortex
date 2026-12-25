@@ -1,0 +1,31 @@
+.vault {color:#f2f2f7; background:#15151d; font:15px/1.5 system-ui,sans-serif; border:1px solid #34343f; border-radius:20px; padding:clamp(14px,3vw,28px); margin:16px 0; min-width:0}
+.vault * {box-sizing:border-box}
+.vault h2 {margin:0; font-size:clamp(19px,3.2vw,25px); letter-spacing:-.04em}
+.vault h3 {font-size:16px; margin:22px 0 12px}
+.vault button,.vault input {background:#242431; color:inherit; border:1px solid #424254; padding:10px 14px; border-radius:10px; font:inherit; font-size:14px; min-height:42px}
+.vault input {background:#12121a; min-width:0; width:min(100%,320px)}
+.vault input[type=number] {width:108px}
+.vault button {cursor:pointer}
+.vault button:hover {border-color:#b9adff}
+.vault button:disabled {opacity:.6; cursor:wait}
+.vault button[aria-pressed=true],.vault .vault-save {background:#c5b4ff; color:#21163a; border-color:transparent; font-weight:650}
+.vault .vault-delete {color:#ffb1ba}
+.vault .vault-note,.vault small {display:block; font-size:13px; color:#b3afc4; overflow-wrap:anywhere}
+.vault .vault-alert {color:#ffcd8f}
+.vault-line,.vault-tabs,.vault-row {display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:8px}
+.vault-tabs {justify-content:flex-start; margin:22px 0 16px; gap:6px}
+.vault-row {display:grid; grid-template-columns: minmax(140px,1.4fr) 1fr 1fr auto; padding:14px 0; border-bottom:1px solid #30303a; font-size:14px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.vault-row>* {min-width:0}
+.vault-cards {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+.vault-card {padding:16px; border-radius:14px; background:#21212d; border:1px solid #39384b; color:#c7c1d5}
+.vault-card:first-child {background:linear-gradient(115deg,#33294f,#222231); border-color:#5a4c77}
+.vault-card strong {display:block; font-size:clamp(22px,3vw,32px); letter-spacing:-.04em; color:#fff; margin:4px 0}
+.vault progress {width:100%; accent-color:#b8a2ff; display:block; margin-top:8px; height:9px}
+.vault label.vault-line {display:flex; flex-wrap:nowrap; overflow-wrap:anywhere; padding:6px 0}
+@media(max-width:690px){
+  .vault-cards,.vault-row {grid-template-columns:1fr}
+  .vault-card {padding:12px}
+  .vault .vault-tabs button {flex:1 1 42%; white-space:nowrap; padding:8px}
+  .vault-row {gap:4px}
+  .vault input {font-size:16px}
+}

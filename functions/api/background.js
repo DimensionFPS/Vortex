@@ -1,3 +1,5 @@
+import {reserve, release, StorageError} from '../_shared/storage.js';
+
 const assetPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|gif|mp4)$/;
 const profilePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
 const types = {
@@ -53,20 +55,6 @@ function validHeader(header, extension) {
     && !['avif', 'avis', 'heic', 'heix', 'mif1', 'msf1'].includes(String.fromCharCode(...header.subarray(8, 12)));
 }
 
-async function hasSpace(env, owner, authorization, target) {
-  const bucket = env.MEMBER_BACKGROUNDS;
-  const { objects, truncated } = await bucket.list({ prefix: owner + '/', limit: 7 });
-  if (objects.length < 6) return true;
-
-  const profile = target || await supabase(env, '/rest/v1/rpc/dimension_my_profile', authorization);
-  if (profile === undefined) return false;
-  const saved = new Set([profile?.draftBackground || profile?.draft?.background, profile?.publicBackground]);
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const expired = objects.filter(object => !saved.has(object.key) && object.uploaded.getTime() < cutoff);
-  if (expired.length) await bucket.delete(expired.map(object => object.key));
-  return !truncated && objects.length - expired.length < 6;
-}
-
 async function upload(request, env, authorization, target) {
   const contentType = request.headers.get('Content-Type');
   const type = Object.hasOwn(types, contentType) && types[contentType];
@@ -83,15 +71,18 @@ async function upload(request, env, authorization, target) {
   const header = await fileHeader(request);
   if (!validHeader(header, type.extension)) return fail('This file does not match the selected background format.', 415);
   const owner = target?.memberId || user.id;
-  if (!await hasSpace(env, owner, authorization, target)) {
-    return fail('Too many recent background uploads. Try again later.', 429);
-  }
   const asset = owner + '/' + crypto.randomUUID() + '.' + type.extension;
-  const stream = new FixedLengthStream(size);
-  await Promise.all([
-    request.body.pipeTo(stream.writable),
-    env.MEMBER_BACKGROUNDS.put(asset, stream.readable, { httpMetadata: { contentType } })
-  ]);
+  await reserve(env.MEMBER_BACKGROUNDS,asset,size);
+  try {
+    const stream = new FixedLengthStream(size);
+    await Promise.all([
+      request.body.pipeTo(stream.writable),
+      env.MEMBER_BACKGROUNDS.put(asset, stream.readable, { httpMetadata: { contentType } })
+    ]);
+  } finally {
+    // An interrupted release expires automatically and never double-counts an uploaded object.
+    await release(env.MEMBER_BACKGROUNDS,asset).catch(()=>{});
+  }
   return Response.json({ asset }, { headers: privateHeaders });
 }
 
@@ -191,7 +182,8 @@ export async function onRequest({ request, env }) {
         && await supabase(env, '/rest/v1/rpc/dimension_public_profile?profile_username=' + username);
     const allowed = authorization ? profile?.draft?.background === asset : profile?.background === asset;
     return allowed ? await serve(request, env.MEMBER_BACKGROUNDS, asset) : fail('Background not found.', 404);
-  } catch {
+  } catch (error) {
+    if (error instanceof StorageError) return fail(error.message,error.status);
     return fail('Could not access background storage. Try again.', 503);
   }
 }

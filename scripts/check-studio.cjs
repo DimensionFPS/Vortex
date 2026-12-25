@@ -54,6 +54,19 @@ const clientCode = async function(){
  q('input[value=peach]').click();
  check(getComputedStyle(document.documentElement).getPropertyValue('--tone').trim()==='#ffa881','peach theme');
  }else if(q('#achievement-admin')){
+ q('#owner-dashboard').hidden=false;
+ const fake={bytes:5000,allocated:5000,missing:0,files:[{key:'fixture.mp4',size:5000,state:'Draft',uploaded:new Date(),member:'fixture'}],settings:{budget:9500,allowance:300,overrides:{}},legacy:[],members:[{username:'solar',id:'fixture'}],checked:new Date()};
+ const original=window.fetch;
+ window.fetch=async()=>Response.json(fake);
+ await window.vortexStorage.mount(q('#storage-manager'),{auth:{getSession:async()=>({data:{session:{access_token:'test'}}})}});
+ check(q('.vault-row strong')?.textContent==='@solar','R2 owner summary');
+ q('.vault-tabs button:nth-child(2)').click();
+ check(!q('.vault-delete')&&q('.vault-row').textContent.includes('Draft'),'protected draft');
+ q('.vault-tabs button:last-child').click();
+ check(q('.vault input[type=number]').value==='9500','R2 budget');
+ check(q('.vault').scrollWidth<=q('.vault').clientWidth+1,'storage overflow');
+ window.fetch=original;
+ q('#owner-dashboard').hidden=true;
  let calls=[];
  window.vortexRewards.admin(async (name,{op,payload})=>{calls.push({op,payload});return {items:[item],effects:item.effects}});
  await new Promise(r=>setTimeout(r,10));
@@ -206,7 +219,7 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',async()=>{
  const demos = fs.existsSync('dist/members/editor-demo.html') ? [['members/editor-demo',1280],['members/editor-demo',390]] : [];
- for(const [page,width] of [...demos,['solar',390],['sign-up/',390],['startup',1280],['editor',1280],['admin',1280],['index',1280],['editor',390],['index',390]]){
+ for(const [page,width] of [...demos,['solar',390],['sign-up/',390],['startup',1280],['editor',1280],['admin',1280],['admin',390],['index',1280],['editor',390],['index',390]]){
  await new Promise(done=>cp.execFile(browser,['--disable-crash-reporter','--disable-breakpad','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(temp,'profile'+width),'--window-size='+width+',890','--virtual-time-budget=2200','--dump-dom','http://127.0.0.1:'+server.address().port+'/'+(['solar','sign-up/'].includes(page)?page:page==='startup'?'editor.html?startup':page+'.html')],{windowsHide:true,timeout:16000,maxBuffer:4000000},(err,out,log)=>{
  const verdict=out.match(/data-verdict="([^"]*)"/)?.[1]?.slice(0,520)||log.slice(-320);
  if(err||verdict!=='[]') process.exitCode=1;

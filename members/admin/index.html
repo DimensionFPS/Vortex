@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/vortex-favicon-32.png">
   <link rel="stylesheet" href="/members/members.css">
   <link rel="stylesheet" href="/members/admin.css">
+  <link rel="stylesheet" href="/members/storage.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script defer src="/members/config.js"></script>
   <script defer src="/members/social-icons.js"></script>
@@ -28,6 +29,7 @@
   <script defer src="/members/rewards.js"></script>
   <script defer src="/members/owner-profile-settings.js"></script>
   <script defer src="/members/owner-profile-media.js"></script>
+  <script defer src="/members/storage-manager.js"></script>
   <script defer src="/members/admin.js"></script>
   <link rel="stylesheet" href="/members/studio.css">
 </head>
@@ -40,6 +42,7 @@
     <h1>Owner dashboard</h1>
     <p id="owner-access-status" role="status">Checking owner access…</p>
     <div id="owner-dashboard" hidden>
+      <section id="storage-manager" aria-label="Storage manager"></section>
       <div class="owner-grid">
         <section class="owner-card" aria-labelledby="key-heading">
           <h2 id="key-heading">Invite keys</h2>
