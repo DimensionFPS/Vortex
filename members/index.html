@@ -133,7 +133,12 @@
           <button type="button" id="redo-edit" title="Redo style change (Ctrl Shift Z)" disabled>↷ Redo</button>
           <button type="button" id="reset-style" title="Restore the saved style across all categories" disabled>Reset style</button>
           <span id="style-note" role="status">Style history</span>
-          <details><summary>What’s saved?</summary>
+          <details><summary>Style changes</summary>
+            <div id="setting-reset" hidden>
+              <label for="changed-setting">Unsaved settings</label>
+              <select id="changed-setting"></select>
+              <button type="button" id="reset-setting">Restore saved value</button>
+            </div>
             <p>Undo and redo cover visual settings like colors, frames, glows and effects. This browser keeps unsaved style changes for up to seven days. Use Save draft for your full profile, including uploads, links and text. Publish updates your public page.</p>
           </details>
         </div>

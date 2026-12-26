@@ -27,6 +27,9 @@ body:has(#editor:not([hidden])) {
 #editor .editor-sidebar a[aria-current] svg { color:#cfb6ff }
 #editor .editor-toolbar { padding-block:19px; background:#0d0d12f7; border:0; backdrop-filter:blur(12px) }
 #editor-title { font-size:clamp(23px,2vw,32px); letter-spacing:-.045em; font-weight:650 }
+#editor .style-history details[open] { grid-column:1/-1; min-width:0 }
+#setting-reset:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px }
+#setting-reset select { max-width:100%; min-width:0; width:auto }
 #editor .style-history { margin:0; padding:7px 0; border-block:1px solid var(--stroke); gap:4px }
 #editor .style-history :is(summary,#style-note) { font-size:12px; color:#aca7bd }
 #editor .style-history summary { list-style:none; text-decoration:underline dotted; text-underline-offset:4px; padding-inline:12px }

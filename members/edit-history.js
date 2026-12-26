@@ -40,11 +40,21 @@
     const note = byId('style-note');
     const recovery = byId('style-recovery');
     const reset = byId('reset-style');
+    const setting = byId('changed-setting');
+    const individual = byId('setting-reset');
     const changes = (a,b) => fields.filter(field => a[field.id] !== b[field.id]);
     function status(message) {
       back.disabled = !undo.length;
       forward.disabled = !redo.length;
-      reset.disabled = !changes(base,last).length;
+      const changed = changes(base,last);
+      reset.disabled = !changed.length;
+      const available = changed.filter(field => canSet(field,base[field.id]));
+      individual.hidden = !available.length;
+      const selected = setting.value;
+      setting.replaceChildren(...available.map(field => {
+        const name = field.id.replaceAll('-',' ');
+        return new Option(name[0].toUpperCase()+name.slice(1),field.id,false,field.id===selected);
+      }));
       report(!reset.disabled);
       note.textContent = message;
     }
@@ -198,6 +208,13 @@
     listen(back,'click',()=>move(undo,redo));
     listen(forward,'click',()=>move(redo,undo));
     listen(reset,'click',()=>{ apply(base); record(); });
+    listen(byId('reset-setting'),'click',()=>{
+      const id = setting.value;
+      if (!id || form.inert) return;
+      apply({...last,[id]:base[id]});
+      record();
+      (individual.hidden ? individual.parentElement.querySelector('summary') : setting).focus();
+    });
     listen(form,'input',event=>{ if (fields.includes(event.target)) record(event); });
     listen(form,'click',event=>{
       if (event.target.closest('#reset-entry-color,#reset-navigation-color,#reset-audio-button-color')) record();

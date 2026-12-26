@@ -127,7 +127,17 @@ const clientCode = async function(){
  q('#undo-edit').click();check(color.value==='#100a1c','undo continuous color');
  check(q('#dirty').hidden,'undo cleared unsaved indicator');
  q('#redo-edit').click();check(color.value==='#123456','redo');
- q('#reset-style').click();check(color.value==='#100a1c','reset');
+ hiddenCursor.click();
+ q('.style-history details').open=true;
+ q('#changed-setting').value='entry-background';
+ q('#reset-setting').click();
+ check(color.value==='#100a1c' && hiddenCursor.checked,'restore only one setting');
+ q('#undo-edit').click();
+ check(color.value==='#123456' && hiddenCursor.checked,'undo one setting');
+ q('#undo-edit').click();
+ check(!hiddenCursor.checked && color.value==='#123456','independent history steps');
+ q('.style-history details').open=false;
+ q('#reset-style').click();check(color.value==='#100a1c' && q('#setting-reset').hidden,'reset');
  q('#undo-edit').click();check(color.value==='#123456','undo reset');
  window.dimensionEditor.close();
  await open('beta');check(q('#style-recovery').hidden,'account isolation');
