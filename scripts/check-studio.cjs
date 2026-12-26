@@ -229,6 +229,17 @@ const clientCode = async function(){
  source.width=3072;source.height=384;
  source.getContext('2d').fillRect(0,0,80,80);
  const png=await new Promise(resolve=>source.toBlob(resolve));
+ const background=new DataTransfer();
+ background.items.add(new File([png],'palette.png',{type:'image/png'}));
+ q('#background').files=background.files;
+ q('#background').dispatchEvent(new Event('change',{bubbles:true}));
+ await q('#preview-background img').decode();
+ q('a[href="#entry-settings"]').click();
+ color.click();
+ check(q('.background-swatches button')?.title==='Background · #000000','background palette');
+ q('.background-swatches button').click();
+ check(color.value==='#000000','use background color');
+ q('[data-cancel]').click();
  const large=new File([png,new Uint8Array(300000)],'transparent.png',{type:'image/png'});
  const toggle=q('#optimize-photo');
  toggle.checked=false;

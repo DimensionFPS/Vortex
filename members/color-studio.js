@@ -14,6 +14,7 @@
     </div>
     <div class="tone-palette" role="group" aria-label="Quick colors"></div>
     <div class="tone-palette avatar-swatches" role="group" aria-label="From profile photo"></div>
+    <div class="tone-palette background-swatches" role="group" aria-label="From background"></div>
     <footer><button type="button" data-default>Default</button><button type="button" data-copy>Copy</button><button type="button" data-paste>Paste</button></footer>
     <footer><button type="button" data-cancel>Cancel</button><button type="button" data-done>Done</button></footer>`;
   document.body.append(panel);
@@ -80,10 +81,13 @@
     original.style.background=start;
     get('#color-title').textContent=field.getAttribute('aria-label') || field.labels?.[0]?.firstChild?.textContent?.trim() || 'Choose color';
     choose(start);
-    const swatches = get('.avatar-swatches');
-    swatches.replaceChildren();
-    const photo = document.getElementById('avatar-thumbnail');
-    if (photo?.naturalWidth && !photo.hidden) {
+    for (const [selector,photo,label] of [
+      ['.avatar-swatches',document.getElementById('avatar-thumbnail'),'Photo'],
+      ['.background-swatches',document.querySelector('#preview-background:not([hidden]) :is(img,video)'),'Background']
+    ]) {
+      const swatches = get(selector);
+      swatches.replaceChildren();
+      if (!photo || photo.hidden || !(photo.naturalWidth || photo.videoWidth)) continue;
       try {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 36;
@@ -99,7 +103,7 @@
         for (const [code] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,8)) {
           const swatch = document.createElement('button');
           swatch.type='button';
-          swatch.title='Photo · '+code;
+          swatch.title=label+' · '+code;
           swatch.setAttribute('aria-label',swatch.title);
           swatch.style.background=code;
           swatch.onclick=()=>choose(code);
