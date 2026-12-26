@@ -295,10 +295,14 @@
                 <div class="section-arrange-list" aria-describedby="arrange-sections-help"></div>
                 <span class="section-arrange-status" role="status"></span>
               </details>
-              <details class="editor-disclosure">
-                <summary>Profile checks</summary>
+              <details class="editor-disclosure" id="profile-checks">
+                <summary>Profile checks <span id="check-summary"></span></summary>
+                <strong>New media before compression</strong>
                 <p id="upload-weight"></p>
-                <p id="contrast-check"></p>
+                <meter id="media-meter" min="0" max="5" value="0" aria-label="New media against a 5 MB mobile target"></meter>
+                <ul id="media-sizes"></ul>
+                <strong>Color contrast</strong>
+                <ul id="contrast-check"></ul>
                 <p>Press Ctrl or Command + S to save a draft. Press / to search settings.</p>
               </details>
               <details class="editor-disclosure">

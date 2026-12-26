@@ -275,6 +275,7 @@
       songs() {
         return enabled.checked ? tracks : [];
       },
+      pendingFiles: () => tracks.flatMap(song => [song.track,song.cover]).filter(file => file instanceof File),
       isChecking: () => checking,
       appearance: readAppearance,
       hasSettings() {

@@ -7,12 +7,16 @@
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
   }
 
-  function contrastingInk(color) {
+  function luminance(color) {
     const [red, green, blue] = [1, 3, 5].map(index => {
       const channel = parseInt(color.slice(index, index + 2), 16) / 255;
       return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
     });
-    return red * .2126 + green * .7152 + blue * .0722 >= .179 ? '#000000' : '#ffffff';
+    return red * .2126 + green * .7152 + blue * .0722;
+  }
+
+  function contrastingInk(color) {
+    return luminance(color) >= .179 ? '#000000' : '#ffffff';
   }
 
   const colorControls = {
@@ -257,6 +261,6 @@
     };
   }
 
-  window.dimensionProfileLayout = { applyPublic, editor };
+  window.dimensionProfileLayout = { applyPublic, editor, luminance };
 })();
 

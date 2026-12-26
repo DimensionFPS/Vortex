@@ -565,9 +565,10 @@
     notify();
   });
 
+  const pendingPhotos = () => Array.from(list.children, row => photos.get(row).file);
+
   async function uploadPhotos(client, profileId, sections, uploaded) {
-    const rows = Array.from(list.children);
-    const staged = rows.map(row => photos.get(row).file);
+    const staged = pendingPhotos();
     if (!staged.some(Boolean)) return;
     if (!profileId) profileId = (await client.auth.getSession()).data?.session?.user?.id;
     if (!profileId) throw new Error('Sign in again to upload section photos.');
@@ -596,5 +597,5 @@
     if (paths.length) void window.vortexMedia.discard(client,paths).catch(() => {});
   }
 
-  window.dimensionSectionsEditor = { load, read, readForSave, loadPhoto, uploadPhotos, commitPhotos, photoPaths, discardPhotos };
+  window.dimensionSectionsEditor = { load, read, readForSave, loadPhoto, pendingPhotos, uploadPhotos, commitPhotos, photoPaths, discardPhotos };
 })();

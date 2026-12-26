@@ -234,26 +234,49 @@
     event.preventDefault();
     if (!form.inert && !event.repeat) form.requestSubmit(form.querySelector('[value="draft"]'));
   });
-  function checks() {
-    const files = Array.from(form.querySelectorAll('input[type=file]')).flatMap(field=>Array.from(field.files));
-    const mb = files.reduce((n,file)=>n+file.size,0)/1e6;
-    document.getElementById('upload-weight').textContent = 'Selected files before optimization: '+mb.toFixed(2)+' MB'+
-      (mb>5 ? ' · Large uploads may load slowly on mobile.' : '');
-    const luminance = id => {
-      const [r,g,b] = document.getElementById(id).value.slice(1).match(/../g).map(pair=>{
-        const n = parseInt(pair,16)/255;
-        return n<=.04045 ? n/12.92 : ((n+.055)/1.055)**2.4;
-      });
-      return .2126*r+.7152*g+.0722*b;
-    };
-    const a=luminance('anilist-title-background'), b=luminance('anilist-title-color');
-    const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-    document.getElementById('contrast-check').textContent='AniList title contrast: '+ratio.toFixed(1)+':1'+
-      (ratio<4.5 ? ' · Increase contrast for easier reading.' : '');
+  function checkRow(label, value, warning) {
+    const row = document.createElement('li');
+    const detail = document.createElement('span');
+    detail.textContent = value;
+    row.append(label, detail);
+    if (warning) row.className = 'warning';
+    return row;
   }
-  form.addEventListener('input',checks);
-  form.addEventListener('toggle',checks,true);
-  checks();
+
+  function checks() {
+    const files = [fileInput.files[0],trackInput.files[0],backgroundSelection?.file,
+      ...album.pendingFiles(),...sectionsEditor.pendingPhotos()].filter(Boolean).sort((a,b) => b.size-a.size);
+    const mb = files.reduce((n,file) => n+file.size,0)/1e6;
+    const meter = document.getElementById('media-meter');
+    meter.value = Math.min(mb,meter.max);
+    const heavy = mb > meter.max;
+    const weight = document.getElementById('upload-weight');
+    weight.classList.toggle('warning',heavy);
+    weight.textContent = files.length ? mb.toFixed(2)+' MB · '+(heavy
+      ? 'Above the 5 MB mobile target. Try a smaller file.' : 'Within the 5 MB mobile target.') : 'No new files selected.';
+    document.getElementById('media-sizes').replaceChildren(...files.map(file => checkRow(file.name,
+      file.size < 1e6 ? Math.ceil(file.size/1000)+' KB' : (file.size/1e6).toFixed(2)+' MB')));
+
+    const luminance = id => window.dimensionProfileLayout.luminance(document.getElementById(id).value);
+    let warnings = Number(heavy);
+    function contrast(label, background, text, minimum) {
+      const a = luminance(background), b = luminance(text);
+      const ratio = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      const low = ratio < minimum;
+      if (low) warnings++;
+      return checkRow(label, ratio.toFixed(2)+':1'+(low ? ' · Aim for '+minimum+':1' : ''),low);
+    }
+    const rows = [contrast('Audio icon','audio-button-color','audio-button-text-color',3)];
+    if (!document.getElementById('navigation-color').disabled)
+      rows.unshift(contrast('Navigation','navigation-color','navigation-text-color',4.5));
+    rows.push(contrast('AniList titles','anilist-title-background','anilist-title-color',4.5));
+    document.getElementById('contrast-check').replaceChildren(...rows);
+    document.getElementById('check-summary').textContent = warnings ? ' · '+warnings+(warnings===1?' warning':' warnings') : '';
+  }
+  form.addEventListener('input', event => {
+    if (event.target.closest('#profile-layout-settings, .member-anilist-appearance')) checks();
+  });
+  document.getElementById('profile-checks').addEventListener('toggle',checks);
   pick.onclick = () => pick.setAttribute('aria-pressed', String(canvas.classList.toggle('picking')));
   const targets = [
     ['.member-badges','badge-showcase-enabled'], ['.member-avatar,.member-avatar-ring','avatar'],
@@ -544,6 +567,7 @@
   }
 
   function updateBackgroundPicker() {
+    checks();
     const asset = state?.profile?.draft?.background;
     const selected = state?.removeBackground ? null : backgroundSelection || savedBackground;
     showBackground(selected?.url, selected?.type);
@@ -853,6 +877,7 @@
   }
 
   function updateTrackPicker() {
+    checks();
     const selected = trackInput.files[0];
     const hasTrack = !state?.removeTrack && Boolean(selected || state?.profile?.draft.track);
     trackStatus.textContent = selected?.name || (hasTrack ? 'MP3 uploaded' : 'No track selected');
@@ -882,6 +907,7 @@
 
   function renderPreview() {
     if (!state) return;
+    checks();
     const avatarUrl = state.removeAvatar ? null : previewUrl || savedPhotoUrl;
     updatePhotoPicker(avatarUrl);
     void window.dimensionProfile.setEntryAvatar(entryPreview, avatarUrl);

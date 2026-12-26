@@ -187,7 +187,21 @@ const clientCode = async function(){
  q('#compact-preview').click();check(q('.compact'),'phone');
  q('#tablet-preview').click();check(q('.tablet')&&!q('.compact'),'tablet');
  q('#tablet-preview').click();check(!q('.tablet'),'desktop');
- check(q('#contrast-check').textContent.includes(':1'),'contrast');
+ const ink=q('#anilist-title-color'), initialInk=ink.value;
+ ink.value=q('#anilist-title-background').value;
+ ink.dispatchEvent(new Event('input',{bubbles:true}));
+ check(q('#contrast-check .warning')?.textContent.includes('1.00:1') && q('#check-summary').textContent.includes('warning'),'contrast warning');
+ ink.value=initialInk;
+ ink.dispatchEvent(new Event('input',{bubbles:true}));
+ check(!q('#contrast-check .warning'),'contrast recovery');
+ const selection=new DataTransfer();
+ selection.items.add(new File([new Uint8Array(5100000)],'sample.mp3',{type:'audio/mpeg'}));
+ q('#track').files=selection.files;
+ q('#track').dispatchEvent(new Event('change',{bubbles:true}));
+ check(q('#media-meter').value===5 && q('#media-sizes').textContent.includes('5.10 MB') && q('#upload-weight').classList.contains('warning'),'new media meter');
+ q('#track').value='';
+ q('#track').dispatchEvent(new Event('change',{bubbles:true}));
+ check(!q('#media-sizes').children.length && !q('#media-meter').value,'media reset');
  window.prompt=()=> 'test look';
  q('#look-save').click();
  check(q('#saved-looks button')?.textContent==='test look','save style');
@@ -195,6 +209,18 @@ const clientCode = async function(){
  q('#look-shuffle').click();
  q('#saved-looks button').click();
  check(color.value===beforeShuffle,'restore style');
+ q('a[href="#section-settings"]').click();
+ q('#profile-checks').open=true;
+ q('#add-profile-section').click();
+ const photo=q('#profile-sections input[type=file]');
+ const image=new DataTransfer();
+ image.items.add(new File([Uint8Array.from(atob('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='),c=>c.charCodeAt(0))],'section.gif',{type:'image/gif'}));
+ photo.files=image.files;
+ photo.dispatchEvent(new Event('change',{bubbles:true}));
+ check(!photo.files.length && q('#media-sizes').textContent.includes('section.gif'),'staged section size');
+ check(q('#profile-checks').scrollWidth<=q('#profile-checks').clientWidth,'checks overflow');
+ [...document.querySelectorAll('#profile-sections button')].find(b=>b.textContent==='Remove photo').click();
+ check(!q('#media-sizes').children.length,'removed section size');
  }
  check(innerWidth>=document.documentElement.scrollWidth,'overflow '+document.documentElement.scrollWidth);
  }catch(e){window.err.push(e.stack)}
