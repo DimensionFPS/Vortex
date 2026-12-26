@@ -141,8 +141,7 @@
       for (const [key, input] of fields) {
         input.disabled = !featuredToggle.checked;
         input.required = featuredToggle.checked && ['title', 'url'].includes(key);
-        const valid = !input.value.trim() || !['url', 'image'].includes(key) || window.dimensionProfile.sectionUrl(input.value.trim());
-        input.setCustomValidity(valid ? '' : 'Enter an HTTPS URL.');
+        if (input.type === 'url') window.dimensionSectionsEditor.validateLink(input);
       }
       badgeList.hidden = !showcase.checked;
       shareButton.disabled = !preview.checked;

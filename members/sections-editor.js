@@ -288,6 +288,29 @@
     return settings;
   }
 
+  let feedbackId = 0;
+  function validateLink(input) {
+    const value = input.disabled ? '' : input.value.trim();
+    const valid = !value || window.dimensionProfile.sectionUrl(value);
+    const error = valid ? '' : 'Enter a complete HTTPS link, such as https://example.com/profile. Leave out spaces and login details.';
+    input.setCustomValidity(error);
+    input.setAttribute('aria-invalid',String(Boolean(error)));
+    let message = input.nextElementSibling;
+    if (!message?.classList.contains('link-feedback')) {
+      message = document.createElement('small');
+      message.className = 'link-feedback';
+      message.id = 'link-feedback-'+(++feedbackId);
+      message.setAttribute('role','status');
+      input.setAttribute('aria-describedby',message.id);
+      input.after(message);
+    }
+    const discord = /^https:\/\/(?:www\.)?discord\.com\/users(?:\/|$)/i.test(value);
+    const note = error || (discord && !window.dimensionSocialIcons.href('discord',value)
+      ? 'For Discord status, use https://discord.com/users/ followed by your numeric ID.' : '');
+    if (message.textContent !== note) message.textContent = note;
+    message.hidden = !note;
+  }
+
   function appendLink(container, link, afterRemove) {
     const item = document.createElement('div');
     item.className = 'profile-section-link-editor';
@@ -301,7 +324,10 @@
     });
     item.append(linkField, removeLink);
     container.append(item);
-    return linkField.querySelector('input');
+    const input = linkField.querySelector('input');
+    input.addEventListener('input',()=>validateLink(input));
+    validateLink(input);
+    return input;
   }
 
   function updateAddLink() {
@@ -597,5 +623,5 @@
     if (paths.length) void window.vortexMedia.discard(client,paths).catch(() => {});
   }
 
-  window.dimensionSectionsEditor = { load, read, readForSave, loadPhoto, pendingPhotos, uploadPhotos, commitPhotos, photoPaths, discardPhotos };
+  window.dimensionSectionsEditor = { load, read, readForSave, validateLink, loadPhoto, pendingPhotos, uploadPhotos, commitPhotos, photoPaths, discardPhotos };
 })();

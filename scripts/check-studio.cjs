@@ -226,7 +226,22 @@ const clientCode = async function(){
  }
  q('#find-setting').value='badge position';q('#find-setting').dispatchEvent(new Event('input'));q('#matches button').click();
  check(document.activeElement.id==='badge-position','badge focus '+document.activeElement.id);
+ q('#add-custom-link').click();
+ const custom=q('#custom-links input');
+ const setLink=(input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}))};
+ setLink(custom,'http://example.com');
+ check(custom.validity.customError && !custom.nextElementSibling.hidden,'HTTP warning');
+ setLink(custom,'https://discord.com/users/username');
+ check(!custom.validity.customError && custom.nextElementSibling.textContent.includes('numeric ID'),'Discord advice');
+ setLink(custom,'https://example.com/ok');
+ check(custom.validity.valid && custom.nextElementSibling.hidden,'URL corrected');
+ q('#custom-links button').click();
  q('#featured-link-enabled').click();check(!q('#featured-link-fields').hidden,'featured link');
+ const featured=q('#featured-link-url');
+ setLink(featured,'https://user@example.com');
+ check(featured.validity.customError && !featured.nextElementSibling.hidden,'featured warning');
+ setLink(featured,'https://example.com');
+ check(featured.validity.valid && featured.nextElementSibling.hidden,'featured corrected');
  q('#featured-link-enabled').click();
  q('#badge-showcase-enabled').click();check(!q('#badge-showcase-list').hidden,'showcase');
  q('#earned-pins button').click();await new Promise(r=>setTimeout(r,20));
