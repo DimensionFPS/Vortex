@@ -118,6 +118,32 @@ async function main() {
   await assert.rejects(claim('other@vortex.invalid'),/invite key/);
   assert.deepEqual(await claim('nova@vortex.invalid'),{});
   await assert.rejects(claim('nova@vortex.invalid'),/invite key/);
+  await db.exec(`alter table dimension_private.member_profiles add column draft jsonb;
+    alter table storage.objects add column name text;
+    create table dimension_private.milestone_awards(member uuid, prize jsonb, earned timestamptz, pinned boolean, revoked boolean);
+    create table dimension_private.profile_daily_stats(owner_id uuid,event_day date,destination text,count bigint);
+    create table dimension_private.vortex_r2_media(member uuid,category text,asset text);
+    update dimension_private.member_profiles set draft=jsonb_build_object('name',username||'-private','background',username||'.png'),
+      published=jsonb_build_object('name',username||'-public','background',username||'.png');
+    insert into dimension_private.milestone_awards select owner_id,draft,now(),true,false from dimension_private.member_profiles;
+    insert into dimension_private.profile_daily_stats select owner_id,(now() at time zone 'UTC')::date-days,username,1
+      from dimension_private.member_profiles cross join (values(0),(30)) d(days);
+    insert into dimension_private.vortex_r2_media select owner_id,'photo',username||'.jpg' from dimension_private.member_profiles;
+    update storage.objects set name='legacy.mp3';`);
+  await db.exec(read('20261226094827_vortex_account_export'));
+  const account=()=>query('select public.vortex_account_export() as value');
+  await login('bob');
+  await db.exec('set role anon');
+  await assert.rejects(account(),/permission denied/);
+  await db.exec('set role authenticated');
+  const exported=await account();
+  assert.equal(exported.draft.name,'bob-private');
+  assert.equal(exported.publishedProfile.name,'bob-public');
+  assert.deepEqual(exported.achievements.map(a=>a.award.name),['bob-private']);
+  assert.deepEqual(exported.statsLast30Days.map(s=>s.link),['bob']);
+  assert.deepEqual(exported.media.map(m=>m.path),['bob.jpg','bob.png','legacy.mp3']);
+  assert.ok(!JSON.stringify(exported).includes('ada-private'));
+  await db.exec('reset role');
   await db.close();
   console.log('Community and registration SQL passed');
 }

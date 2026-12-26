@@ -72,8 +72,11 @@
         await rpc('unblock',user);
         await load();
       }));
-      content.append(button('Download account summary',async () => {
-        const data = await rpc('export');
+      content.append(el('p','Includes private drafts, published settings, social links, comments, reports, preferences, achievements, 30 days of stats and media paths. Files and device-only styles are excluded. Keep this JSON private.'));
+      content.append(button('Download account data',async () => {
+        const {data,error} = await client.rpc('vortex_account_export');
+        if (error || !data) throw Error('Could not prepare the account export. Please try again.');
+        if (!host.contains(content)) return;
         const a = el('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
         a.download = 'vortex-account.json';
