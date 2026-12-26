@@ -1,22 +1,53 @@
 # Vortex
 
-Vortex lets members publish a personalized page with links, media, music and connected accounts. The editor is at /editor, member profiles are at /username and the owner dashboard is at /admin. Inspired by guns.lol.
+[Vortex](https://vrtx.party) is an invite-only profile builder. Members can put their links, music, photos and verified social accounts on one page, save drafts and publish at `vrtx.party/username`. Anyone with the URL can view a published page. Listing it in Explore is optional and discovery is limited to signed-in members.
 
-## Run locally
+![Vortex homepage showing the sample profile and theme controls](docs/home.png)
 
-Use Node 22 or newer. Run **node scripts/build-preview.mjs** from the repository root. The static output goes to **dist**. Without Supabase variables the build includes an isolated demo at /members/editor-demo.html. Use a local static server for that demo. Live account and profile routes require Cloudflare Pages Functions and Supabase.
+## Try Studio locally
 
-## Project map
+Use Node.js 22 or newer. Leave `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` unset for the demo. From the repository root, run these commands with Python 3 available for the static server.
 
-- **members/** contains Studio, profile rendering and the owner dashboard.
-- **functions/** contains Cloudflare Pages routes and server-side account integrations.
-- **supabase/migrations/** contains ordered PostgreSQL migrations. Keep server credentials outside source and client assets.
-- **scripts/** contains the static build and regression tests.
+```sh
+node scripts/build-preview.mjs
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
 
-Registration is invite-only. Read the [friends-only deployment notes](docs/public-launch.md) before connecting a branch. The [member setup notes](docs/member-preview.md) cover the original invite and owner setup.
+Open the [Studio demo](http://127.0.0.1:8080/members/editor-demo.html). Try a preset, edit the display name, and switch between desktop, tablet and phone previews. The demo uses fictional data and keeps publishing disabled. Rebuild after editing source files.
 
-## Check a change
+![Studio demo showing profile details, style presets and the live preview](docs/studio.png)
 
-Run the build, then **node scripts/check-studio.cjs** with Edge installed or BROWSER_BIN set to a Chromium executable. Run **node scripts/check-registration.mjs** for mocked account requests. Run **node scripts/check-community.cjs** with @electric-sql/pglite available to Node for isolated SQL tests. No production credentials are needed.
+## How it fits together
 
-Keep changes on a feature branch. Include mobile and desktop test results, migrations and rollback instructions when proposing changes.
+| Location | Responsibility |
+| --- | --- |
+| [members](members/) | Studio at `/editor`, profile rendering, music playback and the owner dashboard at `/admin` |
+| [functions](functions/) | Cloudflare Pages Functions handle profile routing, invite redemption, social verification and authenticated media requests |
+| [supabase/migrations](supabase/migrations/) | PostgreSQL functions and access policies for accounts, drafts, published profiles, moderation and media ownership |
+| [scripts](scripts/) | Static builds, demo fixtures and regression checks |
+
+Studio sends new uploads through Pages Functions to private R2 storage. Supabase records ownership and which files a profile references. Older Supabase Storage files keep their original paths. The [storage manager](docs/storage-manager.md) tracks both providers.
+
+## Connected development
+
+Use an isolated Supabase project and a private test bucket. The static demo runs without these services. For connected development, review the [account setup](docs/member-preview.md), [invite and moderation checks](docs/public-launch.md), [social connections](docs/member-social-connections.md) and [media setup](docs/storage-manager.md).
+
+- Build the site with `node scripts/build-preview.mjs` and serve `dist` with Pages Functions. The optional standalone owner dashboard uses `node scripts/build-storage.mjs` and `storage-dist`.
+- The browser build receives only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Keep `SUPABASE_SERVER_KEY`, `MEDIA_WRITER` and provider secrets in the appropriate server runtime. Bind the private R2 bucket as `MEMBER_BACKGROUNDS`.
+- Check the target database migration history before applying SQL. The hosted project groups several migrations together. Keep registration invite-only.
+
+## Test and contribute
+
+Run the following checks from the repository root. The browser suite uses Edge on Windows by default. Set `BROWSER_BIN` to another Chromium executable if needed. The last two checks need `@electric-sql/pglite` available to Node, either locally or through `NODE_PATH`.
+
+```sh
+node scripts/build-preview.mjs
+node scripts/check-studio.cjs
+node scripts/check-registration.mjs
+node scripts/check-community.cjs
+node scripts/check-storage.mjs
+```
+
+Open a pull request against `main`. Describe the behavior change, include test results and add desktop and phone screenshots for UI changes. For database changes, document migration order and rollback steps. Leave generated builds, credentials and member data out of commits.
+
+**Pushing to main deploys both production sites automatically.** Verify changes locally before merging.
