@@ -31,12 +31,19 @@ set test.uid='${uid}';set test.owner='no';`);
 await db.exec(readFileSync('supabase/migrations/20261225235830_r2_media.sql','utf8'));
 await db.exec(`alter table storage.objects add column name text;
 alter table dimension_private.member_profiles add primary key(owner_id);
-create table dimension_private.profile_preview_links(owner_id uuid);
+create table dimension_private.profile_preview_links(owner_id uuid primary key,token_hash bytea,expires_at timestamptz);
+create table dimension_private.social_connections(owner_id uuid,platform text,profile_url text);
+create function dimension_private.locked_cosmetics(uuid) returns text[] language sql as $$select array[]::text[]$$;
+create function dimension_private.effective_cosmetics(jsonb,text[]) returns jsonb language sql as 'select $1';
+create function dimension_private.profile_badges(uuid) returns jsonb language sql as $$select '{}'::jsonb$$;
 create function dimension_private.clean_profile_links(jsonb,integer) returns jsonb language sql as 'select $1';
 create function dimension_private.clean_profile_controls(jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;
 create function dimension_private.check_cosmetic_access(jsonb,uuid) returns void language sql as 'select';`);
 for(const [migration,signature] of [
   ['20261210234905_member_profile_extras','public.dimension_save_profile'],
+  ['20261210234905_member_profile_extras','public.dimension_create_profile_preview'],
+  ['20261210234905_member_profile_extras','public.dimension_read_profile_preview'],
+  ['20261210234905_member_profile_extras','public.dimension_revoke_profile_preview'],
   ['20261207063455_member_cosmetic_access','public.dimension_owner_save_profile'],
   ['20261207222807_member_album_appearance','dimension_private.clean_music_album'],
   ['20261204223137_member_section_photos','dimension_private.clean_profile_sections'],
@@ -212,7 +219,22 @@ await assert.rejects(versions('remove',null,snapshot.id),/unavailable/);
 await assert.rejects(versions('save','Unpublished'),/Publish a profile/);
 await db.query("select set_config('test.uid',$1,false)",[uid]);
 await db.query("update dimension_private.member_profiles set draft='{}',published='{\"name\":\"Now\"}' where owner_id=$1",[uid]);
-await db.query('insert into dimension_private.profile_preview_links values($1)',[uid]);
+const createPreview=async()=> (await db.query("select dimension_create_profile_preview()->>'token' token")).rows[0].token;
+const preview=async token=> (await db.query("select dimension_read_profile_preview('solar',$1) is not null allowed",[token])).rows[0].allowed;
+await assert.rejects(createPreview(),/Enable private preview/);
+const shared={extras:{privatePreview:true}};
+await db.query('update dimension_private.member_profiles set draft=$1 where owner_id=$2',[shared,uid]);
+const first=await createPreview();
+assert.equal(await preview(first),true);
+const second=await createPreview();
+assert.equal(await preview(first),false);
+await db.exec("update dimension_private.profile_preview_links set expires_at=now()-interval '1 minute'");
+assert.equal(await preview(second),false);
+const revoked=await createPreview();
+await db.exec('select dimension_revoke_profile_preview()');
+assert.equal(await preview(revoked),false);
+const beforeRestore=await createPreview();
+assert.equal(await preview(beforeRestore),true);
 await assert.rejects(versions('restore',null,snapshot.id,{name:'stale'}),/draft changed/);
 for(const asset of Object.values(assets)){
   assert.equal((await publicRead(asset)).status,404);
@@ -227,7 +249,9 @@ const retained=(await inventory(env.MEMBER_BACKGROUNDS,report)).files.filter(f=>
 assert.equal(retained.length,5);
 assert.ok(retained.some(f=>f.key===path(1)));
 await db.exec("set test.owner='no'");
-await versions('restore',null,snapshot.id,{});
+await versions('restore',null,snapshot.id,shared);
+assert.equal(await preview(beforeRestore),false);
+console.log('Private preview opt-in, replacement, expiry, revocation and restoration passed');
 const restored=(await db.query('select draft,published from dimension_private.member_profiles where owner_id=$1',[uid])).rows[0];
 assert.equal(restored.draft.avatar,assets.avatar);
 assert.deepEqual(restored.published,{name:'Now'});
