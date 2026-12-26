@@ -9,7 +9,7 @@ export async function rpc(env,token,name,args) {
   const headers={apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'};
   if(token) headers.Authorization=token;
   const response=await fetch(new URL('/rest/v1/rpc/'+name,env.SUPABASE_URL),{
-    method:'POST',body:JSON.stringify(args),headers,redirect:'error',signal:AbortSignal.timeout(10000)
+    method:'POST',body:JSON.stringify(args),headers,redirect:'manual',signal:AbortSignal.timeout(10000)
   });
   if ([401,403].includes(response.status)) throw new StorageError(403,'Access denied.');
   if (!response.ok) throw new StorageError(503,'Could not verify file access.');

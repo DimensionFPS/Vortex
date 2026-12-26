@@ -19,7 +19,7 @@ export async function onRequest({request,env}) {
     return reply({error:'Connect the R2 bucket and Supabase configuration.'},503);
   async function profiles() {
     const res=await fetch(new URL('/rest/v1/rpc/vortex_storage_media_inventory',env.SUPABASE_URL),{
-      method:'POST',body:'{}',redirect:'error',signal:AbortSignal.timeout(8000),
+      method:'POST',body:'{}',redirect:'manual',signal:AbortSignal.timeout(8000),
       headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,Authorization:token,'Content-Type':'application/json'}
     });
     if ([401,403].includes(res.status)) throw new StorageError(res.status,'Owner access required.');
