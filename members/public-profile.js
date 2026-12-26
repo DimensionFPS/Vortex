@@ -23,7 +23,7 @@
     header.classList.add('is-waiting-for-avatar');
     try {
       const response = draft ? await fetch(previewMedia('avatar', path))
-        : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
+        : window.vortexMedia.managed(path) ? await fetch(window.vortexMedia.url(path)) : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path));
       if (!response.ok) return;
       const url = URL.createObjectURL(await response.blob());
       try {
@@ -44,6 +44,7 @@
 
   async function loadTrack(path) {
     if (draft) return previewMedia('track', path);
+    if (window.vortexMedia.managed(path)) return window.vortexMedia.url(path);
     const response = await request('/storage/v1/object/sign/dimension-tracks/' + encodeURIComponent(path), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -100,7 +101,7 @@
       if (!photoUrls.has(path)) {
         const resource = path.split('/').map(encodeURIComponent).join('/');
         const image = draft ? fetch(previewMedia('photo', path))
-          : request('/storage/v1/object/dimension-section-photos/' + resource);
+          : window.vortexMedia.managed(path) ? fetch(window.vortexMedia.url(path)) : request('/storage/v1/object/dimension-section-photos/' + resource);
         photoUrls.set(path, image.then(async response => response.ok ? URL.createObjectURL(await response.blob()) : null));
       }
       return photoUrls.get(path);
@@ -122,7 +123,7 @@
     const music = track && window.dimensionMusicPlayer.prepare(container, profile);
     const albumView = album.render(songs, async cover => {
       const response = draft ? await fetch(previewMedia('avatar', cover))
-        : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
+        : window.vortexMedia.managed(cover) ? await fetch(window.vortexMedia.url(cover)) : await request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(cover));
       return response.ok ? response.blob() : null;
     }, song => music.switchTrack(loadTrack(song.track), true), { appearance: profile.musicAlbum?.appearance });
     const header = container.querySelector('.member-profile-header');

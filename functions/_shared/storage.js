@@ -1,3 +1,5 @@
+import {isMedia,keyFor} from './media.js';
+
 // A single conditional R2 object serializes reservations across Pages instances.
 // The object lives outside the UUID namespace exposed by /api/background.
 const stateKey = '_vortex/storage-v1.json';
@@ -23,7 +25,7 @@ async function scan(bucket) {
   const files = [];
   let cursor;
   do {
-    const result = await bucket.list({limit:1000,cursor});
+    const result = await bucket.list({limit:1000,cursor,include:['customMetadata']});
     for (const object of result.objects) if (object.key !== stateKey) files.push(object);
     cursor = result.truncated ? result.cursor : undefined;
     if (result.truncated && !cursor) throw Error('Incomplete R2 inventory');
@@ -47,19 +49,24 @@ function usage(files,state) {
   return sizes;
 }
 
-export async function reserve(bucket,key,size) {
-  const owner = key.split('/')[0];
+export async function reserve(bucket,key,size,owner=key.split('/')[0],kind='background') {
   await update(bucket,async state=>{
-    const sizes = usage(await scan(bucket),state);
+    const files=await scan(bucket);
+    const index=new Map(files.map(f=>[f.key,f.customMetadata]));
     let total=0, personal=0, count=0;
-    for (const [path,bytes] of sizes) {
+    for (const [path,bytes] of usage(files,state)) {
       total+=bytes;
-      if (path.startsWith(owner+'/')) {personal+=bytes; count++;}
+      const metadata=index.get(path)||state.pending[path];
+      if ((metadata?.owner || path.split('/')[0])!==owner) continue;
+      personal+=bytes;
+      if ((metadata?.kind||'background')===kind) count++;
     }
     if (total+size > state.budget*MB) throw new StorageError(409,'R2 upload budget reached. Contact the owner.');
-    if (personal+size > (state.overrides[owner] ?? state.allowance)*MB || count>=6)
-      throw new StorageError(409,'Background limit reached. Remove an unused file or contact the owner.');
-    state.pending[key]={size,expires:Date.now()+15*60*1000};
+    if (personal+size > (state.overrides[owner] ?? state.allowance)*MB)
+      throw new StorageError(409,'Storage limit reached. Contact the owner.');
+    if (count>=({background:6,track:20,avatar:32,cover:32,photo:48})[kind])
+      throw new StorageError(409,'File limit reached for this type. Review unused uploads.');
+    state.pending[key]={size,owner,kind,expires:Date.now()+15*60*1000};
   });
 }
 export function release(bucket,key) {
@@ -79,19 +86,29 @@ export async function configure(bucket,body,members) {
   });
 }
 
-export async function inventory(bucket,{members,legacy}) {
+export async function inventory(bucket,{members,legacy,media=[]}) {
   const [{state},objects] = await Promise.all([read(bucket),scan(bucket)]);
   const byId = new Map(members.map(m=>[m.id,m]));
   const drafts = new Set(members.map(m=>m.draft));
   const published = new Set(members.map(m=>m.published));
+  const registered = new Map();
+  for (const row of media) {
+    if(!isMedia(row.asset)) continue;
+    const key=keyFor(row.asset);
+    registered.set(key,row);
+    if(row.draft) drafts.add(key);
+    if(row.published) published.add(key);
+  }
   const hashes = new Map();
   const files = objects.map(object=>{
     const {key,size,uploaded,etag} = object;
-    const member = byId.get(key.split('/')[0]);
+    const row=registered.get(key);
+    const member = byId.get(row?.member||key.split('/')[0]);
+    const kind=row?.kind || (mediaKey.test(key)?'background':'unknown');
     const stateLabel = published.has(key) ? (drafts.has(key) ? 'Both' : 'Published')
-      : drafts.has(key) ? 'Draft' : !mediaKey.test(key) || !member ? 'Unverified'
+      : drafts.has(key) ? 'Draft' : (!row && !mediaKey.test(key)) || !member ? 'Unverified'
       : state.pending[key] || Date.now()-new Date(uploaded).getTime()<86400000 ? 'Recent' : 'Unused';
-    const file = {key,size,uploaded,member:member?.id,username:member?.username,state:stateLabel};
+    const file = {key,size,kind,uploaded,member:member?.id,username:member?.username,state:stateLabel};
     if (etag) {
       if (hashes.has(etag)) file.similar=hashes.get(etag).similar=true;
       else hashes.set(etag,file);

@@ -291,9 +291,7 @@
           }
           if (cover instanceof File) {
             const image = await coverImage(cover);
-            cover = crypto.randomUUID() + '.webp';
-            const { error } = await client.storage.from('dimension-avatars').upload(cover, image, { contentType: 'image/webp', cacheControl: '60' });
-            if (error) throw new Error('Could not upload the album cover. Try again.');
+            cover = await window.vortexMedia.upload(client,'cover',image);
             uploaded.covers.push(cover);
           }
           saved.push({ title: title.trim(), track, cover });

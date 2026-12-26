@@ -1,4 +1,6 @@
 import { isProfileUsername, redirectPath } from './_shared/profile-routes.js';
+import {isMedia,keyFor} from './_shared/media.js';
+import {serve} from './api/background.js';
 const avatarPattern = /^[a-f0-9-]{36}\.(jpg|png|webp|gif)$/;
 const avatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const brandImage = '/images/vortex-link-preview.png';
@@ -26,6 +28,7 @@ async function shareAvatar(env, request, username, avatar) {
   try {
     const profile = await publishedProfile(env, username);
     if (profile?.avatar !== avatar) return unavailable(404);
+    if (isMedia(avatar)) return await serve(request,env.MEMBER_BACKGROUNDS,keyFor(avatar));
     const object = new URL('/storage/v1/object/dimension-avatars/' + avatar, env.SUPABASE_URL);
     const upstream = await fetch(object, {
       method: request.method,

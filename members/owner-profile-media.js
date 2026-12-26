@@ -9,7 +9,7 @@
   const visualizer = window.dimensionMusicPlayer.visualizer(audio);
 
   function setup(client, onChange) {
-    let target;
+    let target,memberId;
     let active;
     const fields = Object.fromEntries(Array.from(document.querySelectorAll('[data-owner-media]'), group => {
       const input = group.querySelector('input');
@@ -101,6 +101,10 @@
     async function savedUrl(kind, path, params, signal) {
       if (kind === 'background') return background.load(client, path, signal, params);
       if (kind === 'avatar') return window.dimensionProfile.loadAvatar(client, path);
+      if (window.vortexMedia.managed(path)) {
+        const result=await window.vortexMedia.download(client,bucketNames.track,path);
+        return URL.createObjectURL(result.data);
+      }
       const { data, error } = await client.storage.from(bucketNames.track).createSignedUrl(path, 3600);
       if (error || !data?.signedUrl) throw error || new Error('Missing music URL.');
       return data.signedUrl;
@@ -115,6 +119,7 @@
         if (item.savedUrl?.startsWith('blob:')) URL.revokeObjectURL(item.savedUrl);
       }
       target = params;
+      memberId=profile.memberId;
       active = Object.fromEntries(Object.keys(fields).map(kind => [kind, { path: profile[kind], request: 0 }]));
       const current = active;
       for (const [kind, item] of Object.entries(current)) {
@@ -150,13 +155,9 @@
         const report = percent => progress('Uploading ' + (kind === 'track' ? 'music' : kind === 'avatar' ? 'photo' : 'background') + '… ' + percent + '%');
         report(0);
         let path;
-        if (kind === 'track') path = await window.dimensionMusicUpload.upload(client, item.file, report);
+        if (kind === 'track') path = await window.dimensionMusicUpload.upload(client, item.file, report,memberId);
         else if (kind === 'background') path = await background.upload(client, item.file, report, target);
-        else {
-          path = crypto.randomUUID() + '.' + extensions[item.file.type];
-          const { error } = await client.storage.from(bucketNames.avatar).upload(path, item.file, { cacheControl: '60' });
-          if (error) throw error;
-        }
+        else path=await window.vortexMedia.upload(client,'avatar',item.file,report,memberId);
         uploaded[kind] = details[kind] = path;
       }
     }
@@ -164,7 +165,7 @@
     function discard(assets, params) {
       for (const [kind, path] of Object.entries(assets)) {
         const remove = kind === 'background' ? background.discard(client, path, params)
-          : client.storage.from(bucketNames[kind]).remove([path]);
+          : window.vortexMedia.discard(client,[path]);
         void remove.catch(() => {});
       }
     }

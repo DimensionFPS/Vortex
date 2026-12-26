@@ -117,7 +117,7 @@
     if (!photoClient) return Promise.resolve(null);
     if (!photoUrls.has(path)) {
       const cache = photoUrls;
-      cache.set(path, photoClient.storage.from(photoBucket).download(path).then(({ data, error }) => (
+      cache.set(path, window.vortexMedia.download(photoClient,photoBucket,path).then(({ data, error }) => (
         data && !error && cache === photoUrls ? URL.createObjectURL(data) : null
       )).catch(() => null));
     }
@@ -571,12 +571,9 @@
     if (!staged.some(Boolean)) return;
     if (!profileId) profileId = (await client.auth.getSession()).data?.session?.user?.id;
     if (!profileId) throw new Error('Sign in again to upload section photos.');
-    const bucket = client.storage.from(photoBucket);
     for (const [index, file] of staged.entries()) {
       if (!file) continue;
-      const path = profileId + '/' + crypto.randomUUID() + '.' + photoFormats[file.type];
-      const { error } = await bucket.upload(path, file, { cacheControl: '60', contentType: file.type });
-      if (error) throw new Error('Could not upload a section photo. Try again.');
+      const path = await window.vortexMedia.upload(client,'photo',file,null,profileId);
       uploaded.push(path);
       sections[index].photo.path = path;
     }
@@ -596,7 +593,7 @@
   }
 
   function discardPhotos(client, paths) {
-    if (paths.length) void client.storage.from(photoBucket).remove([...new Set(paths)]).catch(() => {});
+    if (paths.length) void window.vortexMedia.discard(client,paths).catch(() => {});
   }
 
   window.dimensionSectionsEditor = { load, read, readForSave, loadPhoto, uploadPhotos, commitPhotos, photoPaths, discardPhotos };

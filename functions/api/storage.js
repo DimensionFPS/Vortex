@@ -1,3 +1,5 @@
+import {removeMedia} from './media.js';
+import {keyFor} from '../_shared/media.js';
 import {configure, inventory, mediaKey, StorageError} from '../_shared/storage.js';
 
 function reply(data,status=200) {
@@ -16,7 +18,7 @@ export async function onRequest({request,env}) {
   if (!bucket || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY)
     return reply({error:'Connect the R2 bucket and Supabase configuration.'},503);
   async function profiles() {
-    const res=await fetch(new URL('/rest/v1/rpc/vortex_storage_inventory',env.SUPABASE_URL),{
+    const res=await fetch(new URL('/rest/v1/rpc/vortex_storage_media_inventory',env.SUPABASE_URL),{
       method:'POST',body:'{}',redirect:'error',signal:AbortSignal.timeout(8000),
       headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,Authorization:token,'Content-Type':'application/json'}
     });
@@ -32,11 +34,16 @@ export async function onRequest({request,env}) {
       if (method==='PUT') await configure(bucket,body,data.members);
       else {
         const key=body.key;
-        if (typeof key!=='string' || !mediaKey.test(key)) return reply({error:'Invalid file.'},400);
+        const record = data.media?.find(row=>keyFor(row.asset)===key);
+        if (typeof key!=='string' || (!record && !mediaKey.test(key))) return reply({error:'Invalid file.'},400);
         const file=await bucket.head(key);
         if (!file || Date.now()-file.uploaded.getTime()<86400000 || file.uploaded.toISOString()!==body.uploaded)
           return reply({error:'File changed or too recent. Refresh the inventory.'},409);
         const fresh=await profiles();
+        if (record) {
+          await removeMedia(env,token,record.asset);
+          return reply(await inventory(bucket,await profiles()));
+        }
         if (!fresh.members.some(m=>m.id===key.split('/')[0]) ||
             fresh.members.some(m=>m.draft===key || m.published===key))
           return reply({error:'Protected file. Refresh the inventory.'},409);

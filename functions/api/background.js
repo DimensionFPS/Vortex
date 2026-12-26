@@ -7,7 +7,8 @@ const types = {
   'image/gif': { extension: 'gif', limit: 12000000 },
   'video/mp4': { extension: 'mp4', limit: 50000000 }
 };
-const contentTypes = Object.fromEntries(Object.entries(types).map(([mime, { extension }]) => [extension, mime]));
+const contentTypes = {...Object.fromEntries(Object.entries(types).map(([mime, { extension }]) => [extension, mime])),
+  mp3:'audio/mpeg',jpg:'image/jpeg',webp:'image/webp'};
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
 function fail(message, status) {

@@ -183,7 +183,7 @@
     function showAvatar(element) {
       const path = element.dataset.avatar;
       if (!avatarUrls.has(path)) {
-        avatarUrls.set(path, request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path))
+        avatarUrls.set(path, (window.vortexMedia.managed(path) ? fetch(window.vortexMedia.url(path)) : request('/storage/v1/object/dimension-avatars/' + encodeURIComponent(path)))
           .then(response => response.blob()).then(blob => URL.createObjectURL(blob)).catch(() => null));
       }
       void avatarUrls.get(path).then(url => {

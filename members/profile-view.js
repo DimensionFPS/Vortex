@@ -796,7 +796,7 @@
 
   async function loadAvatar(client, path) {
     if (!path) return null;
-    const { data, error } = await client.storage.from('dimension-avatars').download(path);
+    const { data, error } = await window.vortexMedia.download(client,'dimension-avatars',path);
     return !error && data ? URL.createObjectURL(data) : null;
   }
 

@@ -478,6 +478,11 @@
       if (source instanceof File) {
         previewTrackUrl = URL.createObjectURL(source);
         previewAudio.src = previewTrackUrl;
+      } else if (window.vortexMedia.managed(source)) {
+        const {data}=await window.vortexMedia.download(current.client,'dimension-tracks',source);
+        if (request !== previewTrackRequest || current !== state) return;
+        previewTrackUrl=URL.createObjectURL(data);
+        previewAudio.src=previewTrackUrl;
       } else {
         const { data, error } = await current.client.storage.from('dimension-tracks').createSignedUrl(source, 3600);
         if (request !== previewTrackRequest || current !== state) return;
@@ -864,7 +869,7 @@
     selectedAlbumTrack = songs[selected]?.track;
     albumPreview = musicAlbum.render(songs, async cover => {
       if (cover instanceof File) return cover;
-      const { data } = await client.storage.from('dimension-avatars').download(cover);
+      const { data } = await window.vortexMedia.download(client,'dimension-avatars',cover);
       return data;
     }, async song => {
       selectedAlbumTrack = song.track;
@@ -967,8 +972,6 @@
       return;
     }
     const current = state;
-    const bucket = current.client.storage.from('dimension-avatars');
-    const tracks = current.client.storage.from('dimension-tracks');
     let uploaded = null;
     let uploadedTrack = null;
     const uploadedSectionPhotos = [];
@@ -988,11 +991,8 @@
       const track = details && trackInput.files[0];
       if (track) await window.dimensionMusicUpload.checkFile(track);
       if (file) {
-        const path = crypto.randomUUID() + '.' + extensions[file.type];
-        const { error } = await bucket.upload(path, file, { cacheControl: '60', contentType: file.type });
-        if (error) throw new Error('Could not upload that photo.');
-        uploaded = path;
-        details.avatar = path;
+        uploaded = await window.vortexMedia.upload(current.client,'avatar',file);
+        details.avatar = uploaded;
       }
 
       if (track) {
@@ -1090,9 +1090,9 @@
         abandonedPhotos.delete(song.cover);
         abandonedTracks.delete(song.track);
       }
-      if (abandonedPhotos.size) void bucket.remove([...abandonedPhotos]).catch(() => {});
+      if (abandonedPhotos.size) void window.vortexMedia.discard(current.client,[...abandonedPhotos]).catch(() => {});
       for (const path of abandonedTracks) {
-        if (path && path !== data?.draft.track && path !== data?.publicTrack) void tracks.remove([path]).catch(() => {});
+        if (path && path !== data?.draft.track && path !== data?.publicTrack) void window.vortexMedia.discard(current.client,[path]).catch(() => {});
       }
       for (const asset of abandonedBackgrounds) {
         if (asset && asset !== data?.draft?.background && asset !== data?.publicBackground) {
@@ -1101,10 +1101,10 @@
       }
     } catch (error) {
       sectionsEditor.discardPhotos(current.client, uploadedSectionPhotos);
-      if (uploaded) void bucket.remove([uploaded]).catch(() => {});
-      if (uploadedTrack) void tracks.remove([uploadedTrack]).catch(() => {});
-      if (uploadedAlbum.tracks.length) void tracks.remove(uploadedAlbum.tracks).catch(() => {});
-      if (uploadedAlbum.covers.length) void bucket.remove(uploadedAlbum.covers).catch(() => {});
+      if (uploaded) void window.vortexMedia.discard(current.client,[uploaded]).catch(() => {});
+      if (uploadedTrack) void window.vortexMedia.discard(current.client,[uploadedTrack]).catch(() => {});
+      if (uploadedAlbum.tracks.length) void window.vortexMedia.discard(current.client,uploadedAlbum.tracks).catch(() => {});
+      if (uploadedAlbum.covers.length) void window.vortexMedia.discard(current.client,uploadedAlbum.covers).catch(() => {});
       if (state === current) status.textContent = error.message;
     } finally {
       form.inert = false;

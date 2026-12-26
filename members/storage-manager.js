@@ -62,7 +62,7 @@
         cards.append(box);
         return box;
       }
-      const used=card('R2 backgrounds',size(bytes),size(settings.budget*MB)+' upload budget');
+      const used=card('R2 media',size(bytes),size(settings.budget*MB)+' upload budget');
       const bar=el('progress');
       bar.max=100; bar.value=Math.min(100,percent);
       bar.setAttribute('aria-label','R2 budget used');
@@ -72,7 +72,7 @@
       content.replaceChildren(cards);
       if (percent>=70) content.append(el('p',Math.floor(percent)+'% of R2 budget allocated. '+
         (percent>=100?'New uploads are blocked.':percent>=95?'Very little space remains.':percent>=85?'Review unused files soon.':'Keep an eye on usage.'),'vault-alert'));
-      if (missing) content.append(el('p',missing+' referenced backgrounds missing from R2. Check the bucket binding.','vault-alert'));
+      if (missing) content.append(el('p',missing+' referenced files missing from R2. Check the bucket binding.','vault-alert'));
       if (allocated>bytes) content.append(el('p',size(allocated-bytes)+' reserved by pending uploads.'));
       const tabs=el('div','','vault-tabs');
       const panel=el('div');
@@ -111,6 +111,13 @@
         }
         search.oninput=render;
         render();
+        panel.append(el('h3','R2 by category'));
+        for(const [kind,label] of Object.entries({background:'Backgrounds',track:'Music',avatar:'Avatars',cover:'Album covers',photo:'Section photos'})){
+          const items=files.filter(f=>f.kind===kind);
+          const line=el('div','','vault-line');
+          line.append(el('span',label+' · '+items.length),el('strong',size(sum(items))));
+          panel.append(line);
+        }
         const categories={'dimension-tracks':'Music','dimension-avatars':'Avatars & covers','dimension-section-photos':'Section photos'};
         panel.append(el('h3','Supabase by category'));
         for (const [bucket,name] of Object.entries(categories)) {
@@ -126,7 +133,7 @@
         for (const f of rows) {
           const row=el('div','','vault-row');
           const info=el('div');
-          info.append(el('strong',f.username?'@'+f.username:'Unassigned'),el('small',f.key.split('/').at(-1)));
+          info.append(el('strong',(f.username?'@'+f.username:'Unassigned')+' · '+(f.kind||'background')),el('small',f.key.split('/').at(-1)));
           row.append(info,el('span',size(f.size)+' · '+new Date(f.uploaded).toLocaleDateString()),el('span',f.state+(f.similar?' · matching ETag':'')));
           if (f.state==='Unused') row.append(button('Delete',()=>{
             if (confirm('Permanently remove '+f.key+' ('+size(f.size)+')? This cannot be undone.')) load('DELETE',{key:f.key,uploaded:f.uploaded});
@@ -147,8 +154,8 @@
           form.append(label);
         }
         setting('Bucket budget (MB)',budget);
-        setting('Default per member (MB)',allowance);
-        form.append(el('p','Leave a member blank to use the default. Zero pauses new uploads. Each profile can hold up to six backgrounds. Lowering a limit never deletes files.','vault-note'));
+        setting('All R2 media per member (MB)',allowance);
+        form.append(el('p','Leave a member blank to use the default. Zero pauses new uploads. The limit covers all media together, with up to six backgrounds per profile. Lowering a limit never deletes files.','vault-note'));
         for (const m of members) {
           const input=field(m.username,settings.overrides[m.id]??'',300);
           input.placeholder='Default';

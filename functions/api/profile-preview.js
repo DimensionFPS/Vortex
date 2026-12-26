@@ -1,3 +1,4 @@
+import {isMedia,keyFor} from '../_shared/media.js';
 import { isProfileUsername } from '../_shared/profile-routes.js';
 import { serve as serveBackground } from './background.js';
 
@@ -57,6 +58,12 @@ async function preview({ request, env }) {
     const type = types[path.split('.').at(-1)];
     const bucket = mediaBucket(profile, kind, path);
     if (!bucket || !type) return error(404);
+    if (isMedia(path)) {
+      const result=await serveBackground(request,env.MEMBER_BACKGROUNDS,keyFor(path));
+      const headers=new Headers(result.headers);
+      for (const [name,value] of Object.entries(noStore)) headers.set(name,value);
+      return new Response(result.body,{status:result.status,headers});
+    }
     const resource = path.split('/').map(encodeURIComponent).join('/');
     const url = new URL('/storage/v1/object/' + bucket + '/' + resource, env.SUPABASE_URL);
     const range = request.headers.get('Range');

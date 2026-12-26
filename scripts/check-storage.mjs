@@ -24,7 +24,12 @@ await db.exec("set test.owner='yes'");
 const data=await read();
 assert.equal(data.legacy[0].bytes,5000);
 assert.ok(!JSON.stringify(data).includes('private'));
-await db.close();
+await db.exec(`reset role; create table auth.users(id uuid primary key);insert into auth.users values('${uid}');
+create function public.dimension_is_invited() returns boolean language sql as $$select auth.uid() is not null$$;
+create or replace function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+set test.uid='${uid}';set test.owner='no';`);
+await db.exec(readFileSync('supabase/migrations/20261225235830_r2_media.sql','utf8'));
+await db.exec(`insert into dimension_private.vortex_media_writers values('fixture',sha256(convert_to('test','UTF8')),false)`);
 const uploaded=new Date(Date.now()-90000000);
 let objects=[1,2,3].map(i=>({key:path(i),size:1000000,etag:String(i),uploaded}));
 let version=0, state;
@@ -66,3 +71,69 @@ assert.equal((await api('DELETE','member',{key:path(3),uploaded})).status,403);
 assert.equal((await api('DELETE','owner',{key:path(3),uploaded})).status,200);
 assert.equal(objects.length,2);
 console.log('Storage SQL, permissions, pagination, quota races and cleanup passed');
+
+const {onRequest:media}=await import('../functions/api/media.js');
+globalThis.FixedLengthStream=class extends TransformStream { constructor(){super();} };
+const files=new Map();
+env.MEDIA_WRITER='test';
+env.MEMBER_BACKGROUNDS={
+  ...bucket,
+  async put(key,body,opt){
+    if(!key.startsWith('media/')) return bucket.put(key,body,opt);
+    const bytes=new Uint8Array(await new Response(body).arrayBuffer());
+    files.set(key,bytes);
+    objects.push({key,uploaded,size:bytes.length,customMetadata:opt.customMetadata});
+    return {key};
+  },
+  async get(key,opt){
+    if(!key.startsWith('media/'))return bucket.get(key);
+    const bytes=files.get(key),r=opt?.range;
+    return {size:bytes.length,body:r?bytes.slice(r.offset,r.offset+r.length):bytes};
+  }
+};
+globalThis.fetch=async(url,{headers,body})=>{
+  const name=url.pathname.split('/').pop(),args=JSON.parse(body);
+  await db.query("select set_config('test.uid',$1,false)",[headers.Authorization?uid:'']);
+  const params=Object.keys(args).map((k,i)=>k+'=>$'+(i+1));
+  const row=await db.query('select public.'+name+'('+params.join(',')+') result',Object.values(args));
+  return Response.json(row.rows[0].result);
+};
+function call(method,params,body,type,auth=true,range){
+  const headers={Origin:'https://test.invalid'};
+  if(auth)headers.Authorization='Bearer test';
+  if(range)headers.Range=range;
+  if(body)Object.assign(headers,{'Content-Length':String(body.length),'Content-Type':type});
+  return media({env,request:new Request('https://test.invalid/api/media?'+new URLSearchParams(params),{headers,method,body})});
+}
+assert.equal((await call('PUT',{kind:'avatar'},Buffer.from('junk'),'image/png')).status,415);
+const assets={};
+for(const [kind,type,bytes] of [
+  ['photo','image/png',[137,80,78,71,13,10,26,10]],
+  ['avatar','image/jpeg',[255,216,255,224]],
+  ['cover','image/webp','RIFF0000WEBPVP8L'],
+  ['track','audio/mpeg',[73,68,51,3,0,0,0,0,0,0,255,251,144,0]]
+]){
+  const response=await call('PUT',{kind},Buffer.from(bytes),type);
+  assert.equal(response.status,200);
+  const {asset}=await response.json();
+  assets[kind]=asset;
+  assert.equal((await call('GET',{asset},null,null,false)).status,404);
+  assert.equal((await call('HEAD',{asset})).status,200);
+  const part=await call('GET',{asset},null,null,true,'bytes=0-2');
+  assert.equal(part.status,206);
+  assert.deepEqual(Buffer.from(await part.arrayBuffer()),Buffer.from(bytes).subarray(0,3));
+}
+const profile={avatar:assets.avatar,sections:[{photo:{path:assets.photo}}],musicAlbum:{enabled:false,tracks:[assets]}};
+await db.query('update dimension_private.member_profiles set published=$1',[profile]);
+const publicRead=asset=>call('GET',{asset},null,null,false);
+assert.equal((await publicRead(assets.track)).status,404);
+profile.musicAlbum.enabled=true;
+await db.query('update dimension_private.member_profiles set published=$1',[profile]);
+for(const asset of Object.values(assets)){
+  assert.equal((await publicRead(asset)).status,200);
+  assert.equal((await call('DELETE',{asset})).status,409);
+}
+await db.exec('update dimension_private.member_profiles set published=null');
+for(const asset of Object.values(assets))assert.equal((await call('DELETE',{asset})).status,204);
+await db.close();
+console.log('All four media uploads, private access, range reads, album visibility and removal passed');

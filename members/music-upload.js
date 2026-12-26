@@ -23,41 +23,9 @@
     throw new Error('This file does not appear to contain MP3 audio.');
   }
 
-  async function upload(client, file, progress) {
+  async function upload(client,file,progress,member) {
     await checkFile(file);
-    if (!window.tus) throw new Error('The music uploader could not load. Refresh and try again.');
-    const config = window.dimensionMembersConfig;
-    const { data, error } = await client.auth.getSession();
-    const session = data?.session;
-    if (error || !session) throw new Error('Sign in again before uploading a track.');
-    const origin = new URL(config.url);
-    origin.hostname = origin.hostname.replace('.supabase.co', '.storage.supabase.co');
-    const path = crypto.randomUUID() + '.mp3';
-
-    return new Promise((resolve, reject) => {
-      const options = {
-        endpoint: new URL('/storage/v1/upload/resumable', origin).href,
-        headers: { authorization: 'Bearer ' + session.access_token, apikey: config.publishableKey },
-        metadata: { bucketName: 'dimension-tracks', objectName: path, contentType: 'audio/mpeg', cacheControl: '60' },
-        uploadDataDuringCreation: true,
-        removeFingerprintOnSuccess: true,
-        chunkSize: 6 * 1024 * 1024,
-        retryDelays: [0, 1000, 3000, 5000, 10000],
-        onProgress: (sent, total) => progress(Math.round(sent / total * 100)),
-        onError: () => reject(new Error('Could not finish the upload. Choose the same file to resume.')),
-        onSuccess: () => resolve(options.metadata.objectName)
-      };
-      const uploader = new window.tus.Upload(file, options);
-      uploader.options.fingerprint = async () => ['dimension-mp3', origin.hostname, session.user.id, file.name, file.size, file.lastModified].join(':');
-      uploader.findPreviousUploads().then(previous => {
-        const saved = previous.find(item => item.metadata?.objectName);
-        if (saved) {
-          options.metadata.objectName = saved.metadata.objectName;
-          uploader.resumeFromPreviousUpload(saved);
-        }
-        uploader.start();
-      }).catch(() => reject(new Error('Could not start the upload. Try again.')));
-    });
+    return window.vortexMedia.upload(client,'track',file,progress,member);
   }
 
   window.dimensionMusicUpload = { checkFile, upload };
