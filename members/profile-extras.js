@@ -73,6 +73,10 @@
     const statsButton = get('profile-stats-refresh');
     const statsStatus = get('profile-stats-status');
     const statsLinks = get('profile-stats-links');
+    const compare = get('compare-profile');
+    const comparison = get('comparison-status');
+    const differences = get('profile-diff');
+    let comparisonId = 0;
     let available = [];
     let order = [];
     let client;
@@ -178,6 +182,48 @@
       }
     }
 
+    function clearComparison() {
+      comparisonId++;
+      comparison.textContent = '';
+      differences.replaceChildren();
+    }
+
+    function compareFields(before, after, path) {
+      if (before === after) return;
+      const nested = value => value && typeof value === 'object';
+      if (nested(before) && nested(after) && Array.isArray(before) === Array.isArray(after)) {
+        for (const key of new Set([...Object.keys(before),...Object.keys(after)])) {
+          const name = Array.isArray(before) ? Number(key)+1 : key.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+          compareFields(before[key],after[key],path ? path+' › '+name : name);
+        }
+        return;
+      }
+      const row = document.createElement('li');
+      const label = document.createElement('strong');
+      label.textContent = path.charAt(0).toUpperCase()+path.slice(1);
+      row.append(label);
+      for (const [version,value] of [['Published',before],['Saved draft',after]]) {
+        const line = document.createElement('div');
+        line.textContent = version+' · '+(value == null ? 'Not set' : JSON.stringify(value));
+        row.append(line);
+      }
+      differences.append(row);
+    }
+    compare.addEventListener('click', () => {
+      clearComparison();
+      const id = comparisonId;
+      void run(compare, comparison, 'vortex_profile_changes', data => {
+        if (id !== comparisonId) return;
+        if (!data?.published) {
+          comparison.textContent = 'No published version to compare yet.';
+          return;
+        }
+        compareFields(data.published,data.draft,'');
+        const count = differences.childElementCount;
+        comparison.textContent = count ? count+(count===1?' change':' changes') : 'Your saved draft matches your published profile.';
+      });
+    });
+
     shareButton.addEventListener('click', () => void run(shareButton, shareStatus, 'dimension_create_profile_preview', data => {
       if (!preview.checked) {
         shareStatus.textContent = 'Save your draft to apply the change.';
@@ -207,6 +253,8 @@
     return {
       load(extras, badges, memberSince, sessionClient) {
         revision++;
+        clearComparison();
+        compare.disabled = false;
         client = sessionClient;
         available = Object.keys(window.dimensionBadges.labels).filter(id => badges?.includes(id));
         if (window.dimensionBadges.accountAge(memberSince)) available.push('age');
@@ -226,7 +274,7 @@
         drawBadges();
         update();
       },
-      read
+      clearComparison, read
     };
   }
 

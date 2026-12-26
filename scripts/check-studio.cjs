@@ -85,7 +85,9 @@ const clientCode = async function(){
    check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
  }else{
  let savedCursor;
+ const versions={published:{name:'Echo',sections:[{title:'Old'}]},draft:{name:'Echo',sections:[{title:'<b>New</b>'}]}};
  const client={storage:{from:()=>({})},rpc:async (name,params)=>{
+   if(name==='vortex_profile_changes')return {data:versions};
    if(name==='dimension_save_profile') {savedCursor=params.details.cursorSettings;return {data:{username:'echo',draft:params.details}};}
    if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
@@ -95,6 +97,21 @@ const clientCode = async function(){
  await open();
  await new Promise(r=>setTimeout(r,60));
  check(!q('#editor').hidden,'open '+q('#status').textContent);
+ const compare=q('#compare-profile');
+ compare.closest('details').open=true;
+ compare.click();
+ await new Promise(r=>setTimeout(r,10));
+ check(q('#comparison-status').textContent==='1 change' && q('#profile-diff').textContent.includes('Sections › 1 › title'),'compare nested fields');
+ check(q('#profile-diff').textContent.includes('<b>New</b>') && !q('#profile-diff b'),'plain text comparison');
+ versions.published=versions.draft;
+ compare.click();
+ await new Promise(r=>setTimeout(r,10));
+ check(q('#comparison-status').textContent.includes('matches') && !q('#profile-diff li'),'matching profiles');
+ versions.published=null;
+ compare.click();
+ await new Promise(r=>setTimeout(r,10));
+ check(q('#comparison-status').textContent.includes('No published'),'unpublished comparison');
+ compare.closest('details').open=false;
  const hiddenCursor=q('#hide-cursor');
  const preview=q('#profile-preview');
  const cursorHidden=()=>preview.classList.contains('hide-member-cursor');

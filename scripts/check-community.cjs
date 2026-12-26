@@ -131,12 +131,16 @@ async function main() {
     insert into dimension_private.vortex_r2_media select owner_id,'photo',username||'.jpg' from dimension_private.member_profiles;
     update storage.objects set name='legacy.mp3';`);
   await db.exec(read('20261226094827_vortex_account_export'));
+  await db.exec(read('20261226095217_vortex_profile_changes'));
+  const compare=()=>query('select public.vortex_profile_changes() as value');
   const account=()=>query('select public.vortex_account_export() as value');
   await login('bob');
   await db.exec('set role anon');
   await assert.rejects(account(),/permission denied/);
+  await assert.rejects(compare(),/permission denied/);
   await db.exec('set role authenticated');
   const exported=await account();
+  assert.deepEqual(await compare(),{draft:exported.draft,published:exported.publishedProfile});
   assert.equal(exported.draft.name,'bob-private');
   assert.equal(exported.publishedProfile.name,'bob-public');
   assert.deepEqual(exported.achievements.map(a=>a.award.name),['bob-private']);

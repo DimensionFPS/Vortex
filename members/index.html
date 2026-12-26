@@ -236,6 +236,13 @@
               </select>
 
               <details class="editor-disclosure">
+                <summary>Compare draft and published profile</summary>
+                <p>Compare the last saved draft with your live page. Save any new edits first.</p>
+                <button type="button" id="compare-profile">Compare saved versions</button>
+                <p id="comparison-status" role="status"></p>
+                <ul class="profile-extra-list" id="profile-diff"></ul>
+              </details>
+              <details class="editor-disclosure">
                 <summary>Private preview links</summary>
                 <label><input id="profile-private-preview" type="checkbox"> Allow sharing my saved draft</label>
                 <p>Save your draft after enabling. Anyone with the link can see your latest saved draft for 24 hours.</p>

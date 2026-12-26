@@ -36,6 +36,12 @@ Use an isolated Supabase project and a private test bucket. The static demo runs
 - The browser build receives only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Keep `SUPABASE_SERVER_KEY`, `MEDIA_WRITER` and provider secrets in the appropriate server runtime. Bind the private R2 bucket as `MEMBER_BACKGROUNDS`.
 - Check the target database migration history before applying SQL. The hosted project groups several migrations together. Keep registration invite-only.
 
+### Upgrading an existing R2 installation
+
+Before deploying the updated editor, apply [account export](supabase/migrations/20261226094827_vortex_account_export.sql) and then [profile comparison](supabase/migrations/20261226095217_vortex_profile_changes.sql). Both add authenticated functions without rewriting member records. In an isolated project, check that **Widgets → Privacy & Explore** exports only the signed-in member’s data and **Profile → Compare draft and published profile** shows only their saved versions. The JSON export contains private data and media paths, without file contents.
+
+To roll back, restore the previous R2-capable editor first. The two functions can stay in place or be dropped once no clients use them.
+
 ## Test and contribute
 
 Run the following checks from the repository root. The browser suite uses Edge on Windows by default. Set `BROWSER_BIN` to another Chromium executable if needed. The last two checks need `@electric-sql/pglite` available to Node, either locally or through `NODE_PATH`.

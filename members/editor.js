@@ -1089,6 +1089,7 @@
       }
       if (data) username.value = data.username;
       updateLinks(data);
+      extras.clearComparison();
       status.textContent = action === 'publish' ? 'Your profile is published.'
         : action === 'unpublish' ? 'Profile unpublished.' : 'Draft saved.';
       refreshRewards(current);
