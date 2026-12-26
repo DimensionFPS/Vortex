@@ -221,12 +221,43 @@ const clientCode = async function(){
  check(q('#profile-checks').scrollWidth<=q('#profile-checks').clientWidth,'checks overflow');
  [...document.querySelectorAll('#profile-sections button')].find(b=>b.textContent==='Remove photo').click();
  check(!q('#media-sizes').children.length,'removed section size');
+ // Keep Edge's virtual clock from expiring while the native image encoder runs.
+ const hold=setInterval(()=>fetch('/encoding'),100);
+ try {
+ const optimize=window.vortexMedia.optimizeImage;
+ const source=document.createElement('canvas');
+ source.width=3072;source.height=384;
+ source.getContext('2d').fillRect(0,0,80,80);
+ const png=await new Promise(resolve=>source.toBlob(resolve));
+ const large=new File([png,new Uint8Array(300000)],'transparent.png',{type:'image/png'});
+ const toggle=q('#optimize-photo');
+ toggle.checked=false;
+ check(await optimize(large,'photo')===large,'image optimization opt-out');
+ toggle.checked=true;
+ check(await optimize(png,'photo')===png,'small file preserved');
+ for(const [kind,width] of [['avatar',1024],['photo',1920],['background',2560]]){
+   const result=await optimize(large,kind);
+   check(result.size<large.size && result.type===(kind==='background'?'image/png':'image/webp'),'compress '+kind);
+   const bitmap=await createImageBitmap(result);
+   check(bitmap.width===width && bitmap.height===width/8,'image ratio '+kind);
+   const ctx=source.getContext('2d');
+   ctx.clearRect(0,0,source.width,source.height);
+   ctx.drawImage(bitmap,0,0);
+   check(ctx.getImageData(1,1,1,1).data[3]===255 && ctx.getImageData(200,1,1,1).data[3]===0,'alpha '+kind);
+   bitmap.close();
+ }
+ for(const type of ['image/gif','video/mp4','image/webp']){
+   const file=new File([large],'unchanged',{type});
+   check(await optimize(file,'avatar')===file,'preserve '+type);
+ }
+ } finally {clearInterval(hold)}
  }
  check(innerWidth>=document.documentElement.scrollWidth,'overflow '+document.documentElement.scrollWidth);
  }catch(e){window.err.push(e.stack)}
  document.body.setAttribute('data-verdict',JSON.stringify(window.err));
 };
 const server=http.createServer((req,res)=>{
+ if(req.url==='/encoding')return setTimeout(()=>res.end(),60);
  let p=req.url.split('?')[0];if(!/^\/[\w.\/-]+$/.test(p)||p.includes('..'))return res.end();
  const signup=p==='/sign-up/', profile=p==='/solar';
  if(signup)p='/sign-up/index.html';

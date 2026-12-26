@@ -21,6 +21,7 @@
 
   async function upload(client, file, progress, target) {
     checkFile(file);
+    file = await window.vortexMedia.optimizeImage(file, 'background');
     const token = await authorization(client);
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();

@@ -801,22 +801,6 @@
     entryBackground.focus();
   });
 
-  async function optimizePhoto(file) {
-    if (!file || file.type !== 'image/jpeg' || file.size < 300000 || !document.getElementById('optimize-photo').checked) return file;
-    let image;
-    try {
-      image = await createImageBitmap(file);
-      const scale = Math.min(1,1024/Math.max(image.width,image.height));
-      const output = document.createElement('canvas');
-      output.width = Math.max(1,Math.round(image.width*scale));
-      output.height = Math.max(1,Math.round(image.height*scale));
-      output.getContext('2d').drawImage(image,0,0,output.width,output.height);
-      const blob = await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',.88));
-      return blob?.size && blob.size < file.size ? blob : file;
-    } catch { return file; }
-    finally { image?.close(); }
-  }
-
   function selectedPhoto() {
     const file = fileInput.files[0];
     if (file && (!Object.hasOwn(extensions, file.type) || file.size > 5000000 || file.size === 0)) {
@@ -1013,7 +997,7 @@
       if (!details && action !== 'unpublish') return;
       form.inert = true;
       status.textContent = 'Saving…';
-      const file = details && await optimizePhoto(selectedPhoto());
+      const file = details && selectedPhoto();
       const track = details && trackInput.files[0];
       if (track) await window.dimensionMusicUpload.checkFile(track);
       if (file) {
