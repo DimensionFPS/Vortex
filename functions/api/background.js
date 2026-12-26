@@ -151,6 +151,9 @@ export async function onRequest({ request, env }) {
 
     if (method === 'DELETE') {
       if (!authorization) return fail('Sign in to remove a background.', 401);
+      const retained = await supabase(env, '/rest/v1/rpc/vortex_snapshot_uses?' + new URLSearchParams({path:asset}), authorization);
+      if (retained === true) return fail('This background is saved in a snapshot.', 409);
+      if (retained !== false) return fail('Could not check saved snapshots.', 503);
       if (target) {
         if (!asset.startsWith(target.memberId + '/')) return fail('Background not found.', 404);
         if ([target.draftBackground, target.publicBackground].includes(asset)) {

@@ -51,6 +51,13 @@ await db.exec(`create trigger dimension_check_section_photo_paths before insert 
   on dimension_private.member_profiles for each row execute function dimension_private.check_section_photo_paths()`);
 await db.exec(readFileSync('supabase/migrations/20261226000100_r2_profile_checks.sql','utf8'));
 await db.exec(`insert into dimension_private.vortex_media_writers values('fixture',sha256(convert_to('test','UTF8')),false)`);
+await db.exec("create function public.dimension_my_profile() returns jsonb language sql as $$select jsonb_build_object('draft',draft) from dimension_private.member_profiles where owner_id=auth.uid()$$");
+await db.exec(readFileSync('supabase/migrations/20261226100825_vortex_profile_snapshots.sql','utf8'));
+await db.exec(`alter table storage.objects enable row level security;
+grant usage on schema storage to authenticated;
+grant select,delete on storage.objects to authenticated;
+create policy read_fixture on storage.objects for select to authenticated using(true);
+create policy delete_fixture on storage.objects for delete to authenticated using(true);`);
 const uploaded=new Date(Date.now()-90000000);
 let objects=[1,2,3].map(i=>({key:path(i),size:1000000,etag:String(i),uploaded}));
 let version=0, state;
@@ -64,6 +71,7 @@ const bucket={
   async head(key){return objects.find(o=>o.key===key);},
   async delete(key){objects=objects.filter(o=>o.key!==key);}
 };
+data.snapshots=[];
 const snap=await inventory(bucket,data);
 assert.deepEqual(snap.files.map(f=>f.state),['Draft','Published','Unused']);
 assert.equal(snap.bytes,3000000);
@@ -87,6 +95,17 @@ assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
 assert.equal((await inventory(bucket,data)).allocated,4000000);
 await release(bucket,path(4));await release(bucket,path(5));
 await assert.rejects(reserve(bucket,path(4),3000000),/budget/);
+data.snapshots=[path(3)];
+const {onRequest:background}=await import('../functions/api/background.js');
+const deleteBackground=()=>background({env,request:new Request('https://test.invalid/api/background?'+new URLSearchParams({asset:path(3)}),{method:'DELETE',headers:{Authorization:'Bearer owner'}})});
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async()=>Response.json(true);
+assert.equal((await deleteBackground()).status,409);
+globalThis.fetch=async()=>new Response(null,{status:503});
+assert.equal((await deleteBackground()).status,503);
+globalThis.fetch=originalFetch;
+assert.equal((await api('DELETE','owner',{key:path(3),uploaded})).status,409);
+data.snapshots=[];
 for (const i of [1,2]) assert.equal((await api('DELETE','owner',{key:path(i),uploaded})).status,409);
 assert.equal((await api('DELETE','member',{key:path(3),uploaded})).status,403);
 assert.equal((await api('DELETE','owner',{key:path(3),uploaded})).status,200);
@@ -173,7 +192,52 @@ for(const asset of Object.values(assets)){
   assert.equal((await publicRead(asset)).status,200);
   assert.equal((await call('DELETE',{asset})).status,409);
 }
-await db.exec('update dimension_private.member_profiles set draft=null,published=null');
+await db.query("select set_config('test.uid',$1,false)",[uid]);
+const versions=async(action='list',title=null,id=null,expected=null)=>
+  (await db.query('select public.vortex_snapshots($1,$2,$3,$4) as items',[action,title,id,expected])).rows[0].items;
+await db.exec('set role anon');
+await assert.rejects(versions(),/permission denied/);
+await db.exec('set role authenticated');
+await assert.rejects(versions('save','  '),/Choose a name/);
+const [snapshot]=await versions('save','Night');
+assert.equal(snapshot.title,'Night');
+assert.equal(snapshot.profile,undefined);
+await assert.rejects(versions('save','Night'),/different snapshot/);
+await db.exec('reset role');
+await db.query("insert into dimension_private.member_profiles(owner_id,username,draft) values($1,'other','{}')",[other]);
+await db.query("select set_config('test.uid',$1,false)",[other]);
+assert.deepEqual(await versions(),[]);
+await assert.rejects(versions('restore',null,snapshot.id,{}),/unavailable/);
+await assert.rejects(versions('remove',null,snapshot.id),/unavailable/);
+await assert.rejects(versions('save','Unpublished'),/Publish a profile/);
+await db.query("select set_config('test.uid',$1,false)",[uid]);
+await db.query("update dimension_private.member_profiles set draft='{}',published='{\"name\":\"Now\"}' where owner_id=$1",[uid]);
+await db.query('insert into dimension_private.profile_preview_links values($1)',[uid]);
+await assert.rejects(versions('restore',null,snapshot.id,{name:'stale'}),/draft changed/);
+for(const asset of Object.values(assets)){
+  assert.equal((await publicRead(asset)).status,404);
+  assert.equal((await call('DELETE',{asset})).status,409);
+}
+assert.equal((await db.query('select public.vortex_snapshot_uses($1) held',[legacyTrack])).rows[0].held,true);
+await db.exec('set role authenticated');
+assert.equal((await db.query('delete from storage.objects returning name')).rows.length,0);
+await db.exec("reset role;set test.owner='yes'");
+const report=(await db.query('select public.vortex_version_inventory() result')).rows[0].result;
+const retained=(await inventory(env.MEMBER_BACKGROUNDS,report)).files.filter(f=>f.state==='Snapshot');
+assert.equal(retained.length,5);
+assert.ok(retained.some(f=>f.key===path(1)));
+await db.exec("set test.owner='no'");
+await versions('restore',null,snapshot.id,{});
+const restored=(await db.query('select draft,published from dimension_private.member_profiles where owner_id=$1',[uid])).rows[0];
+assert.equal(restored.draft.avatar,assets.avatar);
+assert.deepEqual(restored.published,{name:'Now'});
+assert.equal((await db.query('select * from dimension_private.profile_preview_links')).rows.length,0);
+assert.deepEqual(await versions('remove',null,snapshot.id),[]);
+assert.equal((await call('DELETE',{asset:assets.avatar})).status,409);
+console.log('Named snapshots, ownership, stale drafts, media retention and draft-only restoration passed');
+await db.exec('update dimension_private.member_profiles set draft=null,published=null;set role authenticated');
+assert.equal((await db.query('delete from storage.objects returning name')).rows.length,1);
+await db.exec('reset role');
 for(const asset of Object.values(assets))assert.equal((await call('DELETE',{asset})).status,204);
 await assert.rejects(db.query('update dimension_private.member_profiles set draft=$1',[profile]),/Upload/);
 await db.close();

@@ -236,6 +236,13 @@
               </select>
 
               <details class="editor-disclosure">
+                <summary>Published snapshots</summary>
+                <p>Keep up to 12 named copies of your published profile. Restoring replaces your saved draft and revokes its private preview link. Your live page stays the same until you publish.</p>
+                <button type="button" id="save-snapshot">Save published version</button>
+                <p id="snapshot-status" role="status"></p>
+                <ul id="snapshot-list" class="profile-extra-list"></ul>
+              </details>
+              <details class="editor-disclosure">
                 <summary>Compare draft and published profile</summary>
                 <p>Compare the last saved draft with your live page. Save any new edits first.</p>
                 <button type="button" id="compare-profile">Compare saved versions</button>

@@ -18,7 +18,7 @@ export async function onRequest({request,env}) {
   if (!bucket || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY)
     return reply({error:'Connect the R2 bucket and Supabase configuration.'},503);
   async function profiles() {
-    const res=await fetch(new URL('/rest/v1/rpc/vortex_storage_media_inventory',env.SUPABASE_URL),{
+    const res=await fetch(new URL('/rest/v1/rpc/vortex_version_inventory',env.SUPABASE_URL),{
       method:'POST',body:'{}',redirect:'manual',signal:AbortSignal.timeout(8000),
       headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,Authorization:token,'Content-Type':'application/json'}
     });
@@ -44,7 +44,7 @@ export async function onRequest({request,env}) {
           await removeMedia(env,token,record.asset);
           return reply(await inventory(bucket,await profiles()));
         }
-        if (!fresh.members.some(m=>m.id===key.split('/')[0]) ||
+        if (fresh.snapshots.includes(key) || !fresh.members.some(m=>m.id===key.split('/')[0]) ||
             fresh.members.some(m=>m.draft===key || m.published===key))
           return reply({error:'Protected file. Refresh the inventory.'},409);
         await bucket.delete(key);

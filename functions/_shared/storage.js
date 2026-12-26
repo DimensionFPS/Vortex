@@ -86,7 +86,8 @@ export async function configure(bucket,body,members) {
   });
 }
 
-export async function inventory(bucket,{members,legacy,media=[]}) {
+export async function inventory(bucket,{members,legacy,media=[],snapshots=[]}) {
+  const retained = new Set(snapshots.filter(path=>isMedia(path)||mediaKey.test(path)).map(path=>isMedia(path)?keyFor(path):path));
   const [{state},objects] = await Promise.all([read(bucket),scan(bucket)]);
   const byId = new Map(members.map(m=>[m.id,m]));
   const drafts = new Set(members.map(m=>m.draft));
@@ -106,7 +107,7 @@ export async function inventory(bucket,{members,legacy,media=[]}) {
     const member = byId.get(row?.member||key.split('/')[0]);
     const kind=row?.kind || (mediaKey.test(key)?'background':'unknown');
     const stateLabel = published.has(key) ? (drafts.has(key) ? 'Both' : 'Published')
-      : drafts.has(key) ? 'Draft' : (!row && !mediaKey.test(key)) || !member ? 'Unverified'
+      : drafts.has(key) ? 'Draft' : retained.has(key) ? 'Snapshot' : (!row && !mediaKey.test(key)) || !member ? 'Unverified'
       : state.pending[key] || Date.now()-new Date(uploaded).getTime()<86400000 ? 'Recent' : 'Unused';
     const file = {key,size,kind,uploaded,member:member?.id,username:member?.username,state:stateLabel};
     if (etag) {
@@ -119,7 +120,7 @@ export async function inventory(bucket,{members,legacy,media=[]}) {
   const allocated = [...usage(objects,state).values()].reduce((a,b)=>a+b,0);
   const {budget,allowance,overrides,revision=0} = state;
   const paths = new Set(files.map(f=>f.key));
-  const missing = [...new Set([...drafts,...published])].filter(path=>path && !paths.has(path)).length;
+  const missing = [...new Set([...drafts,...published,...retained])].filter(path=>path && !paths.has(path)).length;
   return {bytes,allocated,missing,files,legacy,members:members.map(({id,username})=>({id,username})),
     settings:{budget,allowance,overrides,revision},checked:new Date().toISOString()};
 }

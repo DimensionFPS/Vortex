@@ -1,5 +1,13 @@
 # Storage manager
 
+## Published snapshots
+
+Apply [the snapshot migration](../supabase/migrations/20261226100825_vortex_profile_snapshots.sql) after the R2 and profile migrations and before deploying either dashboard. The new inventory and background cleanup routes require its functions. Test with a separate project and bucket. Retire older write-capable deployments that do not check snapshot references before enabling snapshots.
+
+Studio → Profile → Published snapshots stores up to 12 named copies per member. Each copy points to the original media, so the files still count against storage limits. Restoring replaces only the saved draft and revokes its private preview link. Publishing is a separate step. Live social connections, awards and comments do not roll back.
+
+For rollback, keep the tables, access policies and snapshot-aware cleanup routes while snapshots exist. Hide the snapshot controls if needed. An older background deletion handler can remove files that only a snapshot references.
+
 The branch embeds the manager in /admin. Its separate owner preview builds with `node scripts/build-storage.mjs` into `storage-dist`. Only /api/storage is routed to Pages Functions in that build. Sign in with the existing Vortex owner username and password. The standalone session is held in memory.
 
 Use the project URL and publishable key in SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY and the private MEMBER_BACKGROUNDS R2 binding. No server key is required. Apply 20261225234752_vortex_storage_inventory.sql once. It depends on the owner check, profile schema and Storage metadata from main, independently of the other branch migrations. The shared project already has this migration.

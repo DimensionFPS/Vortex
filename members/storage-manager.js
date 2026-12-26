@@ -128,7 +128,7 @@
         panel.append(el('p','Member totals follow the uploader for Supabase and the profile for R2. Unmatched files count toward provider totals.','vault-note'));
       });
       function showFiles(rows) {
-        panel.append(el('p','Both means saved in a draft and published. Only unreferenced files older than 24 hours with a known owner can be removed.','vault-note'));
+        panel.append(el('p','Both means saved in a draft and published. Snapshot files are protected. Only unreferenced files older than 24 hours with a known owner can be removed.','vault-note'));
         if (!rows.length) panel.append(el('p','No files to review.'));
         for (const f of rows) {
           const row=el('div','','vault-row');

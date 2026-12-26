@@ -624,6 +624,10 @@
   });
 
   function close() {
+    snapshotRequest++;
+    snapshots.open = false;
+    snapshotList.replaceChildren();
+    snapshotStatus.textContent = '';
     state?.history?.close();
     clearTimeout(anilistPreview);
     void setPreviewTrack(null);
@@ -631,6 +635,7 @@
     clearBackgroundSelection(state);
     clearSavedBackground();
     state = null;
+    form.inert = false;
     updateBackgroundPicker();
     window.dimensionSocialEditor.close();
     dirty.hidden = true;
@@ -659,7 +664,71 @@
     updateTrackPicker();
   }
 
+  const snapshotList = document.getElementById('snapshot-list');
+  const snapshotStatus = document.getElementById('snapshot-status');
+  const snapshotSave = document.getElementById('save-snapshot');
+  const snapshots = snapshotSave.closest('details');
+  let snapshotRequest = 0;
+  async function versions(action, version) {
+    if (!state || form.inert) return;
+    const current = state;
+    const args = {action};
+    if (action === 'save') {
+      args.title = prompt('Name this published version (up to 60 characters)')?.trim();
+      if (!args.title) return;
+    }
+    if (version) {
+      args.snapshot_id = version.id;
+      if (action === 'restore') {
+        if (!dirty.hidden || !document.getElementById('style-recovery').hidden || album.isChecking()) {
+          snapshotStatus.textContent = 'Resolve unsaved edits and save your draft before restoring.';
+          return;
+        }
+        if (!confirm('Replace your saved draft with “'+version.title+'” and revoke its private preview link? Your published page will stay unchanged.')) return;
+        args.expected_draft = current.profile.draft;
+      } else if (!confirm('Permanently remove snapshot “'+version.title+'”? Your draft and published page will stay unchanged.')) return;
+    }
+    const request = ++snapshotRequest;
+    if (action !== 'list') form.inert = true;
+    snapshotStatus.textContent = 'Working…';
+    try {
+      const {data,error} = await current.client.rpc('vortex_snapshots',args);
+      if (state !== current || request !== snapshotRequest) return;
+      if (error || !Array.isArray(data)) throw error || Error();
+      if (action === 'restore') {
+        location.reload();
+        return;
+      }
+      snapshotList.replaceChildren(...data.map(item=>{
+        const row = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+        const controls = document.createElement('div');
+        controls.className = 'profile-extra-actions';
+        for (const [op,label] of [['restore','Restore to draft'],['remove','Remove']]) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = label;
+          button.setAttribute('aria-label',label+' · '+item.title);
+          button.onclick = () => void versions(op,item);
+          controls.append(button);
+        }
+        row.append(title,' · '+new Date(item.saved).toLocaleString(),controls);
+        return row;
+      }));
+      snapshotStatus.textContent = data.length ? data.length+' of 12 snapshots' : 'No snapshots yet.';
+    } catch (error) {
+      if (state === current && request === snapshotRequest)
+        snapshotStatus.textContent = error?.code === '22023' ? error.message : 'Could not update snapshots. Reopen this panel to refresh.';
+    } finally {
+      if (action !== 'list' && state === current) form.inert = false;
+    }
+  }
+  snapshots.addEventListener('toggle',()=>{ if (snapshots.open) void versions('list'); });
+  snapshotSave.onclick = () => void versions('save');
+
   function updateLinks(profile) {
+    snapshotSave.disabled = !profile?.published;
     username.readOnly = Boolean(profile);
     publicLink.hidden = !profile?.published;
     unpublish.hidden = !profile?.published;

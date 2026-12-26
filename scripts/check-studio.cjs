@@ -85,18 +85,40 @@ const clientCode = async function(){
    check(!q('#editor').hidden && q('#retry-member-access').hidden && q('#display-name').value==='Echo','signed-in startup: '+q('#status').textContent);
  }else{
  let savedCursor;
+ const snapshots=[];
  const versions={published:{name:'Echo',sections:[{title:'Old'}]},draft:{name:'Echo',sections:[{title:'<b>New</b>'}]}};
  const client={storage:{from:()=>({})},rpc:async (name,params)=>{
+   if(name==='vortex_snapshots'){
+     if(params.action==='save')snapshots.push({id:'test',title:params.title,saved:new Date().toISOString()});
+     if(params.action==='remove')snapshots.pop();
+     if(params.action==='restore')throw Error('unexpected restore');
+     return {data:snapshots};
+   }
    if(name==='vortex_profile_changes')return {data:versions};
    if(name==='dimension_save_profile') {savedCursor=params.details.cursorSettings;return {data:{username:'echo',draft:params.details}};}
    if(params?.pin){item.pinned=true;result.pins=[item]};return {data:name==='vortex_achievements'?result:name==='dimension_my_socials'?{}:[]}}};
  q('.member-access').hidden=false;
  const open = async (who='alpha',color='#100a1c') => {
-   await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo',entryBackground:color},username:'echo',badges:['supporter']}},who);
+   await window.dimensionEditor.open(client,false,{data:{draft:{name:'Echo',entryBackground:color},published:true,username:'echo',badges:['supporter']}},who);
  };
  await open();
  await new Promise(r=>setTimeout(r,60));
  check(!q('#editor').hidden,'open '+q('#status').textContent);
+ const panel=q('#save-snapshot').closest('details');
+ panel.open=true;
+ const promptBefore=window.prompt,confirmBefore=window.confirm;
+ window.prompt=()=>'<b>Night</b>';
+ q('#save-snapshot').click();
+ await new Promise(r=>setTimeout(r,30));
+ check(q('#snapshot-list strong')?.textContent==='<b>Night</b>' && !q('#snapshot-list b'),'snapshot safely named');
+ window.confirm=()=>false;
+ q('#snapshot-list button').click();
+ check(!q('#profile-form').inert && !q('#snapshot-status').textContent.includes('Working'),'restore cancelled');
+ window.confirm=()=>true;
+ q('#snapshot-list button:last-child').click();
+ await new Promise(r=>setTimeout(r,20));
+ check(!q('#snapshot-list li') && !snapshots.length,'snapshot removed');
+ window.prompt=promptBefore;window.confirm=confirmBefore;panel.open=false;
  const compare=q('#compare-profile');
  compare.closest('details').open=true;
  compare.click();
