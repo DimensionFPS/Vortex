@@ -29,6 +29,27 @@ create function public.dimension_is_invited() returns boolean language sql as $$
 create or replace function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
 set test.uid='${uid}';set test.owner='no';`);
 await db.exec(readFileSync('supabase/migrations/20261225235830_r2_media.sql','utf8'));
+await db.exec(`alter table storage.objects add column name text;
+alter table dimension_private.member_profiles add primary key(owner_id);
+create table dimension_private.profile_preview_links(owner_id uuid);
+create function dimension_private.clean_profile_links(jsonb,integer) returns jsonb language sql as 'select $1';
+create function dimension_private.clean_profile_controls(jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;
+create function dimension_private.check_cosmetic_access(jsonb,uuid) returns void language sql as 'select';`);
+for(const [migration,signature] of [
+  ['20261210234905_member_profile_extras','public.dimension_save_profile'],
+  ['20261207063455_member_cosmetic_access','public.dimension_owner_save_profile'],
+  ['20261207222807_member_album_appearance','dimension_private.clean_music_album'],
+  ['20261204223137_member_section_photos','dimension_private.clean_profile_sections'],
+  ['20261204223137_member_section_photos','dimension_private.check_section_photo_paths']
+]){
+  const sql=readFileSync('supabase/migrations/'+migration+'.sql','utf8');
+  const start=sql.indexOf('function '+signature+'(');
+  assert.ok(start>=0,signature);
+  await db.exec('create '+sql.slice(start,sql.indexOf('$$;',start)+3));
+}
+await db.exec(`create trigger dimension_check_section_photo_paths before insert or update of draft,published
+  on dimension_private.member_profiles for each row execute function dimension_private.check_section_photo_paths()`);
+await db.exec(readFileSync('supabase/migrations/20261226000100_r2_profile_checks.sql','utf8'));
 await db.exec(`insert into dimension_private.vortex_media_writers values('fixture',sha256(convert_to('test','UTF8')),false)`);
 const uploaded=new Date(Date.now()-90000000);
 let objects=[1,2,3].map(i=>({key:path(i),size:1000000,etag:String(i),uploaded}));
@@ -123,17 +144,37 @@ for(const [kind,type,bytes] of [
   assert.equal(part.status,206);
   assert.deepEqual(Buffer.from(await part.arrayBuffer()),Buffer.from(bytes).subarray(0,3));
 }
-const profile={avatar:assets.avatar,sections:[{photo:{path:assets.photo}}],musicAlbum:{enabled:false,tracks:[assets]}};
-await db.query('update dimension_private.member_profiles set published=$1',[profile]);
+const other='10000000-0000-4000-8000-000000000002';
+const album={enabled:false,tracks:[{title:'Fixture',track:assets.track,cover:assets.cover}]};
+await assert.rejects(db.query('select dimension_private.clean_music_album($1,$2,null)',[album,other]),/uploaded by this account/);
+const legacyTrack=crypto.randomUUID()+'.mp3';
+await db.query('update storage.objects set name=$1',[legacyTrack]);
+const profile={name:'Solar',avatar:assets.avatar,musicAlbum:album,
+  sections:[{title:'Photo',body:'',photo:{path:assets.photo,alt:'Test',x:50,y:50}}]};
+const save=async action=>{
+  await db.query("select set_config('test.uid',$1,false)",[uid]);
+  return db.query("select public.dimension_save_profile('solar',$1,$2)",[profile,action]);
+};
+await assert.rejects(db.query('insert into dimension_private.member_profiles(owner_id,draft) values($1,$2)',
+  [other,{avatar:assets.avatar}]),/selected profile/);
+profile.track=legacyTrack;
+await save('draft');
+for(const asset of Object.values(assets)){
+  assert.equal((await call('GET',{asset},null,null,false)).status,404);
+  assert.equal((await call('DELETE',{asset})).status,409);
+}
+await save('publish');
+assert.equal((await db.query("select published->>'track' track from dimension_private.member_profiles")).rows[0].track,legacyTrack);
 const publicRead=asset=>call('GET',{asset},null,null,false);
 assert.equal((await publicRead(assets.track)).status,404);
 profile.musicAlbum.enabled=true;
-await db.query('update dimension_private.member_profiles set published=$1',[profile]);
+await save('publish');
 for(const asset of Object.values(assets)){
   assert.equal((await publicRead(asset)).status,200);
   assert.equal((await call('DELETE',{asset})).status,409);
 }
-await db.exec('update dimension_private.member_profiles set published=null');
+await db.exec('update dimension_private.member_profiles set draft=null,published=null');
 for(const asset of Object.values(assets))assert.equal((await call('DELETE',{asset})).status,204);
+await assert.rejects(db.query('update dimension_private.member_profiles set draft=$1',[profile]),/Upload/);
 await db.close();
-console.log('All four media uploads, private access, range reads, album visibility and removal passed');
+console.log('All four uploads, mixed storage, draft and publish checks, private access, range reads and removal passed');
