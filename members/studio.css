@@ -81,11 +81,6 @@ body:has(#editor:not([hidden])) {
 #editor #dirty:not([hidden]) { font-size:12px; color:#dfc6ff; letter-spacing:0; font-weight:500 }
 #editor #inventory:not(:empty) { display:grid; gap:8px }
 #editor #featured-settings { margin-bottom:12px }
-.member-profile .member-anilist-grid { gap:14px }
-.member-profile .member-anilist-grid article { padding:0 0 10px; overflow:hidden }
-.member-profile .member-anilist-cover { border-radius:0 }
-.member-profile .member-anilist-grid :is(h3,p) { padding-inline:10px; line-height:1.45 }
-.member-profile .member-anilist-grid h3 { font-size:.9rem; margin-top:10px }
 .member-profile .member-comment-list li { padding:14px; line-height:1.55 }
 .member-profile .member-comment-meta { gap:10px; flex-wrap:wrap }
 .member-profile .member-comment-form textarea { line-height:1.5; resize:vertical }

@@ -910,10 +910,24 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   cursor: pointer;
 }
 
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/members/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+.member-anilist {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 .member-anilist-panel {
+  container-type: inline-size;
   padding: clamp(12px, 3vw, 22px);
-  border: 1px solid #d9c5ff32;
-  border-radius: 16px;
+  border: 1px solid #e4dbff38;
+  border-radius: 20px;
+  box-shadow: inset 0 1px #fff1, 0 16px 44px #08051030;
   background: #140e21e8;
   background: color-mix(in srgb, var(--anilist-panel-color, #140e21) var(--anilist-panel-opacity, 91%), transparent);
   color: var(--anilist-panel-ink, #f6f0ff);
@@ -921,85 +935,190 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
   backdrop-filter: var(--anilist-panel-filter, none);
 }
 
-.member-anilist-panel button {color:#f6f0ff}
-
-.member-anilist > h2 {
-  margin: 0 0 12px;
-  font-size: 1.2rem;
+.member-anilist-panel button {
+  color: #f6f0ff;
+  border-radius: 10px;
+  font-size: .875rem;
 }
 
-.member-anilist-summary,
-.member-anilist-controls {
+.member-anilist > h2 {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 12px;
+  font-size: clamp(1.65rem, 4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.055em;
+}
+
+.member-anilist > h2::before {
+  content: "";
+  width: .18em;
+  height: .75em;
+  margin-inline: .13em .28em;
+  transform: skew(-18deg);
+  background: #c7a3ff;
+  box-shadow: .29em 0 #c7a3ff88;
 }
 
 .member-anilist-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  align-items: baseline;
   justify-content: space-between;
-  font-size: .85rem;
+  font-size: .8125rem;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
+
+.member-anilist-summary span {text-wrap: balance}
 
 .member-anilist-summary a,
 .member-anilist-status {
   color: inherit;
 }
 
+.member-anilist-summary a {
+  font-weight: 700;
+  font-size: .9375rem;
+  letter-spacing: -.025em;
+  text-decoration: none;
+}
+
+.member-anilist-summary a::after {content: " ↗"}
+.member-anilist-summary a:hover,
+.member-anilist-grid a:hover {text-decoration: underline; text-underline-offset: 3px}
+
 .member-anilist-intro {
-  margin: 14px 0 0;
-  padding: 8px 12px;
-  border-inline-start: 2px solid currentColor;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   color: inherit;
-  font-size: .85rem;
+  font-size: .875rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .member-anilist-controls {
-  margin-top: 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 20px;
+  gap: 12px;
 }
 
-.member-anilist-controls label {
-  flex: 1 1 110px;
+#anilist .member-anilist-controls label {
+  display: grid;
+  gap: 7px;
   min-width: 0;
-  font-size: .75rem;
+  margin: 0;
+  color: inherit;
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .14em;
 }
 
-.member-anilist-controls :is(input,select) {
+#anilist .member-anilist-controls :is(input,select) {
+  appearance: none;
   width: 100%;
-  min-height: 36px;
-  padding: 5px 8px;
-  border: 1px solid #635276;
-  border-radius: 7px;
-  background: #120d1c;
-  color: #f6f0ff;
-  font: inherit;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #d9caff45;
+  border-radius: 11px;
+  background: #100f18ed no-repeat;
+  color: #faf8ff;
+  font: 550 .875rem/1.25 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+#anilist .member-anilist-controls input[type="search"] {
+  padding-inline: 32px 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23c5b4e6' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='5'/%3E%3Cpath d='m10.5 10.5 4 4'/%3E%3C/svg%3E");
+  background-position: 10px center;
+}
+
+.member-anilist-controls input::placeholder {color: #b4afc2; opacity: 1}
+
+#anilist .member-anilist-controls select {
+  padding-right: 27px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d6c8ef' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-position: right 9px center;
+  cursor: pointer;
+}
+
+#anilist .member-anilist-controls :is(input,select):focus {
+  border-color: #cbb0ff;
+  box-shadow: 0 0 0 3px #b894ff38;
+}
+
+@container (max-width: 32rem) {
+  .member-anilist-controls {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .member-anilist-controls label:first-child {grid-column: 1 / -1}
+  #anilist .member-anilist-controls label :is(input,select) {font-size: clamp(.75rem, 4.15cqi, .875rem)}
+  #anilist .member-anilist-controls select {padding-inline: 8px 22px; background-position: right 7px center}
+}
+
+@container (width < 17.75rem) {
+  .member-anilist-controls {grid-template-columns: 1fr}
 }
 
 .member-anilist-status:empty {display:none}
 
 .member-anilist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,120px),1fr));
-  gap: 10px;
-  margin: 14px 0;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%, 136px),1fr));
+  gap: 14px 12px;
+  margin-top: 16px;
 }
+
+@container (240px <= width < 284px) {
+  .member-anilist-grid {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+
+.member-anilist-grid:empty {display: none}
+.member-anilist-more {margin-top: 16px}
 
 .member-anilist-grid article {
   min-width: 0;
-  padding: 8px;
-  border: 1px solid #e6d6ff26;
-  border-radius: 10px;
+  overflow: hidden;
+  padding-bottom: 12px;
+  border: 1px solid #e6d6ff30;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px #07051429;
   background: var(--anilist-card-background, #221a30);
 }
 
 .member-anilist-cover {
+  position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: 6px;
-  background: #38294a;
+  background: linear-gradient(145deg, #443458, #1c152b);
 }
+
+.member-anilist-score {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: #0b0916de;
+  color: white;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.member-anilist-score::before {content: "★ "; color: #ffdc87}
 
 .member-anilist-cover img {
   display: block;
@@ -1010,12 +1129,20 @@ main.member-page.has-profile-sections{margin-block:0;padding-bottom:0}
 
 .member-anilist-grid h3,
 .member-anilist-grid p {
-  margin: 6px 0 0;
-  font-size: .8rem;
+  margin: 5px 11px 0;
+  font-size: .78125rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.member-anilist-grid h3 a {color:var(--anilist-title-color,#d6adff)}
+.member-anilist-grid h3 {
+  margin-top: 11px;
+  font-size: .975rem;
+  line-height: 1.22;
+  letter-spacing: -.03em;
+}
+
+.member-anilist-grid h3 a {color:var(--anilist-title-color,#d6adff); text-decoration: none}
 .member-anilist-grid p {color:var(--anilist-card-ink,#d4c7e6)}
 .member-anilist-note {white-space:pre-wrap}
 

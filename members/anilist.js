@@ -240,8 +240,15 @@
     const progress = document.createElement('p');
     const episodes = entry.media.episodes;
     const watched = entry.status === 'COMPLETED' && Number.isInteger(episodes) ? episodes : entry.progress || 0;
-    const score = Number.isFinite(entry.score) && entry.score > 0 ? ' · ★ ' + entry.score : '';
-    progress.textContent = watched + (episodes ? ' / ' + episodes : '') + ' episodes' + score;
+    if (Number.isFinite(entry.score) && entry.score > 0) {
+      const score = document.createElement('span');
+      score.className = 'member-anilist-score';
+      score.setAttribute('role', 'img');
+      score.setAttribute('aria-label', 'Score: ' + entry.score + ' out of 10');
+      score.textContent = entry.score;
+      cover.append(score);
+    }
+    progress.textContent = watched + (episodes ? ' / ' + episodes : '') + (episodes === 1 ? ' episode' : ' episodes');
     item.append(cover, name, progress);
     if (typeof entry.notes === 'string' && entry.notes.trim()) {
       const note = document.createElement('p');
@@ -368,8 +375,8 @@
           entries.length + (result.more ? '+' : '') + ' anime',
           restricted ? null : (counts.COMPLETED || 0) + ' completed',
           restricted ? null : (counts.CURRENT || 0) + ' watching',
-          episodes.toLocaleString() + ' episodes',
-          scored ? (totalScore / scored).toFixed(1) + ' mean score' : null
+          episodes.toLocaleString() + '\u00a0episodes',
+          scored ? (totalScore / scored).toFixed(1) + '\u00a0mean\u00a0score' : null
         ].filter(Boolean).join(' · ');
         filter.replaceChildren(...statuses.filter(([key]) => key === 'ALL' || counts[key])
           .map(([key, label]) => new Option(label + ' (' + counts[key] + ')', key)));
