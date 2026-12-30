@@ -1,3 +1,70 @@
+/* Shared controls for public profiles, Studio and the owner dashboard. */
+:is(.vortex-community,.member-youtube-info,.owner-page details,.style-history details) > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+details > summary::-webkit-details-marker {display: none}
+:is(.vortex-community,.member-youtube-info,.owner-page details,.style-history details) > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 5px 3px auto;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  opacity: .8;
+}
+:is(.vortex-community,.member-youtube-info,.owner-page details,.style-history details)[open] > summary::after {
+  transform: rotate(225deg);
+  margin-block: 3px 0;
+}
+@media(prefers-reduced-motion:no-preference) {
+  details > summary::after {transition: transform .18s ease}
+  input[type=checkbox]::after {transition: transform .18s ease}
+}
+:is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)):not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 32px;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+@supports (appearance:base-select) {
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)):not([multiple]):not([size]), :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *))::picker(select) { appearance:base-select }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)):not([multiple]):not([size]) { background-image:none; padding-right:14px; align-items:center }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *))::picker-icon { color:#ceb5ff; content:""; width:8px; height:8px; margin-right:2px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); flex:none }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)):open::picker-icon { transform:rotate(225deg) }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *))::picker(select) { margin-block:5px; border:1px solid #474055; background:#1b1a25; border-radius:13px; color:#f6f2ff; padding:5px; box-shadow:0 16px 48px #0008; max-height:min(330px,50dvh); scrollbar-width:thin; scrollbar-color:#5d526f #17161e }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)) option { padding:10px 12px; border-radius:8px; gap:10px; font:14px/1.4 "Space Grotesk",system-ui,sans-serif; cursor:pointer; white-space:normal; overflow-wrap:anywhere }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)) option:checked { background:#372953; color:#e8d9ff }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)) option:enabled:is(:hover,:focus-visible) { background:#45375b }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)) option:disabled { color:#948da3; cursor:default }
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)) option::checkmark { order:2; margin-left:auto; color:#cdaaff }
+}
+#lite-preference #lite-mode {margin:0 0 0 auto}
+:is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox] {
+  appearance:none; display:inline-block; vertical-align:middle; position:relative; width:36px; height:21px; min-height:0; padding:0; margin:0 7px 0 0; flex:none;
+  border:1px solid #555365; background:#343442; border-radius:20px; cursor:pointer
+}
+:is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox]::after { content:""; display:block; width:15px; height:15px; margin:2px; border-radius:50%; background:#eeeef5; box-shadow:0 1px 4px #0005 }
+:is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox]:checked { background:#ab83f7; border-color:#bc9aff }
+:is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox]:checked::after { transform:translateX(15px); background:#fff }
+
+@media(forced-colors:active) {
+  :is(#editor .editor-panel,.owner-card,#achievement-admin,#setting-reset) select:not(:where(.member-profile *)):not([multiple]):not([size]) {appearance:auto; background-image:none}
+  :is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox] {appearance:auto}
+  :is(#editor .editor-panel,.owner-card,#lite-preference,#achievement-admin) input[type=checkbox]::after {display:none}
+}
+
 /* Shared studio surfaces. Keep member-selected colors and backgrounds intact. */
 body:has(#editor:not([hidden])) {
   --workspace:#0b0b0f;
@@ -31,7 +98,6 @@ body:has(#editor:not([hidden])) {
 .reward-form { margin-top:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); align-items:end }
 .reward-form label { display:grid; gap:8px; font-size:14px; min-width:0 }
 .reward-form label:has(input[type=checkbox]) { display:flex; align-items:center; min-height:40px }
-.reward-form input[type=checkbox] { width:18px; height:18px }
 #achievement-admin select { max-width:100%; background:#101015; border:1px solid #444051; color:white; border-radius:6px; padding:10px }
 .reward-form label:has(select[multiple]),.reward-form small { grid-column:1/-1 }
 .milestone { gap:6px; border-left:2px solid var(--reward,#868392); padding:10px 16px; background:#ffffff04; overflow-wrap:anywhere }
@@ -81,9 +147,6 @@ body:has(#editor:not([hidden])) {
 #editor #dirty:not([hidden]) { font-size:12px; color:#dfc6ff; letter-spacing:0; font-weight:500 }
 #editor #inventory:not(:empty) { display:grid; gap:8px }
 #editor #featured-settings { margin-bottom:12px }
-.member-profile .member-comment-list li { padding:14px; line-height:1.55 }
-.member-profile .member-comment-meta { gap:10px; flex-wrap:wrap }
-.member-profile .member-comment-form textarea { line-height:1.5; resize:vertical }
 @media(prefers-reduced-motion:no-preference) {
   .member-anilist-cover img { transition:scale .25s ease-out }
   .member-anilist-grid article:hover img { scale:1.04 }

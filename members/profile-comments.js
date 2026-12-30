@@ -31,6 +31,7 @@
   function applyAppearance(section, value) {
     const settings = appearance(value);
     section.style.setProperty('--section-color', settings.panel);
+    section.style.setProperty('--comment-action-ink', window.dimensionProfileLayout.luminance(settings.accent) >= .179 ? '#000' : '#fff');
     section.style.setProperty('--section-opacity', settings.opacity + '%');
     section.style.setProperty('--section-blur', settings.blur + 'px');
     for (const key of ['card', 'text', 'accent']) section.style.setProperty('--comment-' + key, settings[key]);
@@ -121,7 +122,9 @@
       if (error) throw new Error('Could not check your sign-in. Try again.');
       token = data.session?.access_token;
     }
-    if (name === 'vortex_community' && !token) throw Error('Sign in to report or block a member.');
+    if (name === 'vortex_community' && !token) {
+      throw Error(args.action === 'bookmark' ? 'Sign in to save a profile.' : 'Sign in to report or block a member.');
+    }
     const headers = { apikey: config.publishableKey, 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(config.url + '/rest/v1/rpc/' + name, {
@@ -148,10 +151,10 @@
         </div>
         <form class="member-comment-form" hidden>
           <label for="profile-comment-body">Write a comment</label>
-          <textarea id="profile-comment-body" rows="3" maxlength="500" required></textarea>
+          <textarea id="profile-comment-body" rows="3" placeholder="Leave a public comment…" maxlength="500" required></textarea>
           <div class="member-comment-actions">
+            <small><span data-comment-count>0</span> / 500</small>
             <button type="submit">Post comment</button>
-            <small><span data-comment-count>0</span>/500</small>
           </div>
         </form>
         <p class="member-comment-message" role="status"></p>
@@ -228,8 +231,8 @@
         remove.type = 'button';
         remove.textContent = 'Remove';
         remove.setAttribute('aria-label', 'Remove comment by ' + comment.author_name);
-        remove.addEventListener('click', () => {
-          if (busy || !window.confirm('Remove this comment?')) return;
+        remove.addEventListener('click', async () => {
+          if (busy || !await window.vortexCommunity.review('Remove comment?', 'This will delete the comment from this profile.', 'Remove')) return;
           void run(async () => {
             await rpc('dimension_remove_profile_comment', { comment_id: comment.id });
             avatarObserver?.unobserve(avatar);

@@ -40,7 +40,10 @@
     <button id="retry-profile" type="button" hidden>Retry</button>
     <div class="member-profile-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
     <button type="button" id="skip-entry" hidden>Skip intro · no autoplay</button>
-    <label id="lite-preference" hidden><input type="checkbox" id="lite-mode"> Lite mode · fewer effects and no autoplay</label>
+    <label id="lite-preference" hidden>
+      <span>Lite mode<small>Fewer effects and no autoplay</small></span>
+      <input type="checkbox" id="lite-mode" role="switch">
+    </label>
     <button id="enter-profile" class="member-entry member-entry-surface" type="button" hidden><span>click to enter...</span></button>
     <article class="member-profile" id="member-profile" hidden aria-label="Member profile"></article>
     <noscript>

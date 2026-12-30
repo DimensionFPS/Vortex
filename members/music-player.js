@@ -12,7 +12,8 @@
     return audio;
   }
 
-  function visualizer(audio) {
+  function visualizer(audio, meter) {
+    const bars = meter?.getContext('2d');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const lite = window.dimensionProfile.liteEffects;
     const spokes = Array.from({ length: 64 }, (_, index) => {
@@ -26,7 +27,7 @@
       return { x: Math.cos(angle), y: Math.sin(angle),
         taper: Math.sin(progress * Math.PI) ** 2, sample: Math.round(progress * 720) };
     });
-    const bins = new Uint8Array(64);
+    const bins = new Uint8Array(1024);
     const samples = new Float32Array(2048);
     let canvas;
     let graphics;
@@ -54,10 +55,34 @@
       if (analyser) analyser.fftSize = style === 'waveform' || style === 'pulse' ? 2048 : 128;
     }
 
+    function drawMeter() {
+      bars.clearRect(0, 0, meter.width, meter.height);
+      bars.strokeStyle = color;
+      bars.lineWidth = 6;
+      bars.lineCap = 'round';
+      bars.beginPath();
+      // The waveform and pulse modes use a larger FFT than the avatar bars.
+      const scale = analyser ? analyser.frequencyBinCount / 64 : 1;
+      let bin = 0;
+      for (let i = 0; i < 12; i++) {
+        const end = Math.round((i + 1) ** 1.5 * scale);
+        let peak = 0;
+        while (bin < end) peak = Math.max(peak, bins[bin++]);
+        const height = Math.min(1, peak / 255 * gain) * 19;
+        bars.moveTo(i * 10 + 5, 24 - height);
+        bars.lineTo(i * 10 + 5, 24 + height);
+      }
+      bars.stroke();
+    }
+
     function stopDrawing() {
       cancelAnimationFrame(frame);
       frame = last = 0;
       pulse = 0;
+      if (bars && color) {
+        bins.fill(0);
+        drawMeter();
+      }
       if (graphics) {
         graphics.resetTransform();
         graphics.clearRect(0, 0, canvas.width, canvas.height);
@@ -65,7 +90,7 @@
     }
 
     function sync() {
-      if (ring && analyser && graphics && playing && visible && !motion.matches
+      if ((bars || (ring && visible)) && analyser && graphics && playing && !motion.matches
         && !document.hidden && !audio.muted && audio.volume > 0) {
         if (!frame) frame = requestAnimationFrame(draw);
       } else {
@@ -111,7 +136,7 @@
     }
 
     function resume() {
-      if (!analyser && (!ring || motion.matches)) return;
+      if (!analyser && ((!ring && !bars) || motion.matches)) return;
       try {
         if (!analyser) {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -125,7 +150,7 @@
           updateAnalysis();
           analyser.connect(context.destination);
           context.createMediaElementSource(audio).connect(analyser);
-          ring.append(canvas);
+          ring?.append(canvas);
         }
         void context.resume().catch(() => {});
         sync();
@@ -168,6 +193,9 @@
       const elapsed = now - last;
       if (elapsed < (lite ? 32 : 15)) return;
       last = now;
+      if (bars || (style !== 'waveform' && style !== 'pulse')) analyser.getByteFrequencyData(bins);
+      if (bars) drawMeter();
+      if (!ring || !visible) return;
       const size = canvas.clientWidth;
       if (!size) return;
       const pixels = Math.round(size * Math.min(devicePixelRatio || 1, lite ? 1 : 2));
@@ -186,7 +214,6 @@
         return drawPulse(center, radius, size, attack, release);
       }
 
-      analyser.getByteFrequencyData(bins);
       // Anchor the spokes just outside the photo, including avatars loaded after entry.
       const avatarRadius = (ring.querySelector('.member-avatar')?.offsetWidth || 104) / 2 + 1;
       for (let i = 0; i < spokes.length; i += lite ? 2 : 1) {
@@ -232,7 +259,6 @@
     const status = document.getElementById('profile-status');
     const nav = document.querySelector('.member-profile-nav');
     const audio = createAudio();
-    const visual = visualizer(audio);
     let entered = false;
     let waitingForReveal = false;
     let needsPlay = false;
@@ -240,7 +266,7 @@
     let selection = 0;
 
     const controls = document.createElement('div');
-    controls.className = 'member-music';
+    controls.className = 'member-music member-positioned-control';
     controls.hidden = true;
     const mute = document.createElement('button');
     mute.type = 'button';
@@ -255,8 +281,24 @@
     slider.value = String(audio.volume);
     slider.setAttribute('aria-label', 'Music volume');
     controls.append(mute, slider);
+    let meter;
+    if (!document.body.classList.contains('vortex-lite')) {
+      meter = document.createElement('canvas');
+      meter.width = 120;
+      meter.height = 48;
+      meter.setAttribute('aria-hidden', 'true');
+      controls.append(meter);
+    }
+    const visual = visualizer(audio, meter);
     nav.prepend(controls);
 
+    function showVolume() {
+      const level = Math.round(audio.volume * 100) + '%';
+      slider.style.setProperty('--volume-level', level);
+      slider.setAttribute('aria-valuetext', level);
+    }
+    showVolume();
+    audio.addEventListener('volumechange', showVolume);
     let lastVolume = audio.volume || .7;
     mute.addEventListener('click', () => {
       if (needsPlay) {

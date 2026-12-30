@@ -129,13 +129,17 @@
     const header = container.querySelector('.member-profile-header');
     if (albumView) header.append(albumView);
     const preference = document.getElementById('lite-preference');
-    container.append(preference);
+    const tools = document.createElement('footer');
+    tools.className = 'profile-tools';
+    const last = container.lastElementChild;
+    (last?.matches('.member-profile-comments') ? last : container).append(tools);
+    tools.append(preference);
     preference.hidden = false;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
       mode.disabled = true;
-      preference.append(' (device setting)');
+      preference.querySelector('small').append(' (device setting)');
     }
-    if (!draft) window.vortexCommunity.actions(container,window.dimensionProfileComments.rpc,username);
+    if (!draft) window.vortexCommunity.actions(tools,window.dimensionProfileComments.rpc,username);
     if (music && profile.extras?.showNowPlaying === true) {
       window.dimensionMusicPlayer.nowPlaying(header, music.audio, albumView, songs, music.play);
     }

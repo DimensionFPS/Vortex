@@ -46,13 +46,6 @@ body:has(#editor:not([hidden])) {
 #editor .editor-panel .editor-username #username { padding-left:23px }
 #editor .editor-panel :is(input,textarea,select):focus, #editor #find-setting:focus { border-color:#ad88f3; box-shadow:0 0 0 3px #aa80ff24; outline:0 }
 #editor :is(button,a,summary):focus-visible { outline:2px solid #c1a1ff; outline-offset:3px }
-#editor .editor-panel input[type=checkbox] {
-  appearance:none; display:inline-block; vertical-align:middle; position:relative; width:36px; height:21px; min-height:0; padding:0; margin:0 7px 0 0; flex:none;
-  border:1px solid #555365; background:#343442; border-radius:20px; cursor:pointer
-}
-#editor .editor-panel input[type=checkbox]::after { content:""; display:block; width:15px; height:15px; margin:2px; border-radius:50%; background:#eeeef5; box-shadow:0 1px 4px #0005 }
-#editor .editor-panel input[type=checkbox]:checked { background:#ab83f7; border-color:#bc9aff }
-#editor .editor-panel input[type=checkbox]:checked::after { transform:translateX(15px); background:#fff }
 #editor .editor-panel input:disabled { opacity:.6; cursor:default }
 #editor input[type=range] { accent-color:#b99aff; cursor:pointer }
 #editor input[type=color] { border-radius:9px; padding:4px; cursor:pointer }
@@ -152,23 +145,11 @@ body:has(#editor:not([hidden])) {
 #editor .editor-color-row output { font:13px ui-monospace,Consolas,monospace; color:#d3cce0; text-transform:uppercase }
 #editor .editor-panel select:not([multiple]) {
   cursor:pointer; color-scheme:dark; border-color:#3a3949; padding-inline:14px 36px;
-  appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23cbb4ff' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  appearance:none; background-image:var(--select-arrow);
   background-position:right 12px center; background-repeat:no-repeat; text-overflow:ellipsis; max-width:100%
 }
 #editor .editor-panel select:not([multiple]):enabled:is(:hover,:focus) { border-color:#a68ace; background-color:#1a1723 }
 #editor .editor-panel select:disabled { opacity:.55; cursor:default }
-@supports (appearance:base-select) {
-  #editor .editor-panel select:not([multiple]):not([size]), #editor .editor-panel select::picker(select) { appearance:base-select }
-  #editor .editor-panel select:not([multiple]):not([size]) { background-image:none; padding-right:14px; align-items:center }
-  #editor .editor-panel select::picker-icon { color:#ceb5ff; content:""; width:8px; height:8px; margin-right:2px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); flex:none }
-  #editor .editor-panel select:open::picker-icon { transform:rotate(225deg) }
-  #editor .editor-panel select::picker(select) { margin-block:5px; border:1px solid #474055; background:#1b1a25; border-radius:13px; color:#f6f2ff; padding:5px; box-shadow:0 16px 48px #0008; max-height:min(330px,50dvh); scrollbar-width:thin; scrollbar-color:#5d526f #17161e }
-  #editor .editor-panel select option { padding:10px 12px; border-radius:8px; gap:10px; font:14px/1.4 "Segoe UI",sans-serif; cursor:pointer; white-space:normal; overflow-wrap:anywhere }
-  #editor .editor-panel select option:checked { background:#372953; color:#e8d9ff }
-  #editor .editor-panel select option:enabled:is(:hover,:focus-visible) { background:#45375b }
-  #editor .editor-panel select option:disabled { color:#948da3; cursor:default }
-  #editor .editor-panel select option::checkmark { order:2; margin-left:auto; color:#cdaaff }
-}
 .color-studio {
   position:fixed; inset:auto; margin:0; width:min(300px,calc(100vw - 20px)); max-width:none; max-height:calc(100dvh - 20px); overflow:auto;
   box-sizing:border-box; padding:16px; color:#f6f3ff; background:#1a1923; border:1px solid #494358; border-radius:18px;

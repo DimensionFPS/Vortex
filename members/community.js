@@ -4,14 +4,69 @@
     node.textContent = text;
     return node;
   };
+  function review(title, description, submitLabel, reason = false) {
+    const dialog = el('dialog');
+    dialog.className = 'community-review';
+    dialog.setAttribute('aria-labelledby', 'review-heading');
+    dialog.setAttribute('aria-describedby', 'review-description');
+    const form = el('form');
+    form.method = 'dialog';
+    const heading = el('h2', title);
+    heading.id = 'review-heading';
+    const info = el('p', description);
+    info.id = 'review-description';
+    form.append(heading, info);
+    const field = reason && el('textarea');
+    if (field) {
+      field.setAttribute('aria-label', 'Reason for report');
+      field.placeholder = 'Describe what happened…';
+      field.setAttribute('aria-required', 'true');
+      field.maxLength = 500;
+      const error = el('p');
+      error.setAttribute('role', 'alert');
+      field.oninput = () => { error.textContent = ''; field.removeAttribute('aria-invalid'); };
+      form.onsubmit = event => {
+        if (field.value.trim().length >= 3) return;
+        event.preventDefault();
+        error.textContent = 'Enter at least 3 characters.';
+        field.setAttribute('aria-invalid','true');
+        field.focus();
+      };
+      form.append(field, error);
+    }
+    const cancel = el('button', 'Cancel');
+    cancel.type = 'button';
+    cancel.onclick = () => dialog.close();
+    const submit = el('button', submitLabel);
+    submit.value = 'ok';
+    form.append(cancel, submit);
+    dialog.append(form);
+    document.body.append(dialog);
+    return new Promise(resolve => {
+      dialog.onclose = () => {
+        dialog.remove();
+        resolve(dialog.returnValue === 'ok' && (field ? field.value.trim() : true));
+      };
+      dialog.showModal();
+    });
+  }
+
   function button(text, action) {
     const b = el('button', text);
     b.type = 'button';
     b.onclick = async () => {
       b.disabled = true;
+      const box = b.closest('.vortex-community');
+      box.querySelector(':scope > [role="alert"]')?.remove();
       try { await action(); }
-      catch (error) { window.alert(error.message || 'Please try again.'); }
-      finally { b.disabled = false; }
+      catch (error) {
+        const warning = el('p', error.message || 'Please try again.');
+        warning.setAttribute('role', 'alert');
+        box.append(warning);
+      } finally {
+        b.disabled = false;
+        if (document.activeElement === document.body && b.isConnected) b.focus({preventScroll:true});
+      }
     };
     return b;
   }
@@ -36,15 +91,17 @@
       box.append(bookmark);
     }
     const report = button(reference ? 'Report comment' : 'Report profile', async () => {
-      const detail = prompt('What should the Vortex owner review? Use 3–500 characters.')?.trim();
+      const detail = await review(report.textContent, 'What should the Vortex owner review? Use 3–500 characters.', 'Send report', true);
       if (!detail) return;
-      if (detail.length < 3 || detail.length > 500) throw Error('Use 3–500 characters.');
       await rpc('vortex_community', {action:'report', reference, detail});
-      report.replaceWith(el('span','Report submitted'));
+      const status = el('span', 'Report submitted');
+      status.setAttribute('role', 'status');
+      report.replaceWith(status);
+      box.querySelector('summary').focus({preventScroll:true});
     });
     box.append(report);
     if (subject) box.append(button('Block @' + subject, async () => {
-      if (!confirm('Block comments between you and @' + subject + ' and hide each other in Explore? Public links still work.')) return;
+      if (!await review('Block @' + subject + '?', 'You won’t be able to comment on each other’s profiles or see each other in Explore. Public links still work.', 'Block')) return;
       await rpc('vortex_community', {action:'block', subject, reference});
       location.reload();
     }));
@@ -127,7 +184,7 @@
         if (item.is_comment) row.append(el('strong',item.author_handle ? 'Comment by @'+item.author_handle : 'Comment author unavailable'));
         row.append(el('p',item.is_comment ? 'Posted on' : 'Reported profile'),link(item.username),el('p',new Date(item.created).toLocaleString()),el('p',item.reason));
         const decision = (label,action) => button(label,async () => {
-          if (!confirm(label+' and close this report?')) return;
+          if (!await review(label + '?', 'This will also close the report.', label)) return;
           await rpc('vortex_community',{action,reference:item.id});
           await load();
         });
@@ -145,5 +202,5 @@
       if (box.open) load().catch(() => list.replaceChildren(el('p','Unable to load reports. Try refreshing.')));
     };
   }
-  window.vortexCommunity = {actions,editor,admin};
+  window.vortexCommunity = {actions,editor,admin,review};
 })();

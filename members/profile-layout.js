@@ -1,6 +1,7 @@
 (() => {
-  const controls = ['volume', 'invite', 'sections'];
-  const defaults = { volume: { x: 0, y: 0 }, invite: { x: 100, y: 0 }, sections: { x: 50, y: 35 } };
+  const movable = ['invite', 'sections'];
+  const controls = ['volume', ...movable];
+  const defaults = { volume: { x: 0, y: 100 }, invite: { x: 100, y: 0 }, sections: { x: 50, y: 35 } };
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
   function hexColor(value) {
@@ -86,7 +87,6 @@
     element.style.left = x + 'px';
     element.style.top = y + 'px';
     obstacles.push({ left: x, top: y, right: x + width, bottom: y + height });
-    return x;
   }
 
   function applyPublic(nav, profile) {
@@ -100,7 +100,7 @@
     for (const [key, colorConfig] of Object.entries(colorControls)) {
       if (items[key]) paintColors(items[key], colorConfig, profile);
     }
-    const moved = controls.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
+    const moved = movable.filter(key => config[key] && items[key] && (key !== 'invite' || config.showInvite) && (key !== 'sections' || config.showSections));
     if (!moved.length) return;
     for (const key of moved) items[key].classList.add('member-positioned-control');
 
@@ -112,8 +112,7 @@
       for (const key of moved) {
         const element = items[key];
         if (element.hidden) continue;
-        const x = place(element, config[key], { left: 12, top: 12, right: width - 12, bottom: innerHeight - 12 }, obstacles);
-        if (key === 'volume') element.dataset.sliderSide = x + element.offsetWidth / 2 > width / 2 ? 'left' : 'right';
+        place(element, config[key], { left: 12, top: 12, right: width - 12, bottom: innerHeight - 12 }, obstacles);
       }
     }
 
@@ -130,7 +129,7 @@
     const badges = document.getElementById('badge-position');
     const items = Object.fromEntries(controls.map(key => [key, map.querySelector('[data-position="' + key + '"]')]));
     let positions = settings();
-    let selected = 'volume';
+    let selected = 'invite';
     let drag;
 
     const colors = Object.entries(colorControls).map(([key, config]) => {
@@ -176,10 +175,11 @@
     function paint() {
       items.invite.hidden = !invite.checked;
       items.sections.hidden = !sections.checked;
-      if (items[selected].hidden) selected = 'volume';
+      if (items[selected].hidden) selected = invite.checked ? 'invite' : 'sections';
       const obstacles = [];
       const bounds = { left: 8, top: 8, right: map.clientWidth - 8, bottom: map.clientHeight - 8 };
-      for (const key of [selected, ...controls.filter(key => key !== selected)]) {
+      place(items.volume, defaults.volume, bounds, obstacles);
+      for (const key of [selected, ...movable.filter(key => key !== selected)]) {
         const item = items[key];
         item.setAttribute('aria-pressed', String(selected === key));
         if (!item.hidden) place(item, positions[key] || defaults[key], bounds, obstacles);
@@ -194,7 +194,6 @@
 
     function move(key, x, y) {
       positions[key] = position({ x: Math.round(x), y: Math.round(y) });
-      // Place the active button first so it follows the pointer if the buttons meet.
       paint();
     }
 
@@ -206,7 +205,7 @@
       move(key, (event.clientX - box.left - 8 - offsetX) / width * 100, (event.clientY - box.top - 8 - offsetY) / height * 100);
     }
 
-    for (const key of controls) {
+    for (const key of movable) {
       const item = items[key];
       item.addEventListener('click', () => select(key));
       item.addEventListener('pointerdown', event => {
@@ -231,12 +230,12 @@
     }
 
     map.addEventListener('click', event => {
-      if (event.target !== map) return;
+      if (event.target !== map || items[selected].hidden) return;
       const item = items[selected];
       moveAt(selected, event, item.offsetWidth / 2, item.offsetHeight / 2);
     });
     panel.querySelector('#reset-profile-buttons').addEventListener('click', () => {
-      for (const key of controls) positions[key] = null;
+      for (const key of movable) positions[key] = null;
       paint();
     });
     invite.addEventListener('input', paint);
@@ -249,7 +248,7 @@
         invite.checked = positions.showInvite;
         sections.checked = positions.showSections;
         badges.value = positions.badges;
-        selected = 'volume';
+        selected = 'invite';
         drag = null;
         paint();
         for (const control of colors) control.load(profile);

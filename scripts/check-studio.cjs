@@ -27,7 +27,15 @@ const clientCode = async function(){
  if(location.pathname==='/solar'){
    check(!q('#member-profile').hidden,'profile visible '+q('#profile-status').textContent);
    check(q('#lite-mode').checked && q('#enter-profile').hidden,'lite mode');
-   check(q('#member-profile .vortex-community'),'profile actions');
+   check(q('.profile-tools .vortex-community'),'profile actions');
+   check(q('#lite-mode').getAttribute('role')==='switch','lite switch');
+   const review = window.vortexCommunity.review('Report comment','Describe the issue.','Send report',true);
+   const dialog=q('dialog.community-review');
+   dialog.querySelector('textarea').value='  x ';
+   dialog.querySelector('form').requestSubmit(dialog.querySelector('[value=ok]'));
+   check(dialog.open && dialog.querySelector('[aria-invalid=true]'),'trimmed report validation');
+   dialog.querySelector('[type=button]').click();
+   check(!await review && !dialog.isConnected,'cancel review');
    const player = window.dimensionMusicPlayer.prepare(q('#member-profile'),{audioVisualizer:false});
    let plays=0;
    player.audio.play=async()=>{plays++};
@@ -43,6 +51,10 @@ const clientCode = async function(){
    await next.switchTrack(Promise.resolve('/fixture3.mp3'),true);
    check(plays===3,'explicit album selection');
    const volume=q('.member-music input');
+   const controls=volume.parentElement;
+   const box=controls.getBoundingClientRect();
+   check(getComputedStyle(controls).position==='fixed' && box.left<=24 && box.bottom>=innerHeight-24,'volume pinned');
+   check(getComputedStyle(volume).visibility==='visible' && getComputedStyle(volume).opacity==='1','volume visible without hover');
    volume.value='0';
    volume.dispatchEvent(new Event('input'));
    q('.member-music button').click();
