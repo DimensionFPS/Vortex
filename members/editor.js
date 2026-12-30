@@ -624,6 +624,8 @@
   });
 
   function close() {
+    conversion.textContent = '';
+    download.hidden = true;
     snapshotRequest++;
     snapshots.open = false;
     snapshotList.replaceChildren();
@@ -892,8 +894,49 @@
     renderPreview();
   });
 
+  const convert = document.getElementById('convert-track');
+  const download = document.getElementById('download-track');
+  download.onclick = () => {
+    const file = trackInput.files[0];
+    if (!file) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  };
+  const conversion = document.getElementById('convert-status');
+  convert.onchange = async () => {
+    const file = convert.files[0];
+    convert.value = '';
+    if (!file || !state) return;
+    const current = state;
+    convert.disabled = trackInput.disabled = removeTrack.disabled = true;
+    conversion.textContent = 'Converting to MP3…';
+    download.disabled = true;
+    try {
+      const mp3 = await window.dimensionMusicUpload.convert(file);
+      if (state !== current) return;
+      const selection = new DataTransfer();
+      selection.items.add(mp3);
+      trackInput.files = selection.files;
+      trackInput.dispatchEvent(new Event('input', { bubbles:true }));
+      trackInput.dispatchEvent(new Event('change', { bubbles:true }));
+      download.hidden = false;
+      if (selectedAlbumTrack) void setPreviewTrack(mp3);
+      conversion.textContent = selectedAlbumTrack
+        ? 'MP3 ready to preview. Your album plays first on your profile. Download the MP3 to add it to the album.'
+        : 'MP3 ready. Use Play preview music to listen.';
+    } catch (error) {
+      if (state === current) conversion.textContent = error.message;
+    } finally {
+      download.disabled = convert.disabled = trackInput.disabled = removeTrack.disabled = false;
+    }
+  };
+
   trackInput.addEventListener('change', () => {
     if (!state) return;
+    download.hidden = true;
     if (trackInput.files.length) state.removeTrack = false;
     updateTrackPicker();
   });
@@ -930,8 +973,10 @@
   }
 
   function updateTrackPicker() {
+    if (!convert.disabled) conversion.textContent = '';
     checks();
     const selected = trackInput.files[0];
+    if (!selected) download.hidden = true;
     const hasTrack = !state?.removeTrack && Boolean(selected || state?.profile?.draft.track);
     trackStatus.textContent = selected?.name || (hasTrack ? 'MP3 uploaded' : 'No track selected');
     trackAction.textContent = hasTrack ? 'Replace MP3' : 'Choose MP3';
@@ -1046,6 +1091,10 @@
 
   async function save(action) {
     if (!state || form.inert) return;
+    if (convert.disabled) {
+      status.textContent = 'Wait for MP3 conversion to finish before saving.';
+      return;
+    }
     if (action !== 'unpublish' && album.isChecking()) {
       status.textContent = 'Wait for the album files to finish checking before saving.';
       return;

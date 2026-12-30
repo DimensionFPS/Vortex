@@ -51,6 +51,26 @@
       <p>Enable JavaScript to view this profile.</p>
     </noscript>
   </main>
+    <dialog class="listening-room" aria-label="Listening room">
+      <canvas class="room-haze" width="24" height="24" aria-hidden="true"></canvas>
+      <div class="room-top">
+        <strong><svg width="26" height="29" viewBox="0 0 34 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 1 33 10V28L17 37 1 28V10Z M1 10 17 19 33 10 M17 19V37 M9 6 25 15V32 M25 6 9 15V32"/></svg>VRTX</strong>
+        <span>Listening room</span>
+        <button type="button" aria-label="Close listening room" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="room-main">
+        <div class="room-deck" aria-hidden="true">
+          <canvas class="room-spectrum" width="960" height="960"></canvas>
+          <div class="room-vinyl"><canvas width="480" height="480"></canvas></div>
+        </div>
+        <div class="room-side">
+          <div class="room-info"><span></span><button type="button" aria-pressed="false" hidden>Auto-next</button></div>
+          <div class="room-transport"></div>
+          <div class="room-queue" role="group" aria-label="Album tracks"></div>
+          <p class="room-status" role="status"></p>
+        </div>
+      </div>
+    </dialog>
 </body>
 </html>
 

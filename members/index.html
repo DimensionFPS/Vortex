@@ -499,6 +499,23 @@
                   <button id="remove-track" type="button" hidden>Remove track</button>
                 </div>
               </div>
+              <details class="editor-disclosure">
+                <summary>Convert a file to MP3</summary>
+                <div class="editor-upload">
+                  <label class="editor-media-picker">
+                    <span class="editor-media-art" aria-hidden="true">MP3</span>
+                    <span class="editor-media-copy">
+                      <span class="editor-media-title">Choose your own audio or video</span>
+                      <span class="editor-media-action">WAV, M4A, MP4 or WebM</span>
+                    </span>
+                    <input id="convert-track" type="file" accept=".wav,.m4a,.mp4,.webm" aria-describedby="convert-help">
+                  </label>
+                </div>
+                <small id="convert-help">Up to 60 MB and 10 minutes. Converts on this device and replaces the background track in your preview.</small>
+                <small id="convert-status" role="status"></small>
+                <button type="button" id="download-track" hidden>Download MP3</button>
+                <small>Encoded with <a href="https://lame.sourceforge.net/" target="_blank" rel="noopener noreferrer">LAME</a> · <a href="/members/lamejs-license.txt" target="_blank" rel="noopener">License</a></small>
+              </details>
               <label><input id="profile-now-playing" type="checkbox"> Show Now playing controls</label>
               <details class="editor-disclosure"><summary>Audio visualizer</summary>
                 <label class="editor-visualizer-toggle"><input id="audio-visualizer" type="checkbox" checked> Audio visualizer</label>

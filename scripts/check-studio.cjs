@@ -59,6 +59,13 @@ const clientCode = async function(){
    volume.dispatchEvent(new Event('input'));
    q('.member-music button').click();
    check(Number(localStorage.getItem('vortex.volume'))>0,'restored volume persisted');
+   player.enableRoom(null,[]);
+   q('.music-expand').click();
+   const room=q('.listening-room');
+   check(room.open && room.querySelector('.member-music input') && plays===3,'room preserves playback');
+   check(room.querySelector('.room-queue').hidden,'single-track controls');
+   room.querySelector('.room-top button').click();
+   check(!room.open,'dismiss room');
  }else if(location.pathname==='/sign-up/'){
    await new Promise(resolve=>setTimeout(resolve,150));
    check(q('#invite-key').required && !q('#invite-key').hidden && !q('#invite-form').hidden,'invite-only signup');
@@ -300,6 +307,15 @@ const clientCode = async function(){
  // Keep Edge's virtual clock from expiring while the native image encoder runs.
  const hold=setInterval(()=>fetch('/encoding'),100);
  try {
+ const pcm=new Uint8Array(44+44100);
+ pcm.set(Uint8Array.from(atob('UklGRmhWAABXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YURWAAA='),c=>c.charCodeAt(0)));
+ const header=new DataView(pcm.buffer);
+ header.setUint32(4,pcm.length-8,true);
+ header.setUint32(40,pcm.length-44,true);
+ pcm.fill(48,44,444);
+ const mp3=await window.dimensionMusicUpload.convert(new File([pcm],'click.wav',{type:'audio/wav'}));
+ const decoded=await new OfflineAudioContext(2,1,44100).decodeAudioData(await mp3.arrayBuffer());
+ check(mp3.name==='click.mp3' && decoded.numberOfChannels===2 && decoded.getChannelData(0).some(n=>Math.abs(n)>.01),'stereo MP3 conversion');
  const optimize=window.vortexMedia.optimizeImage;
  const source=document.createElement('canvas');
  source.width=3072;source.height=384;

@@ -128,6 +128,7 @@
     }, song => music.switchTrack(loadTrack(song.track), true), { appearance: profile.musicAlbum?.appearance });
     const header = container.querySelector('.member-profile-header');
     if (albumView) header.append(albumView);
+    if (music) music.enableRoom(albumView, songs);
     const preference = document.getElementById('lite-preference');
     const tools = document.createElement('footer');
     tools.className = 'profile-tools';

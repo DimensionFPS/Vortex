@@ -55,6 +55,23 @@
       if (analyser) analyser.fftSize = style === 'waveform' || style === 'pulse' ? 2048 : 128;
     }
 
+    let spectrum;
+    function drawSpectrum() {
+      spectrum.clearRect(0, 0, 960, 960);
+      spectrum.beginPath();
+      const scale = analyser ? analyser.frequencyBinCount / 64 : 1;
+      for (let i = 0; i < 128; i++) {
+        const frequency = Math.abs(64 - i);
+        const energy = bins[Math.floor(frequency * .68 * scale)] / 255;
+        const angle = Math.PI * i / 64;
+        const x = Math.sin(angle), y = Math.cos(angle);
+        const tip = 386 + Math.min(1, energy * gain) ** 2 * 88;
+        spectrum.moveTo(480 + 379 * x, 480 + 379 * y);
+        spectrum.lineTo(480 + tip * x, 480 + tip * y);
+      }
+      spectrum.stroke();
+    }
+
     function drawMeter() {
       bars.clearRect(0, 0, meter.width, meter.height);
       bars.strokeStyle = color;
@@ -73,6 +90,7 @@
         bars.lineTo(i * 10 + 5, 24 + height);
       }
       bars.stroke();
+      if (spectrum) drawSpectrum();
     }
 
     function stopDrawing() {
@@ -195,7 +213,7 @@
       last = now;
       if (bars || (style !== 'waveform' && style !== 'pulse')) analyser.getByteFrequencyData(bins);
       if (bars) drawMeter();
-      if (!ring || !visible) return;
+      if (spectrum || !ring || !visible) return;
       const size = canvas.clientWidth;
       if (!size) return;
       const pixels = Math.round(size * Math.min(devicePixelRatio || 1, lite ? 1 : 2));
@@ -252,7 +270,18 @@
       });
     }
 
-    return { attach, resume };
+    return { attach, resume, spectrum(target) {
+      spectrum = target?.getContext('2d');
+      if (!spectrum) return;
+      const tint = spectrum.createLinearGradient(130, 0, 830, 960);
+      tint.addColorStop(0, '#95e6fc');
+      tint.addColorStop(.5, '#bfa0ff');
+      tint.addColorStop(1, '#ffabbd');
+      spectrum.lineCap = 'round';
+      spectrum.lineWidth = 6;
+      spectrum.strokeStyle = tint;
+      drawSpectrum();
+    } };
   }
 
   function prepare(profile, settings) {
@@ -337,6 +366,7 @@
       visual.resume();
       return audio.play().then(() => {
         if (current !== selection) return false;
+        if (status.textContent === 'The profile music is unavailable.') status.textContent = '';
         needsPlay = false;
         mute.setAttribute('aria-label', 'Mute music');
         mute.setAttribute('aria-pressed', String(audio.muted || !audio.volume));
@@ -357,6 +387,7 @@
     audio.addEventListener('error', playError);
     return {
       audio, play,
+      enableRoom(album, songs) { listeningRoom(controls, this, profile, settings, album, songs, visual); },
       async switchTrack(source, userSelected = false) {
         if (userSelected) entered = true;
         const current = ++selection;
@@ -405,7 +436,107 @@
     };
   }
 
-  function nowPlaying(target, audio, album, songs, play) {
+  function listeningRoom(controls, player, profile, settings, album, songs, visual) {
+    const room = document.querySelector('.listening-room');
+    const expand = document.createElement('button');
+    expand.type = 'button';
+    expand.className = 'music-expand';
+    expand.title = 'Open listening room';
+    expand.setAttribute('aria-label', expand.title);
+    expand.setAttribute('aria-haspopup', 'dialog');
+    expand.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>';
+    controls.append(expand);
+    const home = controls.parentElement;
+    const { audio, play } = player;
+    const covers = [...(album?.querySelectorAll('.member-album-cover') || [])];
+    const transport = room.querySelector('.room-transport');
+    const queue = room.querySelector('.room-queue');
+    const auto = room.querySelector('.room-info button');
+    const record = room.querySelector('.room-vinyl canvas').getContext('2d');
+    const haze = room.querySelector('.room-haze').getContext('2d');
+    const status = room.querySelector('.room-status');
+    const track = room.querySelector('.room-info span');
+    const spectrum = room.querySelector('.room-spectrum');
+    let release;
+    let active = -1;
+
+    const rows = covers.map((cover, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const number = document.createElement('span');
+      number.textContent = String(i + 1).padStart(2, '0');
+      button.append(number, songs[i].title);
+      button.onclick = () => cover.click();
+      queue.append(button);
+      return button;
+    });
+    if (rows.length < 2) queue.hidden = true;
+    else {
+      auto.hidden = false;
+      auto.title = 'Continue to the next song when this one ends';
+      auto.onclick = () => {
+        audio.loop = !audio.loop;
+        auto.setAttribute('aria-pressed', String(!audio.loop));
+      };
+      audio.addEventListener('ended', () => {
+        if (audio.loop) return;
+        const index = covers.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+        covers[(index + 1) % covers.length].click();
+      });
+    }
+
+    function artwork() {
+      // Profile image URLs are revoked after decoding. Reuse the decoded pixels.
+      const image = covers[active]?.querySelector('img') || profile.querySelector('.member-avatar');
+      record?.clearRect(0, 0, 480, 480);
+      haze?.clearRect(0, 0, 24, 24);
+      if (!image?.naturalWidth) return;
+      const w = image.naturalWidth, h = image.naturalHeight, size = Math.min(w,h);
+      record?.drawImage(image, (w-size)/2, (h-size)/2, size, size, 0, 0, 480, 480);
+      haze?.drawImage(image, 0, 0, 24, 24);
+    }
+    const albumStatus = album?.querySelector('.member-album-status');
+    function showError() {
+      const failed = audio.error || albumStatus?.textContent;
+      const message = failed ? 'This track is unavailable. Try again or choose another.' : '';
+      if (status.textContent !== message) status.textContent = message;
+    }
+    const observer = new MutationObserver(changes => {
+      for (const change of changes) {
+        if (change.target === albumStatus) showError();
+        if (change.addedNodes[0]?.tagName === 'IMG') artwork();
+      }
+    });
+    function update(index) {
+      room.toggleAttribute('data-playing', !audio.paused && !audio.ended && !audio.error);
+      showError();
+      if (active === index) return;
+      active = index;
+      track.textContent = rows.length > 1 ? 'Track ' + String(index + 1).padStart(2,'0') + ' / ' + String(rows.length).padStart(2,'0') : 'Profile soundtrack';
+      rows.forEach((row, i) => row.setAttribute('aria-pressed', String(i === index)));
+      artwork();
+    }
+
+    expand.onclick = () => {
+      active = -1;
+      room.showModal();
+      room.scrollTop = 0;
+      room.append(controls);
+      release = nowPlaying(transport, audio, album, songs, play, update, settings.name);
+      visual.spectrum(spectrum);
+      observer.observe(profile.querySelector('.member-profile-header'), {childList:true, subtree:true});
+    };
+    room.querySelector('.room-top button').onclick = () => room.close();
+    room.onclose = () => {
+      observer.disconnect();
+      visual.spectrum(null);
+      release();
+      home.prepend(controls);
+      if (!controls.hidden) expand.focus({preventScroll:true});
+    };
+  }
+
+  function nowPlaying(target, audio, album, songs, play, onTrack, name) {
     const controller = new AbortController();
     const options = { signal: controller.signal };
     const covers = [...(album?.querySelectorAll('.member-album-cover') || [])];
@@ -437,9 +568,21 @@
     seek.addEventListener('input', () => {
       if (Number.isFinite(audio.duration)) audio.currentTime = seek.valueAsNumber;
     });
+    const byline = onTrack && document.createElement('span');
+    const timer = onTrack && document.createElement('div');
+    const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    if (onTrack) {
+      byline.textContent = name;
+      timer.className = 'room-time';
+      timer.append(document.createElement('span'), document.createElement('span'));
+      toggle.className = 'room-play';
+      previous.className = 'room-prev';
+      next.className = 'room-next';
+    }
     function update() {
       control.hidden = !audio.getAttribute('src') && !covers.length;
-      const label = songs[currentSong()]?.title || 'Background music';
+      const index = currentSong();
+      const label = songs[index]?.title || 'Background music';
       if (title.textContent !== label) title.textContent = label;
       const playing = audio.paused ? 'Play' : 'Pause';
       if (toggle.textContent !== playing) toggle.textContent = playing;
@@ -448,13 +591,22 @@
       seek.disabled = !duration;
       seek.max = String(duration || 1);
       seek.value = String(audio.currentTime || 0);
+      if (onTrack) {
+        toggle.setAttribute('aria-label', playing);
+        seek.style.setProperty('--played', (duration ? audio.currentTime / duration * 100 : 0) + '%');
+        timer.firstChild.textContent = clock(audio.currentTime || 0);
+        timer.lastChild.textContent = clock(duration);
+        seek.setAttribute('aria-valuetext', timer.firstChild.textContent + ' of ' + timer.lastChild.textContent);
+        onTrack(index);
+      }
     }
-    for (const event of ['timeupdate','durationchange','emptied','loadstart','play','pause']) {
+    for (const event of ['timeupdate','durationchange','emptied','loadstart','play','pause','error','ended']) {
       audio.addEventListener(event, update, options);
     }
     album?.addEventListener('click', update, options);
     update();
-    control.append(title, seek, previous, toggle, next);
+    if (onTrack) control.append(title, byline, seek, timer, previous, toggle, next);
+    else control.append(title, seek, previous, toggle, next);
     target.append(control);
     return () => { controller.abort(); control.remove(); };
   }

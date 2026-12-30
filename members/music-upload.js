@@ -23,10 +23,51 @@
     throw new Error('This file does not appear to contain MP3 audio.');
   }
 
+  async function convert(file) {
+    if (!/\.(wav|m4a|mp4|webm)$/i.test(file.name) || !file.size || file.size > 60000000) {
+      throw new Error('Choose a WAV, M4A, MP4 or WebM file up to 60 MB.');
+    }
+    // Check duration before allocating the decoded PCM buffer.
+    const source = document.createElement('audio');
+    const url = URL.createObjectURL(file);
+    const unsupported = new Error('Could not read this audio. Try a WAV or MP3 file.');
+    try {
+      await new Promise((resolve, reject) => {
+        source.onloadedmetadata = resolve;
+        source.onerror = () => reject(unsupported);
+        source.preload = 'metadata';
+        source.src = url;
+      });
+      if (!(source.duration > 0 && source.duration <= 600)) throw new Error('Choose a clip up to 10 minutes long.');
+    } finally {
+      source.onerror = source.onloadedmetadata = null;
+      source.removeAttribute('src');
+      source.load();
+      URL.revokeObjectURL(url);
+    }
+    const decoder = new OfflineAudioContext(2, 1, 44100);
+    const decoded = await decoder.decodeAudioData(await file.arrayBuffer()).catch(() => { throw unsupported; });
+    if (decoded.duration > 600 || decoded.numberOfChannels > 2) throw new Error('Choose mono or stereo audio up to 10 minutes.');
+    const channels = Array.from({ length:decoded.numberOfChannels }, (_, i) => decoded.getChannelData(i));
+    const worker = new Worker('/members/encode-mp3.js');
+    try {
+      const audio = await new Promise((resolve, reject) => {
+        worker.onmessage = event => resolve(event.data);
+        worker.onerror = () => reject(new Error('MP3 encoding failed. Try a shorter file or choose an MP3.'));
+        worker.postMessage(channels, channels.map(channel => channel.buffer));
+      });
+      const result = new File([audio], file.name.replace(/\.[^.]+$/, '.mp3'), { type:'audio/mpeg' });
+      await checkFile(result);
+      return result;
+    } finally {
+      worker.terminate();
+    }
+  }
+
   async function upload(client,file,progress,member) {
     await checkFile(file);
     return window.vortexMedia.upload(client,'track',file,progress,member);
   }
 
-  window.dimensionMusicUpload = { checkFile, upload };
+  window.dimensionMusicUpload = { checkFile, convert, upload };
 })();

@@ -245,6 +245,9 @@ main.member-editor-page:has(#editor:not([hidden])) {
   cursor: pointer;
 }
 
+#editor #convert-status { display:block; margin:8px 0; overflow-wrap:anywhere; }
+#editor #download-track { margin-bottom:6px; }
+
 .editor-media-picker:hover {
   background: #202126;
 }
